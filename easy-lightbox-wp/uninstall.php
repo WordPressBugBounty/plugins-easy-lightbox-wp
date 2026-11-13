@@ -128,6 +128,9 @@ $shaped_gallery_uninstall_site = static function () {
 	delete_option( 'shaped_gallery_first_activated_date' );
 	delete_option( 'shaped_gallery_current_version' );
 
+	// The shared ShapedPlugin BFCM 2026 notice's dismiss flag.
+	delete_option( 'shapedplugin_bfcm_2026_dismissed' );
+
 	/*
 	 * Give back the gallery capabilities. Uninstall and not deactivation: a site that
 	 * deactivates to debug, or updates through a deactivate/activate cycle, must not come

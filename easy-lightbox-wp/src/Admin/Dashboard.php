@@ -413,6 +413,10 @@ class Dashboard {
 					continue;
 				}
 
+				if ( self::is_shared_notice( $registered['function'] ) ) {
+					continue;
+				}
+
 				if ( ! self::notice_is_removable( self::callback_file( $registered['function'] ) ) ) {
 					continue;
 				}
@@ -420,6 +424,28 @@ class Dashboard {
 				remove_action( $hook, $registered['function'], (int) $priority );
 			}
 		}
+	}
+
+	/**
+	 * Whether a notice callback is the shared ShapedPlugin BFCM 2026 notice.
+	 *
+	 * That notice is family, not a third party: every ShapedPlugin free plugin ships
+	 * the same `ShapedPlugin_BFCM_Notice_2026` class and the first to load declares
+	 * it. Which file that is comes down to load order, so the path test in
+	 * {@see self::notice_is_removable()} would sweep it whenever another ShapedPlugin
+	 * plugin loaded first. Matched by class name, and kept pure for the verifier.
+	 *
+	 * @param mixed $callback Registered callback.
+	 * @return bool
+	 */
+	public static function is_shared_notice( $callback ): bool {
+		if ( ! is_array( $callback ) || ! isset( $callback[0] ) ) {
+			return false;
+		}
+
+		$owner = is_object( $callback[0] ) ? get_class( $callback[0] ) : (string) $callback[0];
+
+		return 'ShapedPlugin_BFCM_Notice_2026' === ltrim( $owner, '\\' );
 	}
 
 	/**

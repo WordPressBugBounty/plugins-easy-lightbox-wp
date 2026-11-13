@@ -718,6 +718,18 @@ class DashboardConfig {
 	}
 
 	/**
+	 * Where the shared BFCM 2026 admin notice links.
+	 *
+	 * Spelled here with the other pricing URLs, but deliberately NOT through
+	 * {@see self::pro_url()}: the notice is one campaign across every ShapedPlugin
+	 * free plugin, tagged from the marketing sheet, and only `utm_medium` tells the
+	 * plugins apart. Dead after the campaign ends on 10 December 2026.
+	 *
+	 * @var string
+	 */
+	public const BFCM_2026_URL = 'https://shapedgallery.com/pricing/?utm_source=dashboard&utm_medium=sg_dealbutton&utm_campaign=bfcm26';
+
+	/**
 	 * The scheduled Pro offer: what the block inspector's upgrade link, the plugins
 	 * screen's "Go Pro" link and the dashboard's offer bar name, and the exact
 	 * moment all three stop.
@@ -741,11 +753,12 @@ class DashboardConfig {
 	 * @var array{percent:int,ends:string,lead:string}
 	 */
 	public const PRO_OFFER = array(
-		'percent' => 75,
-		// End of 31 January 2027, Dhaka time. '' for an offer with no end.
-		'ends'    => '2027-02-01T00:00:00+06:00',
+		// No offer running. A percent of 1–99 (plus `ends`, and optionally `lead`) runs one.
+		'percent' => 0,
+		// ISO 8601 with its offset; '' for an offer with no end.
+		'ends'    => '',
 		// '' for a bar that names the discount alone.
-		'lead'    => 'early_bird',
+		'lead'    => '',
 	);
 
 	/**

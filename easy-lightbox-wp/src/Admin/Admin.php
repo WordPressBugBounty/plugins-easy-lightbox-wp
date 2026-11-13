@@ -65,6 +65,8 @@ class Admin {
 		( new Dashboard() )->hooks();
 		( new GalleryEditor() )->hooks();
 
+		$this->register_bfcm_notice();
+
 		add_filter( 'plugin_action_links_' . SHAPED_GALLERY_BASENAME, array( $this, 'action_links' ) );
 	}
 
@@ -218,6 +220,33 @@ class Admin {
 					__( 'Up to %d%% off', 'easy-lightbox-wp' ),
 					(int) $offer['percent']
 				)
+			)
+		);
+	}
+
+	/**
+	 * Register this plugin's banner with the shared ShapedPlugin BFCM 2026 notice.
+	 *
+	 * The class is byte-identical in every ShapedPlugin free plugin and declared by
+	 * whichever loads first, so only one notice renders site-wide and one dismiss
+	 * hides it for all of them. On this plugin's own screens — the gallery post type
+	 * and the dashboard pages, whose notice sweep keeps it
+	 * ({@see Dashboard::is_shared_notice()}) — it shows this plugin's deal.
+	 * The submenu prefix comes from the "ShapedGallery" menu title.
+	 *
+	 * @return void
+	 */
+	private function register_bfcm_notice(): void {
+		require_once SHAPED_GALLERY_PATH . 'src/Admin/shapedplugin-bfcm-notice.php';
+
+		\ShapedPlugin_BFCM_Notice_2026::register(
+			array(
+				'slug'       => 'easy-lightbox-wp',
+				'name'       => 'ShapedGallery Pro',
+				'image'      => SHAPED_GALLERY_URL . 'assets/img/bfcm-notice-2026.webp',
+				'link'       => DashboardConfig::BFCM_2026_URL,
+				'post_types' => array( SHAPED_GALLERY_POST_TYPE ),
+				'screen_ids' => array( 'toplevel_page_' . Menu::SLUG, 'shapedgallery_page_' . Menu::SLUG ),
 			)
 		);
 	}

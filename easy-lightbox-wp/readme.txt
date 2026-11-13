@@ -4,7 +4,7 @@ Tags: image gallery, photo gallery, masonry gallery, video gallery, lightbox
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,9 @@ No. Existing `litebox` links, image sets and the automatic lightbox on WordPress
 
 == Upgrade Notice ==
 
+= 1.2.3 =
+Adds the Black Friday deal notice and retires the early-bird offer.
+
 = 1.2.2 =
 Adds a dedicated video popup player, a redesigned Ready Patterns preview and editor fixes.
 
@@ -219,6 +222,10 @@ Easy Lightbox is now ShapedGallery: a full photo and video gallery builder, from
 8. Elementor addon with a drag-and-drop gallery grid
 
 == Changelog ==
+
+= 1.2.3 - Nov 13, 2026 =
+* New: Black Friday deal notice in the admin, dismissible with one click.
+* Improvement: Retired the early-bird Pro offer bar.
 
 = 1.2.2 - Oct 21, 2026 =
 * New: Video Popup plays videos in a focused, accessible player.
