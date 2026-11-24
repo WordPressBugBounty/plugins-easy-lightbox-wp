@@ -17,9 +17,12 @@
 
 namespace ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes;
 
+use ShapedPlugin\ShapedGallery\Core\ProFeatures;
 use ShapedPlugin\ShapedGallery\Includes\Functions;
 use ShapedPlugin\ShapedGallery\Modules\ImageCustomUrl as ImageCustomUrlModule;
 use ShapedPlugin\ShapedGallery\Modules\Lightbox as LightboxModule;
+use ShapedPlugin\ShapedGallery\Providers\Provider_Registry;
+use ShapedPlugin\ShapedGallery\Render\Css\CssHelpers;
 
 if ( ! defined( 'WPINC' ) ) {
 	die;
@@ -95,13 +98,22 @@ final class GalleryOptions {
 	 * Returns exactly the keys the renderer consumes, each validated and given
 	 * the factory default when missing or invalid.
 	 *
+	 * Two rules sit around the per-key validation, both data rather than branches:
+	 * the capability map's Free fallbacks go in FIRST ({@see ProFeatures::clamp()}:
+	 * a Metro album, a custom cover, Stacked covers — §26), and the items'
+	 * provider's own rules go on LAST ({@see self::apply_provider_rules()}). Every
+	 * caller of this method renders (the block, the layout renderer, the Ajax
+	 * window); none stores what it returns, which is what makes clamping here
+	 * render-time only — a site returning to Pro finds its Pro choices intact.
+	 *
 	 * @param array<string,mixed> $a Raw attributes.
 	 * @return array<string,mixed> Normalized attributes.
 	 */
 	public static function normalize( array $a ): array {
+		$a = ProFeatures::clamp( $a );
 		$d = GalleryAttributesFactory::defaults();
 
-		return array(
+		$normalized = array(
 			'uniqueId'       => isset( $a['uniqueId'] ) ? (string) $a['uniqueId'] : (string) $d['uniqueId'],
 			// The gallery CPT id the render path is currently serving, injected by
 			// Gallery::render() from its render-context fallback when the block's own
@@ -111,7 +123,8 @@ final class GalleryOptions {
 			'galleryId'      => absint( $a['galleryId'] ?? $d['galleryId'] ?? 0 ),
 			'layout'         => self::enum( $a['layout'] ?? null, self::LAYOUTS, $d['layout'] ),
 			'provider'       => isset( $a['provider'] ) ? sanitize_key( $a['provider'] ) : $d['provider'],
-			'items'          => isset( $a['items'] ) && is_array( $a['items'] ) ? $a['items'] : $d['items'],
+			// Only array entries are items: the renderer's methods are typed `array`, so a stored `["x"]` threw a TypeError on every front-end view of the page.
+			'items'          => isset( $a['items'] ) && is_array( $a['items'] ) ? array_values( array_filter( $a['items'], 'is_array' ) ) : $d['items'],
 			'rowHeightMode'  => isset( $a['rowHeightMode'] ) && 'custom' === $a['rowHeightMode'] ? 'custom' : $d['rowHeightMode'],
 			'maxRowHeight'   => isset( $a['maxRowHeight'] ) ? (int) $a['maxRowHeight'] : (int) $d['maxRowHeight'],
 			'columns'        => self::responsive_clamped_int( $a['columns'] ?? null, $d['columns'], 1, 8 ),
@@ -142,6 +155,39 @@ final class GalleryOptions {
 			// Advanced Settings (background, padding, margin, visibility, custom CSS class/ID).
 			'advanced'       => self::normalize_advanced( $a['advanced'] ?? null, (array) $d['advanced'] ),
 		);
+
+		return self::apply_provider_rules( $normalized );
+	}
+
+	/**
+	 * Hold the normalized attributes to the rules their items' provider declares.
+	 *
+	 * The layouts a provider's items can be drawn in and the option values it fixes
+	 * ({@see \ShapedPlugin\ShapedGallery\Providers\Abstract_Media_Provider::layouts()} /
+	 * {@see \ShapedPlugin\ShapedGallery\Providers\Abstract_Media_Provider::locked_options()})
+	 * are data on the provider, so this stays one generic merge instead of a branch
+	 * per provider. Every provider that existed before albums declares neither, which
+	 * leaves a gallery's attributes exactly as they were. ShapedGallery Pro's method.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param array<string,mixed> $attrs Normalized attributes.
+	 * @return array<string,mixed>
+	 */
+	private static function apply_provider_rules( array $attrs ): array {
+		$provider = Provider_Registry::get( (string) $attrs['provider'] );
+		if ( ! $provider ) {
+			return $attrs;
+		}
+
+		$layouts = $provider->layouts();
+		if ( $layouts && ! in_array( $attrs['layout'], $layouts, true ) ) {
+			$attrs['layout'] = $layouts[0];
+		}
+
+		$locked = $provider->locked_options();
+
+		return $locked ? array_replace_recursive( $attrs, $locked ) : $attrs;
 	}
 
 	/**
@@ -169,6 +215,10 @@ final class GalleryOptions {
 		$c['displayStyle']           = self::enum( $c['displayStyle'] ?? null, array( 'classic', 'overlay' ), 'classic' );
 		$c['position']               = self::enum( $c['position'] ?? null, array( 'top', 'bottom' ), 'bottom' );
 		$c['alignment']              = self::enum( $c['alignment'] ?? null, array( 'left', 'center', 'right' ), 'left' );
+
+		// An album cover's "N photos" line (Album Settings → Show photo count). Only
+		// a provider fills an item's `meta`, so a gallery's markup is unchanged.
+		$c['imageMeta'] = ! empty( $c['imageMeta'] );
 
 		if ( ! is_array( $c['descriptionLimit'] ?? null ) ) {
 			$c['descriptionLimit'] = $defaults['descriptionLimit'];
@@ -250,6 +300,16 @@ final class GalleryOptions {
 				(array) ( $state_defaults['boxShadow'] ?? array() ),
 				is_array( $merged['boxShadow'] ?? null ) ? $merged['boxShadow'] : array()
 			);
+
+			// A radius with no corner set is "not set", and takes the default. Galleries
+			// saved while the default was a bare `{ unit: 'px' }` carry exactly that, and
+			// the object is serialized whole as soon as ANY imageVideo field is touched, so
+			// leaving it would keep them showing 0 in the panel while the page draws the
+			// default. An explicit 0 is a value, not an absence, and survives. Hover's
+			// default is itself unset, so this is a no-op there and Hover keeps inheriting.
+			if ( '' === CssHelpers::spacing_value( (array) ( $merged['borderRadius'] ?? array() ) ) ) {
+				$merged['borderRadius'] = $state_defaults['borderRadius'] ?? array();
+			}
 
 			$iv['style'][ $state ] = $merged;
 		}
@@ -502,11 +562,38 @@ final class GalleryOptions {
 	 * direction every module switch here degrades in. The per-item `link` values
 	 * themselves are untouched either way; only whether they are ever READ changes.
 	 *
+	 * A provider whose links ARE its items (an album's covers open galleries,
+	 * {@see \ShapedPlugin\ShapedGallery\Providers\Abstract_Media_Provider::owns_links()})
+	 * is followed regardless of the module, which governs the optional per-image
+	 * links an author types in. Switching that module off must not strand every
+	 * album on its covers.
+	 *
 	 * @param array<string,mixed> $attrs Normalized attributes.
 	 * @return bool
 	 */
 	public static function custom_url_active( array $attrs ): bool {
-		return 'url' === ( $attrs['clickAction'] ?? '' ) && ImageCustomUrlModule::is_enabled();
+		return 'url' === ( $attrs['clickAction'] ?? '' ) && self::item_links_active( $attrs );
+	}
+
+	/**
+	 * Whether this gallery's items may be followed by their own `link` at all.
+	 *
+	 * The half of {@see custom_url_active()} that does not depend on the click
+	 * action: whether an image's own `link` (the editor's native Link button, or the
+	 * Edit Gallery modal's Custom URL — one value) is ever READ. It is followed only
+	 * when the gallery's click action is Custom URL; on Lightbox or None a stored
+	 * link is kept but ignored, so it can never override the action.
+	 *
+	 * @param array<string,mixed> $attrs Normalized attributes.
+	 * @return bool
+	 */
+	public static function item_links_active( array $attrs ): bool {
+		$provider = Provider_Registry::get( (string) ( $attrs['provider'] ?? '' ) );
+		if ( $provider && $provider->owns_links() ) {
+			return true;
+		}
+
+		return ImageCustomUrlModule::is_enabled();
 	}
 
 	/**
@@ -514,11 +601,11 @@ final class GalleryOptions {
 	 *
 	 * @param mixed            $value   Candidate value (null when the attribute is absent).
 	 * @param array<int,mixed> $allowed Allow-list.
-	 * @param mixed            $default Fallback value.
+	 * @param mixed            $fallback Fallback value.
 	 * @return mixed
 	 */
-	private static function enum( $value, array $allowed, $default ) {
-		return null !== $value && in_array( $value, $allowed, true ) ? $value : $default;
+	private static function enum( $value, array $allowed, $fallback ) {
+		return null !== $value && in_array( $value, $allowed, true ) ? $value : $fallback;
 	}
 
 	/**

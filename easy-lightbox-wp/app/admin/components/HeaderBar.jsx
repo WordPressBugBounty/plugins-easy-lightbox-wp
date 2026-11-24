@@ -37,8 +37,8 @@ export default function HeaderBar( { route, onNavigate } ) {
 						<span className="sp-shaped-gallery-dash__version">
 							<span aria-hidden="true">
 								{ sprintf(
-									/* translators: %s: plugin version number, shown in the header pill as e.g. "V1.2.0". */
-									_x( 'V%s', 'short version label', 'easy-lightbox-wp' ),
+									/* translators: %s: plugin version number, shown in the header pill as e.g. "v1.2.0". */
+									_x( 'v%s', 'short version label', 'easy-lightbox-wp' ),
 									config.version
 								) }
 							</span>

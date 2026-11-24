@@ -25,6 +25,36 @@ export const FIRST_FRAME_FRAGMENT = '#t=0.1';
 export const EMBED_PROVIDERS = [ 'youtube' ];
 
 /**
+ * Fill of the placeholder still — a neutral dark the play badge still reads on.
+ * The mirror of `LayoutRenderer::PLACEHOLDER_FILL`.
+ *
+ * @type {string}
+ */
+export const PLACEHOLDER_FILL = '#2c3338';
+
+/**
+ * The still drawn for a tile with nothing it may show — an album cover whose
+ * gallery is empty, or holds only a video without a poster.
+ *
+ * A flat SVG at the item's own ratio, so every layout sizes it exactly as it would
+ * the real still. Byte-for-byte the mirror of `LayoutRenderer::placeholder_src()`,
+ * so the editor and the page draw the same thing: `encodeURIComponent()` and PHP's
+ * `rawurlencode()` agree on every character the markup below uses. ShapedGallery
+ * Pro's function (§26).
+ *
+ * @param {number|string} width  Intrinsic width (4 when missing).
+ * @param {number|string} height Intrinsic height (3 when missing).
+ * @return {string} A `data:image/svg+xml` URL.
+ */
+export function placeholderSrc( width, height ) {
+	const w = Math.trunc( Number( width ) ) > 0 ? Math.trunc( Number( width ) ) : 4;
+	const h = Math.trunc( Number( height ) ) > 0 ? Math.trunc( Number( height ) ) : 3;
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ w } ${ h }"><rect width="${ w }" height="${ h }" fill="${ PLACEHOLDER_FILL }"/></svg>`;
+
+	return `data:image/svg+xml,${ encodeURIComponent( svg ) }`;
+}
+
+/**
  * Whether a MediaItem is drawn as a frame of the video file itself rather than as
  * an `<img>`: a video, with no poster, that is a real file.
  *

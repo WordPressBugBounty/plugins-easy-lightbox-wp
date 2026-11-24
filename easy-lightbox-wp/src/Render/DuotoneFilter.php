@@ -76,10 +76,10 @@ class DuotoneFilter {
 		$a = array();
 		foreach ( $colors as $hex ) {
 			list( $cr, $cg, $cb, $ca ) = self::hex_to_rgba( $hex );
-			$r[] = $cr;
-			$g[] = $cg;
-			$b[] = $cb;
-			$a[] = $ca;
+			$r[]                       = $cr;
+			$g[]                       = $cg;
+			$b[]                       = $cb;
+			$a[]                       = $ca;
 		}
 
 		return sprintf(

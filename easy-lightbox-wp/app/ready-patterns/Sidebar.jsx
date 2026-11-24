@@ -93,6 +93,8 @@ const FacetGroup = ( { title, options, value, onChange, navLabel } ) => {
  * @param {string}   props.category         Active Category Type value.
  * @param {Function} props.onCategoryChange Category handler.
  * @param {Array}    props.categoryOptions  Category facet options (incl. "all").
+ * @param {string}   [props.searchLabel]    Search field label and placeholder;
+ *                                          defaults to the pattern wording.
  * @return {JSX.Element} Sidebar.
  */
 function Sidebar( {
@@ -107,7 +109,9 @@ function Sidebar( {
 	category,
 	onCategoryChange,
 	categoryOptions,
+	searchLabel,
 } ) {
+	const searchText = searchLabel || __( 'Search patterns', 'easy-lightbox-wp' );
 	const tiers = [
 		{ value: 'all', label: __( 'All', 'easy-lightbox-wp' ) },
 		{ value: 'free', label: __( 'Free', 'easy-lightbox-wp' ) },
@@ -145,14 +149,14 @@ function Sidebar( {
 
 			<div className="sp-shaped-patterns__search">
 				<label className="screen-reader-text" htmlFor="sp-shaped-patterns-search">
-					{ __( 'Search patterns', 'easy-lightbox-wp' ) }
+					{ searchText }
 				</label>
 				<span className="dashicons dashicons-search" />
 				<input
 					type="search"
 					id="sp-shaped-patterns-search"
 					className="sp-shaped-patterns__search-input"
-					placeholder={ __( 'Search patterns', 'easy-lightbox-wp' ) }
+					placeholder={ searchText }
 					value={ search }
 					onChange={ ( event ) => onSearchChange( event.target.value ) }
 				/>

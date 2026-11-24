@@ -67,6 +67,19 @@ export const BOX_SHADOW_PRESETS = [
 ];
 
 /**
+ * The tile the shipped shadow stands for — the one selected when Box Shadow is
+ * switched on, and the one Presets-mode reset returns to.
+ *
+ * The shipped shadow (`BOX_SHADOW_DEFAULT`) predates the six tiles and equals none
+ * of them, so enabling it painted a shadow while the Shadow Type row showed nothing
+ * selected. Selecting a real tile keeps what is drawn and what is highlighted the
+ * same thing; M is the closest of the six to the shipped soft drop shadow.
+ *
+ * @type {string}
+ */
+export const BOX_SHADOW_DEFAULT_PRESET = 'preset-m';
+
+/**
  * Retired preset ids, kept resolvable but no longer offered.
  *
  * `selectDefault` is stored in post content, so an id that stops resolving does
@@ -106,6 +119,29 @@ export function boxShadowPreset( id ) {
  */
 export function withBoxShadowDefaults( shadow = {} ) {
 	return { ...BOX_SHADOW_DEFAULT, ...shadow };
+}
+
+/**
+ * Select the default tile on a shadow nobody has customised.
+ *
+ * Applied when Box Shadow is switched on. A tile or Custom choice already stored
+ * wins, and so does a shadow whose painted CSS is not the shipped one (typed-in
+ * values from an earlier Custom session) — only the untouched shipped shadow is
+ * swapped for the tile that stands for it, so nothing the user chose is replaced.
+ *
+ * @param {Object} [shadow] Shadow bundle.
+ * @return {Object} The bundle, with `selectDefault` set when it was untouched.
+ */
+export function withDefaultPresetSelected( shadow = {} ) {
+	if ( shadow.selectDefault ) {
+		return shadow;
+	}
+	// Compared as painted, after healing, so a bundle saved before the default
+	// existed counts as untouched exactly when the renderer would draw the default.
+	if ( boxShadowValue( withBoxShadowDefaults( shadow ) ) !== boxShadowValue( BOX_SHADOW_DEFAULT ) ) {
+		return shadow;
+	}
+	return { ...shadow, selectDefault: BOX_SHADOW_DEFAULT_PRESET };
 }
 
 /**

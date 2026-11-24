@@ -55,6 +55,31 @@ class Dashboard {
 	const MANAGE_ROUTE = 'manage';
 
 	/**
+	 * Query arg opening Galleries & Albums on a status view; its one value,
+	 * {@see self::STATUS_TRASH}, is the Trash. Mirrored in `useGalleries.js`
+	 * (ShapedGallery Pro's arg, so a link works in either build).
+	 *
+	 * @var string
+	 */
+	const STATUS_ARG = 'sg_status';
+
+	/**
+	 * {@see self::STATUS_ARG} value for the Trash.
+	 *
+	 * @var string
+	 */
+	const STATUS_TRASH = 'trash';
+
+	/**
+	 * Query arg naming the posts just moved to the Trash from their editor
+	 * (comma-separated ids), so the screen can say so and offer Undo — the notice
+	 * core's own list would have shown. Mirrored in `useGalleries.js`.
+	 *
+	 * @var string
+	 */
+	const TRASHED_ARG = 'sg_trashed';
+
+	/**
 	 * Hash-free submenu slug that maps to the Settings route.
 	 *
 	 * @var string
@@ -242,6 +267,15 @@ class Dashboard {
 			$url .= '#' . $route;
 		}
 		return $url;
+	}
+
+	/**
+	 * Galleries & Albums, opened on its Trash.
+	 *
+	 * @return string
+	 */
+	public static function trash_url(): string {
+		return add_query_arg( self::STATUS_ARG, self::STATUS_TRASH, admin_url( 'admin.php?page=' . self::PAGE_SLUG ) ) . '#' . self::MANAGE_ROUTE;
 	}
 
 	/**
@@ -531,7 +565,7 @@ class Dashboard {
 				// 8.3, and this plugin runs on 8.1 through current, so the two-argument
 				// form is the only spelling that is silent on all of them.
 				list( $reflected_class, $reflected_method ) = explode( '::', $callback, 2 );
-				$reflection = new \ReflectionMethod( $reflected_class, $reflected_method );
+				$reflection                                 = new \ReflectionMethod( $reflected_class, $reflected_method );
 			} elseif ( is_string( $callback ) ) {
 				if ( ! function_exists( $callback ) ) {
 					return '';

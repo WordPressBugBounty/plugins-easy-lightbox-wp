@@ -25,13 +25,19 @@ import { useMeasuredLayout } from "./useMeasuredLayout";
 import { useImageSources } from "./useImageSources";
 import { editorImageSrc } from "@shaped-gallery/lib/image-source";
 import ItemContent from "./ItemContent";
+import LockBadge from "./LockBadge";
 
 /**
- * @param {Object} props
- * @param {Object} props.attributes Block attributes.
+ * @param {Object}   props
+ * @param {Object}   props.attributes   Block attributes.
+ * @param {Function} [props.tileChrome] `( item, index ) => ?{ className, props, title, children }`
+ *                                      — editor-only markup on each tile (an album's
+ *                                      selectable covers, §26): extra classes and
+ *                                      props for the figure, a node in place of the
+ *                                      title text, and nodes after the content block.
  * @return {JSX.Element} Preview.
  */
-export default function GalleryPreview({ attributes }) {
+export default function GalleryPreview({ attributes, tileChrome }) {
 	const { layout, items = [], rowHeightMode, maxRowHeight, columns, horizontalGap, verticalGap } = attributes;
 	const containerRef = useRef(null);
 	const device = useDeviceType();
@@ -94,10 +100,12 @@ export default function GalleryPreview({ attributes }) {
 				// Poster-less FILE video shows its own first frame; everything else an
 				// <img>. Same split LayoutRenderer::render_item() makes (§18).
 				const posterless = showsFirstFrame(item);
+				const chrome = tileChrome?.(item, index) || null;
 				return (
 					<figure
+						{...chrome?.props}
 						key={`${item.id}-${index}`}
-						className={`sp-shaped-gallery__item ${isVideo ? "sp-shaped-gallery__item--video" : ""}`}
+						className={`sp-shaped-gallery__item ${isVideo ? "sp-shaped-gallery__item--video" : ""} ${item.locked ? "is-locked" : ""} ${chrome?.className || ""}`.trim()}
 						data-w={item.width || 4}
 						data-h={item.height || 3}
 					>
@@ -121,8 +129,10 @@ export default function GalleryPreview({ attributes }) {
 								/>
 							)}
 							{isVideo && <span className="sp-shaped-gallery__playicon" aria-hidden="true" />}
+							{item.locked && <LockBadge />}
 						</div>
-						<ItemContent item={item} content={attributes.content} />
+						<ItemContent item={item} content={attributes.content} titleSlot={chrome?.title} />
+						{chrome?.children}
 					</figure>
 				);
 			})}

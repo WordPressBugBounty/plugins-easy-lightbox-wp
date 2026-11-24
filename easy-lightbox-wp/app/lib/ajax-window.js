@@ -36,3 +36,19 @@ export function firstWindowSize( attributes ) {
 	}
 	return Math.min( items.length, ajaxPageSize( ajaxPagination ) );
 }
+
+/**
+ * Append query params to an endpoint that may already carry a query string.
+ *
+ * `rest_url()` is `/wp-json/<route>` on pretty permalinks but `/?rest_route=<route>`
+ * on Permalinks: Plain. Appending `?offset=…` to the second folds every param into
+ * the route name (`rest_route=/…/gallery-page?offset=12`), which matches nothing —
+ * so Load More and the number nav 404. Join with `&` when a `?` is already there.
+ *
+ * @param {string}          url    Endpoint, with or without a query string.
+ * @param {URLSearchParams} params Params to append.
+ * @return {string} URL carrying both.
+ */
+export function withQuery( url, params ) {
+	return `${ url }${ url.includes( '?' ) ? '&' : '?' }${ params.toString() }`;
+}

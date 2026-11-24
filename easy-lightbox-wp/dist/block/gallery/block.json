@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "shaped-gallery/gallery",
-    "title": "ShapedGallery",
+    "title": "Gallery",
     "category": "shaped-gallery",
     "description": "Showcase your Images, Videos beautifully and keep visitors engaged.",
     "keywords": [

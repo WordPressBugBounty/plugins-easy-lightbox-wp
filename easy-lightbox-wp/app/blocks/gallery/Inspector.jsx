@@ -14,6 +14,13 @@
  *   +  Image Filter & Search — a locked Pro teaser (`ProPanel`), mounted where
  *      Pro mounts its working panel so both inspectors share one shape.
  *
+ * An album (§26) gets Layout, Album and Advanced Settings only, as in Pro — see
+ * PANELS in ./album/kinds.js for why each other panel is dropped (the server holds
+ * the matching values: `GalleriesProvider::locked_options()`). Its Layout Settings
+ * describe the layout the page draws (`clampAttributes()`: a Pro album's Metro is
+ * Grid here), and their Change Layout opens the album's own picker — Grid, and
+ * Metro as a lock (`albumLayoutPicker()`).
+ *
  * Built from the shared `@shaped-gallery/components` control library — the
  * responsive controls own per-device read/write internally, so this panel stays
  * declarative. Each universal panel is a self-contained module under ./panels/.
@@ -40,37 +47,69 @@ import ClickActionSettings from './panels/ClickActionSettings';
 import AjaxPaginationSettings from './panels/AjaxPaginationSettings';
 import AdvancedSettings from './panels/AdvancedSettings';
 import ProImageFilterSearch from './panels/ProImageFilterSearch';
+import AlbumSettings from './panels/AlbumSettings';
+import { albumLayoutPicker } from './album/layoutPicker';
+import { isAlbum, panelsFor } from './album/kinds';
+import { clampAttributes } from '@shaped-gallery/components/pro/features';
 
 /**
- * @param {Object}   props
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes setAttributes.
+ * @param {Object}       props
+ * @param {Object}       props.attributes      Block attributes.
+ * @param {Function}     props.setAttributes   setAttributes.
+ * @param {?JSX.Element} [props.info]          The section under the block card, in place
+ *                                             of GalleryInfo: a placement names the saved
+ *                                             post it shows, which the block doesn't know.
+ * @param {?Function}    [props.onApplyLayout] A gallery's Change Layout, the toolbar's own
+ *                                             handler (it also closes the first-paint
+ *                                             picker); a plain write by default.
+ * @param {?Object}      [props.layoutPopover] The toolbar's Change Layout panel
+ *                                             (`useLayoutPopover()`), which the panel's
+ *                                             link opens in the toolbar's place.
  * @return {JSX.Element} Inspector.
  */
-export default function Inspector( { attributes, setAttributes } ) {
+export default function Inspector( {
+	attributes,
+	setAttributes,
+	info = null,
+	onApplyLayout = null,
+	layoutPopover = null,
+} ) {
 	const {
-		layout,
 		horizontalGap,
 		verticalGap,
 		order,
 		ajaxPagination,
 	} = attributes;
 
+	// Which panels this block's item source supports.
+	const panels = panelsFor( attributes );
+	const album = isAlbum( attributes );
+
+	// The layout the page draws. For an album that is the capability map's answer —
+	// a Pro album's stored Metro renders as Grid — so the panel describes the page,
+	// not the stored value, which stays untouched for Pro (§26).
+	const layout = album ? clampAttributes( attributes ).layout : attributes.layout;
+
 	// The active layout's own inline controls (rendered inside Layout Settings).
 	const LayoutControls = layoutControls( layout );
+
+	// What the panel's Change Layout opens: the toolbar's picker, with the same writes.
+	const picker = album
+		? albumLayoutPicker( attributes.layout, setAttributes )
+		: { value: layout, onApply: onApplyLayout || ( ( next ) => setAttributes( { layout: next } ) ) };
 
 	return (
 		<InspectorControls>
 			<PanelAccordion>
 				{ /* Renders directly under Gutenberg's block card: docs link and the
 				   gallery's permanent shortcode (gallery CPT only). */ }
-				<GalleryInfo />
+				{ info || <GalleryInfo /> }
 
 				<ChildPanelBody
 					title={ __( 'Layout Settings', 'easy-lightbox-wp' ) }
 					initialOpen={ true }
 				>
-					<LayoutSource layout={ layout } />
+					<LayoutSource layout={ layout } picker={ picker } shared={ layoutPopover } />
 
 					<Suspense fallback={ null }>
 						<LayoutControls attributes={ attributes } setAttributes={ setAttributes } />
@@ -115,38 +154,46 @@ export default function Inspector( { attributes, setAttributes } ) {
 						flexStyle={ true }
 					/>
 
-					<Toggle
-						label={ __( 'Ajax Pagination', 'easy-lightbox-wp' ) }
-						checked={ !! ajaxPagination?.enable }
-						onChange={ ( v ) =>
-							setAttributes( { ajaxPagination: { ...ajaxPagination, enable: v } } )
-						}
-					/>
+					{ panels.pagination && (
+						<Toggle
+							label={ __( 'Ajax Pagination', 'easy-lightbox-wp' ) }
+							checked={ !! ajaxPagination?.enable }
+							onChange={ ( v ) =>
+								setAttributes( { ajaxPagination: { ...ajaxPagination, enable: v } } )
+							}
+						/>
+					) }
 				</ChildPanelBody>
+
+				{ panels.album && <AlbumSettings attributes={ attributes } setAttributes={ setAttributes } /> }
 
 				{ /* Ajax Pagination panel — shown only when the Layout Settings
 				   "Ajax Pagination" toggle is enabled, and mounted straight under that
 				   panel so it opens next to the toggle that revealed it rather than
 				   four panels further down. */ }
-				{ ajaxPagination?.enable && (
+				{ panels.pagination && ajaxPagination?.enable && (
 					<AjaxPaginationSettings attributes={ attributes } setAttributes={ setAttributes } />
 				) }
 
 				{ /* Universal panels — shared across every layout; each owns editor UI
 				   + attribute writes only. Where a panel's rendering has landed, the
 				   consumers are named in that panel's own header (see ./panels/*). */ }
-				<ImageVideoSettings attributes={ attributes } setAttributes={ setAttributes } />
+				{ panels.imageVideo && (
+					<ImageVideoSettings attributes={ attributes } setAttributes={ setAttributes } />
+				) }
 
-				<ContentSettings attributes={ attributes } setAttributes={ setAttributes } />
+				{ panels.content && <ContentSettings attributes={ attributes } setAttributes={ setAttributes } /> }
 
 				{ /* Image Click Action — always mounted. It owns the Click Action Type
 				   control itself, so gating it on that value would make "None" a
 				   one-way door; it reveals the Lightbox note when relevant. */ }
-				<ClickActionSettings attributes={ attributes } setAttributes={ setAttributes } />
+				{ panels.clickAction && (
+					<ClickActionSettings attributes={ attributes } setAttributes={ setAttributes } />
+				) }
 
 				{ /* Locked Pro teaser — where Pro mounts its working panel. Writes nothing
 				   (see the panel's own header). */ }
-				<ProImageFilterSearch />
+				{ panels.filterSearch && <ProImageFilterSearch /> }
 
 				<AdvancedSettings attributes={ attributes } setAttributes={ setAttributes } />
 			</PanelAccordion>

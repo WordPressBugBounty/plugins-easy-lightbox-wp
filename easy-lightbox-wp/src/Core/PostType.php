@@ -7,6 +7,9 @@
 
 namespace ShapedPlugin\ShapedGallery\Core;
 
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions;
+use ShapedPlugin\ShapedGallery\Frontend\GalleryVisibility;
+
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
 	die;
@@ -74,6 +77,55 @@ class PostType {
 		 * item, and the revision and autosave sub-routes that come with `supports`.
 		 */
 		add_filter( 'rest_pre_dispatch', array( $this, 'restrict_rest_reads' ), 10, 3 );
+
+		/*
+		 * A browser who passes the gate above still must not read what the gallery's
+		 * own visibility hides. Core gates `content` through the block's render, but
+		 * renders `excerpt` — the gallery's description — straight from the post.
+		 */
+		add_filter( 'rest_prepare_' . self::POST_TYPE, array( $this, 'redact_hidden_excerpt' ), 10, 2 );
+	}
+
+	/**
+	 * Blank a gallery's description in a core REST response its visibility hides.
+	 *
+	 * The description is the excerpt, which an album's cover and open view already
+	 * withhold from a visitor the gallery's Private or Password mode refuses
+	 * ({@see \ShapedPlugin\ShapedGallery\Providers\GalleriesProvider}). Core's
+	 * excerpt field checks only the WordPress post password, so without this a user
+	 * allowed to browse galleries read it anyway. A user who can edit the gallery
+	 * reads it as before.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param \WP_REST_Response|mixed $response Prepared response.
+	 * @param \WP_Post|mixed          $post     Post being prepared.
+	 * @return \WP_REST_Response|mixed
+	 */
+	public function redact_hidden_excerpt( $response, $post ) {
+		if ( ! $response instanceof \WP_REST_Response || ! $post instanceof \WP_Post || current_user_can( 'edit_post', $post->ID ) ) {
+			return $response;
+		}
+
+		$data = $response->get_data();
+		if ( ! is_array( $data ) || ! isset( $data['excerpt'] ) || ! is_array( $data['excerpt'] ) ) {
+			return $response;
+		}
+
+		$attrs = GalleryOptions::normalize( GalleryMeta::gallery_attributes( (string) $post->post_content ) );
+		if ( GalleryVisibility::is_viewable( $attrs ) ) {
+			return $response;
+		}
+
+		foreach ( array( 'raw', 'rendered' ) as $field ) {
+			if ( isset( $data['excerpt'][ $field ] ) ) {
+				$data['excerpt'][ $field ] = '';
+			}
+		}
+		$data['excerpt']['protected'] = true;
+		$response->set_data( $data );
+
+		return $response;
 	}
 
 	/**
@@ -134,7 +186,16 @@ class PostType {
 			return false;
 		}
 
-		$base = '/wp/v2/' . self::REST_BASE;
+		/*
+		 * Compared case-insensitively. `rest_pre_dispatch` sees the route exactly as
+		 * the client spelled it, but core then matches it against the registered
+		 * routes with an `i` regex flag (`WP_REST_Server::dispatch()`), so
+		 * `/wp/v2/Shaped-Galleries` is served by the very same controller. A
+		 * case-sensitive comparison here let an anonymous caller walk straight past
+		 * the guard with a capital letter.
+		 */
+		$route = strtolower( $route );
+		$base  = strtolower( '/wp/v2/' . self::REST_BASE );
 
 		// The collection, one item, and anything below it (revisions, autosaves).
 		if ( $route !== $base && 0 !== strpos( $route, $base . '/' ) ) {
@@ -151,19 +212,28 @@ class PostType {
 	 */
 	public function register(): void {
 		$labels = array(
-			'name'               => _x( 'Photo Galleries', 'post type general name', 'easy-lightbox-wp' ),
-			'singular_name'      => _x( 'ShapedGallery', 'post type singular name', 'easy-lightbox-wp' ),
-			'menu_name'          => __( 'ShapedGallery', 'easy-lightbox-wp' ),
-			'all_items'          => __( 'Saved Galleries', 'easy-lightbox-wp' ),
-			'add_new'            => __( 'Add New Gallery', 'easy-lightbox-wp' ),
-			'add_new_item'       => __( 'Add New Gallery', 'easy-lightbox-wp' ),
-			'edit_item'          => __( 'Edit Gallery', 'easy-lightbox-wp' ),
-			'new_item'           => __( 'New Gallery', 'easy-lightbox-wp' ),
-			'view_item'          => __( 'View Gallery', 'easy-lightbox-wp' ),
-			'search_items'       => __( 'Search Galleries', 'easy-lightbox-wp' ),
-			'not_found'          => __( 'No galleries found.', 'easy-lightbox-wp' ),
-			'not_found_in_trash' => __( 'No galleries found in Trash.', 'easy-lightbox-wp' ),
-			'item_updated'       => __( 'Gallery updated.', 'easy-lightbox-wp' ),
+			'name'                     => _x( 'Photo Galleries', 'post type general name', 'easy-lightbox-wp' ),
+			'singular_name'            => _x( 'ShapedGallery', 'post type singular name', 'easy-lightbox-wp' ),
+			'menu_name'                => __( 'ShapedGallery', 'easy-lightbox-wp' ),
+			'all_items'                => __( 'Saved Galleries', 'easy-lightbox-wp' ),
+			'add_new'                  => __( 'Add New Gallery', 'easy-lightbox-wp' ),
+			'add_new_item'             => __( 'Add New Gallery', 'easy-lightbox-wp' ),
+			'edit_item'                => __( 'Edit Gallery', 'easy-lightbox-wp' ),
+			'new_item'                 => __( 'New Gallery', 'easy-lightbox-wp' ),
+			'view_item'                => __( 'View Gallery', 'easy-lightbox-wp' ),
+			'search_items'             => __( 'Search Galleries', 'easy-lightbox-wp' ),
+			'not_found'                => __( 'No galleries found.', 'easy-lightbox-wp' ),
+			'not_found_in_trash'       => __( 'No galleries found in Trash.', 'easy-lightbox-wp' ),
+			// The block editor's snackbar reads these, not GalleryEditor::updated_messages()
+			// (classic editor only). Any label left out falls back to core's "Post …", so
+			// every status a gallery can be saved into needs its own. "saved", not
+			// "published": a gallery has no page of its own to be published to.
+			'item_published'           => __( 'Gallery saved.', 'easy-lightbox-wp' ),
+			'item_published_privately' => __( 'Gallery saved privately.', 'easy-lightbox-wp' ),
+			'item_scheduled'           => __( 'Gallery scheduled.', 'easy-lightbox-wp' ),
+			'item_reverted_to_draft'   => __( 'Gallery reverted to draft.', 'easy-lightbox-wp' ),
+			'item_updated'             => __( 'Gallery updated.', 'easy-lightbox-wp' ),
+			'item_trashed'             => __( 'Gallery moved to the Trash.', 'easy-lightbox-wp' ),
 		);
 
 		register_post_type(
@@ -172,6 +242,7 @@ class PostType {
 				'labels'              => $labels,
 				'public'              => false,
 				'publicly_queryable'  => false,
+
 				/*
 				 * Unconditional. This used to be `current_user_can( 'manage_options' )`,
 				 * which made the post type a different object depending on who was
@@ -198,6 +269,7 @@ class PostType {
 				'hierarchical'        => false,
 				'rewrite'             => false,
 				'query_var'           => false,
+
 				/*
 				 * A capability set of this post type's OWN, granted to the administrator
 				 * by {@see Capabilities}.
@@ -219,7 +291,16 @@ class PostType {
 				 */
 				'capability_type'     => self::CAPABILITY_TYPE,
 				'map_meta_cap'        => true,
-				'supports'            => array( 'title', 'editor', 'custom-fields', 'revisions' ),
+
+				/*
+				 * `excerpt` is the gallery's description (§26): the text an album shows
+				 * under its cover unless the album gives that gallery a description of
+				 * its own. Edited with core's own Excerpt control, read raw — never
+				 * through get_the_excerpt(), which would invent one from the block
+				 * markup ({@see \ShapedPlugin\ShapedGallery\Providers\GalleriesProvider::description()}).
+				 */
+				'supports'            => array( 'title', 'editor', 'excerpt', 'custom-fields', 'revisions' ),
+
 				/*
 				 * A new gallery opens with the block already in the canvas. No
 				 * attributes here: the block's own `align` default is wide
@@ -266,6 +347,19 @@ class PostType {
 				'type'          => 'integer',
 				'single'        => true,
 				'default'       => 0,
+				'show_in_rest'  => true,
+				'auth_callback' => static function () {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
+		register_post_meta(
+			self::POST_TYPE,
+			GalleryMeta::KIND_KEY,
+			array(
+				'type'          => 'string',
+				'single'        => true,
+				'default'       => GalleryMeta::KIND_GALLERY,
 				'show_in_rest'  => true,
 				'auth_callback' => static function () {
 					return current_user_can( 'manage_options' );

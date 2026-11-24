@@ -30,6 +30,23 @@ if ( ! defined( 'WPINC' ) ) {
 class LayoutRenderer {
 
 	/**
+	 * Fill of the placeholder still — a neutral dark the play badge still reads on.
+	 * ShapedGallery Pro's value, so a tile with nothing to draw looks the same in
+	 * both builds.
+	 *
+	 * @var string
+	 */
+	private const PLACEHOLDER_FILL = '#2c3338';
+
+	/**
+	 * The lock glyph (`@wordpress/icons` "lock", a 24-unit box), shared by the locked
+	 * placeholder and the lock badge.
+	 *
+	 * @var string
+	 */
+	private const LOCK_PATH = 'M17 10h-1.2V7c0-2.1-1.7-3.8-3.8-3.8-2.1 0-3.8 1.7-3.8 3.8v3H7c-.6 0-1 .4-1 1v8c0 .6.4 1 1 1h10c.6 0 1-.4 1-1v-8c0-.6-.4-1-1-1zm-2.8 0H9.8V7c0-1.2 1-2.2 2.2-2.2s2.2 1 2.2 2.2v3z';
+
+	/**
 	 * Hidden SVG duotone filters collected while rendering items, keyed by id so
 	 * a palette shared by several images is emitted once. Emitted before the
 	 * gallery markup; the <img>s reference them via `filter: url(#id)`.
@@ -48,6 +65,8 @@ class LayoutRenderer {
 	private StyleEngine $style_engine;
 
 	/**
+	 * Wire the renderer's collaborators.
+	 *
 	 * @param StyleEngine|null $style_engine Style engine; defaults to the built-in
 	 *                                       contributor set. Injectable for tests.
 	 */
@@ -118,6 +137,14 @@ class LayoutRenderer {
 		// to pay, on the first paint or on any Ajax window after it.
 		$window = $this->resolve_window( $attrs, $seed, 0, $paginated ? $per_view : $total );
 
+		// Every stored item resolved to nothing: an album whose galleries are all gone
+		// or closed to this visitor (a provider that keeps no unresolved item). Render
+		// nothing, so `Gallery::render()` reaches its own empty state rather than
+		// printing an empty wrapper.
+		if ( ! $window ) {
+			return '';
+		}
+
 		// `$total` is the stored count (exact — see the comment above); `$window` is
 		// what this response actually emits.
 		$this->stats = array(
@@ -129,8 +156,8 @@ class LayoutRenderer {
 		$ctx_key = '';
 		if ( $paginated ) {
 			$ctx_key = md5( (string) wp_json_encode( $attrs ) );
-			set_transient(
-				GalleryCache::ctx_name( $ctx_key ),
+			GalleryCache::store_ctx(
+				$ctx_key,
 				$attrs,
 				/**
 				 * Filter the render-context transient's lifetime for Ajax pagination.
@@ -162,6 +189,20 @@ class LayoutRenderer {
 		}
 		if ( ! empty( $attrs['imageVideo']['displayIconOnHover'] ) ) {
 			$classes .= ' sp-shaped-gallery--play-hover';
+		}
+
+		// Justified is placed by the frontend runtime, and what the stylesheet draws
+		// before it runs is a different arrangement altogether (another number of tiles
+		// per row, another height). Painted, that is a page that rearranges itself the
+		// moment the script lands — a Cumulative Layout Shift of 0.3 on a desktop page.
+		// This class says "this markup ships with that runtime", so the stylesheet may
+		// hold the tiles back until they are placed (see the Justified block in
+		// style.scss, which also reveals them if the runtime never comes). It is
+		// emitted here and nowhere else: the editor canvas draws the same
+		// `--justified` class from React and must never be hidden by it. Masonry and
+		// Grid already land where their fallback put them, so they do not carry it.
+		if ( 'justified' === $layout ) {
+			$classes .= ' sp-shaped-gallery--await-layout';
 		}
 
 		$container_attrs = array(
@@ -379,7 +420,18 @@ class LayoutRenderer {
 		$is_video   = isset( $item['type'] ) && 'video' === $item['type'];
 		$has_poster = $is_video && ! empty( $item['poster'] );
 		$src        = $has_poster ? $item['poster'] : ( $item['url'] ?? $item['full'] ?? '' );
-		$full       = $item['full'] ?? $src;
+		$width      = (int) ( $item['width'] ?? 0 );
+		$height     = (int) ( $item['height'] ?? 0 );
+
+		// An IMAGE with nothing to draw (an album tile whose gallery is empty or
+		// password-locked) takes a placeholder still rather than an `<img src="">`,
+		// which paints a broken image; a locked one says so with a faint lock.
+		$playable    = $this->is_playable_file( $item );
+		$locked      = ! empty( $item['locked'] );
+		$placeholder = ( '' === (string) $src && ( ! $is_video || ! $playable ) )
+			? ( $locked ? self::locked_placeholder_src() : self::placeholder_src( $width, $height ) )
+			: '';
+		$full        = $item['full'] ?? $src;
 
 		// A provider embed's `full` is framed by the runtime, so it is held to the
 		// provider's own hosts here, before it reaches `data-video-src` (which is only
@@ -388,8 +440,6 @@ class LayoutRenderer {
 		if ( EmbedUrl::is_provider( (string) ( $item['provider'] ?? '' ) ) ) {
 			$full = EmbedUrl::sanitize( (string) $item['provider'], (string) $full );
 		}
-		$width   = (int) ( $item['width'] ?? 0 );
-		$height  = (int) ( $item['height'] ?? 0 );
 		$alt     = $item['alt'] ?? '';
 		$caption = $item['caption'] ?? '';
 		$dims    = ( $width && $height ) ? sprintf( 'width="%d" height="%d"', $width, $height ) : '';
@@ -399,13 +449,12 @@ class LayoutRenderer {
 		// real file can ship ALREADY playing though, so autoplay upgrades a file tile
 		// to a live muted player and leaves an embed click-to-play. Under Popup every
 		// video is click-to-play, and the click opens the video popup instead.
-		$playable        = $this->is_playable_file( $item );
 		$plays_inline    = $is_video && GalleryOptions::video_inline( $attrs );
 		$autoplay_inline = $plays_inline && $playable && ! empty( $iv['autoplay'] );
 		$pops_up         = $is_video && GalleryOptions::video_popup( $attrs );
 
 		$figure_attrs = array(
-			'class'      => 'sp-shaped-gallery__item' . ( $is_video ? ' sp-shaped-gallery__item--video' : '' ) . $this->shape_class( $item ),
+			'class'      => 'sp-shaped-gallery__item' . ( $is_video ? ' sp-shaped-gallery__item--video' : '' ) . ( $locked ? ' is-locked' : '' ) . $this->shape_class( $item ),
 			'data-w'     => $width > 0 ? $width : 4,
 			'data-h'     => $height > 0 ? $height : 3,
 			'data-index' => $index,
@@ -441,11 +490,15 @@ class LayoutRenderer {
 			// Per-image duotone (native core/image control) rides as a custom property
 			// rather than an inline `filter`, so the stylesheet can compose it with the
 			// panel's own filter + hover states instead of being overridden by it.
+			//
+			// The placeholder is attribute-escaped, not `esc_url()`ed: it is a `data:`
+			// URL, which `esc_url()` strips, and it is built here from two integers and
+			// a constant, so nothing in it came from the item.
 			$duotone   = $this->duotone_style( $item );
 			$img_style = '' !== $duotone ? sprintf( ' style="%s"', esc_attr( $duotone ) ) : '';
 			$img       = sprintf(
 				'<img class="sp-shaped-gallery__img" src="%s" alt="%s" %s%s%s loading="%s" decoding="async" />',
-				esc_url( $src ),
+				'' !== $placeholder ? esc_attr( $placeholder ) : esc_url( $src ),
 				esc_attr( $alt ),
 				$dims,
 				$this->srcset_attrs( $item, $attrs ),
@@ -457,6 +510,12 @@ class LayoutRenderer {
 		// A play badge only makes sense while the video is NOT already playing.
 		if ( $is_video && ! $autoplay_inline ) {
 			$img = '<span class="sp-shaped-gallery__playicon" aria-hidden="true"></span>' . $img;
+		}
+
+		// A tile whose content is behind a password says so over its picture. Inside
+		// the link, so the link's accessible name carries it as well as the eye does.
+		if ( $locked ) {
+			$img .= self::lock_badge();
 		}
 
 		// Click-to-play video, inline or popup: a REAL button so the tile is
@@ -486,6 +545,16 @@ class LayoutRenderer {
 		// lightbox or URL link, which also keeps the delegated lightbox handler from
 		// firing for it, with no JS-side exception. The lightbox is images only.
 		$click = $is_video ? 'none' : $attrs['clickAction'];
+
+		/*
+		 * The gallery's Click Action decides what a tile does. An image's own link is
+		 * only followed when that action is Custom URL: on Lightbox the image opens the
+		 * lightbox even if it carries a link (a stored link used to override the action
+		 * and the lightbox silently never opened), and on None it stays a bare image.
+		 * The Custom URL anchor is marked `--url` so the lightbox, which binds
+		 * `.sp-shaped-gallery__link`, never takes it for one of its slides.
+		 */
+		$link = $is_video ? '' : (string) ( $item['link'] ?? '' );
 		if ( 'lightbox' === $click ) {
 			// The anchor wraps the image, so the whole tile is the trigger. It stays a
 			// real link to the full-size file, which is what the viewer's click handler
@@ -499,8 +568,13 @@ class LayoutRenderer {
 				$this->lightbox_data( $item, $caption ),
 				$img
 			);
-		} elseif ( 'url' === $click && ! empty( $item['link'] ) && GalleryOptions::custom_url_active( $attrs ) ) {
-			$inner = sprintf( '<a class="sp-shaped-gallery__link" href="%s">%s</a>', esc_url( $item['link'] ), $img );
+		} elseif ( 'url' === $click && '' !== $link && GalleryOptions::item_links_active( $attrs ) ) {
+			$inner = sprintf(
+				'<a class="sp-shaped-gallery__link sp-shaped-gallery__link--url" href="%s"%s>%s</a>',
+				esc_url( $link ),
+				'_blank' === ( $item['linkTarget'] ?? '' ) ? ' target="_blank" rel="noopener"' : '',
+				$img
+			);
 		} else {
 			$inner = $img;
 		}
@@ -536,6 +610,66 @@ class LayoutRenderer {
 	}
 
 	/**
+	 * The still of a tile with nothing to draw: a flat rectangle in the tile's own
+	 * proportions, so the layout keeps its shape.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param int $width  Intrinsic width (4 when missing).
+	 * @param int $height Intrinsic height (3 when missing).
+	 * @return string A `data:image/svg+xml` URL.
+	 */
+	private static function placeholder_src( int $width, int $height ): string {
+		$w = $width > 0 ? $width : 4;
+		$h = $height > 0 ? $height : 3;
+
+		return 'data:image/svg+xml,' . rawurlencode(
+			sprintf(
+				'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %1$d %2$d"><rect width="%1$d" height="%2$d" fill="%3$s"/></svg>',
+				$w,
+				$h,
+				self::PLACEHOLDER_FILL
+			)
+		);
+	}
+
+	/**
+	 * The still of a locked tile with no picture it may show: a soft gradient with
+	 * a faint lock, rather than the flat placeholder, which reads as a broken image.
+	 *
+	 * One fixed 4:3 drawing, sliced to fill whatever box the layout gives it, so the
+	 * lock stays centred on a square or a tall tile alike. ShapedGallery Pro's drawing.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return string A `data:image/svg+xml` URL.
+	 */
+	private static function locked_placeholder_src(): string {
+		return 'data:image/svg+xml,' . rawurlencode(
+			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">'
+			. '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#50575e"/><stop offset="1" stop-color="#1d2327"/></linearGradient></defs>'
+			. '<rect width="400" height="300" fill="url(#g)"/>'
+			. '<path transform="translate(170 120) scale(2.5)" fill="#fff" fill-opacity=".3" d="' . self::LOCK_PATH . '"/>'
+			. '</svg>'
+		);
+	}
+
+	/**
+	 * The lock badge over a locked tile's picture.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return string
+	 */
+	private static function lock_badge(): string {
+		return sprintf(
+			'<span class="sp-shaped-gallery__lock"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="%s"/></svg><span class="sp-shaped-gallery__lock-text">%s</span></span>',
+			esc_attr( self::LOCK_PATH ),
+			esc_html_x( 'Protected', 'badge on a password-protected gallery', 'easy-lightbox-wp' )
+		);
+	}
+
+	/**
 	 * Build the image title / description content block for a figure.
 	 *
 	 * Rendered as the figure's `<figcaption>`. Title and description are
@@ -549,7 +683,7 @@ class LayoutRenderer {
 	 */
 	private function content_markup( array $item, array $attrs ): string {
 		$c = $attrs['content'] ?? array();
-		if ( empty( $c['imageTitle'] ) && empty( $c['imageDescription'] ) ) {
+		if ( empty( $c['imageTitle'] ) && empty( $c['imageDescription'] ) && empty( $c['imageMeta'] ) ) {
 			return '';
 		}
 
@@ -561,6 +695,12 @@ class LayoutRenderer {
 				$tag    = $c['imageTitleTag']; // Allow-listed in GalleryOptions.
 				$parts .= sprintf( '<%1$s class="sp-shaped-gallery__title">%2$s</%1$s>', $tag, esc_html( $title ) );
 			}
+		}
+
+		// The secondary line (an album's "7 photos"). Only a provider fills `meta`, so
+		// a gallery never reaches this even with the toggle on.
+		if ( ! empty( $c['imageMeta'] ) && '' !== trim( (string) ( $item['meta'] ?? '' ) ) ) {
+			$parts .= '<div class="sp-shaped-gallery__meta">' . esc_html( (string) $item['meta'] ) . '</div>';
 		}
 
 		if ( ! empty( $c['imageDescription'] ) ) {
@@ -816,7 +956,9 @@ class LayoutRenderer {
 	 * @return int
 	 */
 	private static function derived_seed( array $attrs ): int {
-		return (int) ( crc32( (string) wp_json_encode( $attrs['items'] ) ) & 0x7FFFFFFF ) ?: 1;
+		$seed = (int) ( crc32( (string) wp_json_encode( $attrs['items'] ) ) & 0x7FFFFFFF );
+
+		return 0 !== $seed ? $seed : 1;
 	}
 
 	/**
@@ -848,8 +990,17 @@ class LayoutRenderer {
 		}
 
 		$provider = Provider_Registry::get( $attrs['provider'] );
-		if ( ! $provider || ! $provider->is_available() || empty( $ids ) ) {
+		if ( ! $provider || ! $provider->is_available() ) {
 			return $stored;
+		}
+
+		// A provider whose items are references (an album's galleries) answers for
+		// every one of them: what it does not return no longer exists for this
+		// visitor, so the stored copy must not stand in for it. Every media provider
+		// keeps the stored fallback, exactly as before.
+		$keeps_unresolved = $provider->keeps_unresolved();
+		if ( empty( $ids ) ) {
+			return $keeps_unresolved ? $stored : array();
 		}
 
 		$fresh = $provider->fetch(
@@ -863,10 +1014,14 @@ class LayoutRenderer {
 				// per render, which is the saving that makes switching it off worth
 				// something rather than merely cosmetic.
 				'srcset' => GalleryOptions::retina_active(),
+				// Read-only render facts (see the provider contract): which saved post
+				// is being rendered, and the stored items with their per-item hints.
+				'owner'  => (int) ( $attrs['galleryId'] ?? 0 ),
+				'items'  => $stored,
 			)
 		);
 		if ( empty( $fresh ) ) {
-			return $stored;
+			return $keeps_unresolved ? $stored : array();
 		}
 
 		// Index fresh attachment data by id for a stored-order rebuild.
@@ -883,6 +1038,10 @@ class LayoutRenderer {
 				$item = $fresh_by_id[ (int) $id ];
 				if ( ! empty( $it['link'] ) ) {
 					$item['link'] = $it['link'];
+					// Open in new tab, from the native Link control; meaningless without a link.
+					if ( ! empty( $it['linkTarget'] ) ) {
+						$item['linkTarget'] = $it['linkTarget'];
+					}
 				}
 
 				/*
@@ -913,7 +1072,7 @@ class LayoutRenderer {
 					$item['duotone'] = $it['duotone'];
 				}
 				$resolved[] = $item;
-			} else {
+			} elseif ( $keeps_unresolved ) {
 				// External or otherwise unresolved item: render from stored data.
 				$resolved[] = $it;
 			}

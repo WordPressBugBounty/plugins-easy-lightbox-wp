@@ -156,6 +156,23 @@ const MARK_DOT_BOTTOM = 11.309;
  */
 export const ShapedMark = ( { size = 24 } ) => (
 	<svg width={ size } height={ size } viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+		{ markArt }
+	</svg>
+);
+
+/**
+ * The gradient tile's shapes and their one gradient definition, drawn by both
+ * `ShapedMark` and `AlbumMark`.
+ *
+ * One element rather than two copies, because the shared-id argument on
+ * `ShapedMark` holds only while every instance defines the SAME gradient: an
+ * album icon carrying a drifted copy would be a second definition answering to
+ * the same id, and whichever rendered first would paint both marks.
+ *
+ * @type {JSX.Element}
+ */
+const markArt = (
+	<>
 		<path
 			d={ MARK_PATH }
 			fill={ `url(#${ MARK_GRADIENT_ID })` }
@@ -184,6 +201,39 @@ export const ShapedMark = ( { size = 24 } ) => (
 				<stop offset="1" stopColor={ BRAND_GRADIENT_DARK } />
 			</linearGradient>
 		</defs>
+	</>
+);
+
+/**
+ * The card behind the album mark — the part of an 18-unit tile at (6, 0) left
+ * visible around the front mark, which sits at (0, 6) at 0.75 scale.
+ *
+ * Drawn as that visible L directly rather than as a whole tile under a mask: a
+ * mask needs a document-wide id, and this shape needs none. The inner corner
+ * keeps a 1.5-unit gap to the front mark all the way round, so its radius is the
+ * front tile's 3.2 plus that 1.5; the outer corners are the front tile's 3.2,
+ * which is the mark's own 4.273 at 0.75 scale.
+ */
+const ALBUM_BACK_PATH =
+	'M6 4.5V3.2A3.2 3.2 0 0 1 9.2 0h11.6A3.2 3.2 0 0 1 24 3.2v11.6a3.2 3.2 0 0 1-3.2 3.2h-1.3V9.2a4.7 4.7 0 0 0-4.7-4.7z';
+
+/**
+ * The Album block's icon — the brand mark at the front of a two-card stack.
+ *
+ * An album is several galleries, so its icon is the gallery mark with a second
+ * card behind it: the same family as the Gallery block in the inserter, and
+ * the same stacked-cover idea the album's own windows use. The back card is the
+ * flat `BRAND_ART_MID` tint so it reads as depth rather than a second logo, and it
+ * holds up on the editor's dark surfaces as well as on white.
+ *
+ * @param {Object} props
+ * @param {number} [props.size] Rendered edge length in px.
+ * @return {JSX.Element} Icon.
+ */
+export const AlbumMark = ( { size = 24 } ) => (
+	<svg width={ size } height={ size } viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<path d={ ALBUM_BACK_PATH } fill={ BRAND_ART_MID } />
+		<g transform="translate(0 6) scale(.75)">{ markArt }</g>
 	</svg>
 );
 
@@ -224,6 +274,28 @@ const stroke = {
 	strokeLinecap: "round",
 	strokeLinejoin: "round",
 };
+
+/**
+ * Ready Patterns "Gallery" tab glyph — a 2×2 grid of tiles: one gallery, many images.
+ *
+ * A line glyph in `currentColor` rather than the block's gradient mark, so it
+ * takes the tab's own colour in every state and reads as part of the control,
+ * not as a second logo beside the title's. Pairs with `photosIcon`, the album
+ * screens' gallery glyph, which the Album tab borrows: the same line style, a
+ * different silhouette, so the two tell apart at a glance even in grey.
+ *
+ * @param {Object} props
+ * @param {number} [props.size] Rendered edge length in px.
+ * @return {JSX.Element} Icon.
+ */
+export const GalleryTabIcon = ( { size = 20 } ) => (
+	<svg width={ size } height={ size } viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+		<rect x="3.5" y="3.5" width="7" height="7" rx="1.5" { ...stroke } />
+		<rect x="13.5" y="3.5" width="7" height="7" rx="1.5" { ...stroke } />
+		<rect x="3.5" y="13.5" width="7" height="7" rx="1.5" { ...stroke } />
+		<rect x="13.5" y="13.5" width="7" height="7" rx="1.5" { ...stroke } />
+	</svg>
+);
 
 
 /* ------------------------------------------------------------------ *
@@ -1856,6 +1928,25 @@ export const ImagesIcon = () => (
 );
 
 /**
+ * Photos — a gallery inside the album windows (Edit Album, Add Galleries, Gallery
+ * Details): the mark in each card's photo count and on a card with no cover yet. A
+ * framed photo, sun over two hills, with a second print tilted behind it — a
+ * gallery is several photos, which the single-frame `image` glyph did not say.
+ *
+ * Drawn for this kit in its line style (`stroke`), after the lineal "image" glyph
+ * the design references; it is not that file. An element, like `imagesIcon`, so
+ * core's `<Icon icon={ photosIcon } size={ 14 } />` sizes it.
+ */
+export const photosIcon = (
+	<SVG viewBox="0 0 24 24" aria-hidden="true">
+		<Rect { ...stroke } x={ 6 } y={ 2 } width={ 16 } height={ 13 } rx={ 2.5 } />
+		<Circle { ...stroke } cx={ 10 } cy={ 6.3 } r={ 1.5 } />
+		<Path { ...stroke } d="M7 14 10.5 10.6l2.3 2.2 4.4-4.5 4.3 4.3" />
+		<Path { ...stroke } d="M3.5 8 2.1 14.6a2 2 0 0 0 1.4 2.4l12.2 3.9a2 2 0 0 0 2.5-1.4L18.6 18" />
+	</SVG>
+);
+
+/**
  * A mosaic sheet — the "Use Ready Patterns" CTA's mark.
  *
  * The design's `dashicons-layout`: one frame divided into unequal panes, which is
@@ -1923,6 +2014,18 @@ export const TrashIcon = () => (
 	</SVG>
 );
 
+/**
+ * Restore glyph — the Trash's "Restore" row action: an arrow turning back, drawn
+ * like the other row actions (24 grid, 2px stroke). ShapedGallery Pro's glyph.
+ *
+ * @return {JSX.Element} Icon.
+ */
+export const RestoreIcon = () => (
+	<SVG width={ 24 } height={ 24 } viewBox="0 0 24 24" aria-hidden="true">
+		<Path { ...stroke } d="M3 12a9 9 0 1 0 2.64-6.36L3 8.3M3 3.5v4.8h4.8" />
+	</SVG>
+);
+
 /* ------------------------------------------------------------------ *
  * Pro teaser marks
  *
@@ -1960,4 +2063,36 @@ export const ProCrownIcon = ( { size = 16 } ) => (
 			d="M13.851 14.873H2.274c-.373 0-.674-.369-.674-.824V12.24h12.925v1.81c0 .454-.301.823-.674.823Z"
 		/>
 	</svg>
+);
+
+/**
+ * Album glyph — a framed picture under two stacked edges, the dashboard's cue for
+ * "an album" in the Saved Galleries selection bar (§26, ShapedGallery Pro's glyph).
+ *
+ * @param {Object} props
+ * @param {number} [props.size] Rendered edge length in px.
+ * @return {JSX.Element} Icon.
+ */
+export const AlbumIcon = ( { size = 18 } ) => (
+	<svg xmlns="http://www.w3.org/2000/svg" width={ size } height={ size } viewBox="0 0 24 24" aria-hidden="true">
+		<path
+			fill="currentColor"
+			d="M7 4.5h10V6H7zM5 7.5h14V9H5zM4.75 10.5h14.5c.69 0 1.25.56 1.25 1.25v6.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-6.5c0-.69.56-1.25 1.25-1.25Zm.25 1.5v6h14v-6H5Z"
+		/>
+	</svg>
+);
+
+/**
+ * Tick glyph — a finished action's badge (Album Created). Drawn bold and filling
+ * its box, where core's `check` is a hairline mark in the middle of a 24 grid that
+ * all but vanishes once it sits in a coloured disc.
+ *
+ * @param {Object} props
+ * @param {number} [props.size] Rendered edge length in px.
+ * @return {JSX.Element} Icon.
+ */
+export const TickIcon = ( { size = 24 } ) => (
+	<SVG width={ size } height={ size } viewBox="0 0 24 24" aria-hidden="true">
+		<Path { ...stroke } strokeWidth={ 2.5 } d="M5 12.5l4.5 4.5L19 7.5" />
+	</SVG>
 );

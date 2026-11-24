@@ -11,35 +11,41 @@
  *
  * Read-only by design: the title and description are per-ITEM metadata edited in
  * the media picker's Attachment Details and the Edit Gallery modal, not in the
- * canvas. `pointer-events: none` (editor.scss) keeps the block, which sits over
- * the image, from swallowing the click that selects it.
+ * canvas — except an album cover's title, which its caller swaps for a field
+ * through `titleSlot`. `pointer-events: none` (editor.scss) keeps the block, which
+ * sits over the image, from swallowing the click that selects it.
  */
 import {
 	contentClasses,
 	descriptionFor,
 	hasItemContent,
+	metaFor,
 	titleFor,
 	titleTag,
 } from './item-content';
 
 /**
  * @param {Object} props
- * @param {Object} props.item    MediaItem for this tile.
- * @param {Object} props.content The grouped `content` attribute.
+ * @param {Object} props.item        MediaItem for this tile.
+ * @param {Object} props.content     The grouped `content` attribute.
+ * @param {Node}   [props.titleSlot] Drawn in place of the title text — an album
+ *                                   cover's title while it is renamed in place.
  * @return {?JSX.Element} The figcaption, or null when the front end would emit none.
  */
-export default function ItemContent( { item, content } ) {
+export default function ItemContent( { item, content, titleSlot = null } ) {
 	if ( ! hasItemContent( item, content ) ) {
 		return null;
 	}
 
 	const title = titleFor( item, content );
+	const meta = metaFor( item, content );
 	const description = descriptionFor( item, content );
 	const Tag = titleTag( content );
 
 	return (
 		<figcaption className={ contentClasses( content ) }>
-			{ '' !== title && <Tag className="sp-shaped-gallery__title">{ title }</Tag> }
+			{ '' !== title && <Tag className="sp-shaped-gallery__title">{ titleSlot || title }</Tag> }
+			{ '' !== meta && <div className="sp-shaped-gallery__meta">{ meta }</div> }
 			{ '' !== description && (
 				<div className="sp-shaped-gallery__desc">{ description }</div>
 			) }

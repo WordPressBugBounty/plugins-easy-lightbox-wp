@@ -9,7 +9,7 @@
 		max-width: 100%;
 	}
 
-	/* Core's empty-state label crowds the brand mark against "ShapedGallery" at its
+	/* Core's empty-state label crowds the brand mark against "Gallery" at its
 	 * own 4px (`.components-placeholder__label > svg`) — widen it to match the
 	 * icon-to-text spacing used elsewhere in the dashboard chrome. */
 	.components-placeholder__label > svg {
@@ -412,34 +412,4 @@ $sp-shaped-gallery-card-link: #007cba; /* Gutenberg/Blue — Documentation link.
 
 .components-toolbar-group:has(.sp-shaped-gallery-align-suppressor) {
 	display: none;
-}
-
-/*
- * Inserter tile — keep "ShapedGallery" on ONE line.
- *
- * The block name is deliberately one word (block.json, `index.js` and the
- * category heading all spell it without a space) so it cannot break at a space.
- * Core still splits it: `.block-editor-block-types-list__item` carries
- * `word-break: break-word` and the title adds `hyphens: auto`, and the word is a
- * few pixels wider than the tile — hence the stranded "y" on its own line.
- *
- * Two parts to the fix, because switching wrapping off alone would just push the
- * last glyph under the neighbouring tile:
- *   1. turn every soft-wrap opportunity off on this tile's title;
- *   2. give the label the tile's own 8px side padding back (plus core's 2px of
- *      title padding) so the word has ~20px more room than the icon above it.
- * Every other block in the list keeps core's wrapping untouched.
- */
-.block-editor-block-types-list__item.editor-block-list-item-shaped-gallery-gallery {
-	word-break: normal;
-
-	.block-editor-block-types-list__item-title {
-		margin-inline: -8px;
-		padding-inline: 0;
-		hyphens: none;
-		word-break: normal;
-		overflow-wrap: normal;
-		white-space: nowrap;
-		text-align: center;
-	}
 }

@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace ShapedPlugin\ShapedGallery\Frontend;
 
+use ShapedPlugin\ShapedGallery\Core\ContentQuery;
+use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
+
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
 	die;
@@ -77,9 +80,45 @@ if ( ! defined( 'WPINC' ) ) {
  * first save, and including revisions (which snapshot the CURRENT row, so
  * stripping happens before any revision of this content can be taken).
  *
+ * A revision row only ever has its password blanked, never written to the
+ * verifier. An autosave is one — and so is the Preview of a published post, which
+ * saves an autosave to render — and neither is the author's decision to change
+ * the password: writing there put a password still being typed live on the page
+ * before Update was pressed. The verifier moves when the post itself is saved.
+ *
  * A block with no `uniqueId` — content saved before that attribute existed — is
  * left untouched: there is no stable name to hang a verifier option on, and the
  * block editor assigns one on the next open regardless. It migrates then.
+ *
+ * ## A copy has a password of its own
+ *
+ * The token is bound to the key it was derived with, and the password itself is
+ * kept nowhere, so a copy under a NEW `uniqueId` cannot have its token derived
+ * again. ShapedGallery Pro gives such a copy (a duplicate, or a page gallery copied
+ * into an album) a verifier of its own that records the key its token was derived
+ * with: `{ bind, token }` rather than a plain string. {@see verifier()} reads both
+ * shapes, exactly as Pro's does, so a copy made in Pro keeps its password here —
+ * opening with the original's password, under its own cookie, token stash and
+ * throttle.
+ *
+ * A verifier row this build cannot read is a lock nobody can open, never an open
+ * gallery ({@see credentials()}). The shape is Pro's to extend and a site moves
+ * between the builds with no migration (§1b): before this class read `{ bind,
+ * token }`, every such copy fell through to its blanked inline password and
+ * rendered to everyone. An unknown shape failing OPEN is the one answer that turns
+ * a format change into a published password gallery.
+ *
+ * ## Only the gallery's own editors may change its password
+ *
+ * The verifier is keyed by `uniqueId` alone, and that id is no secret: the form
+ * prints it, and so does the gallery's markup. Without a check, anyone able to save
+ * a draft — a Contributor — could put a gallery block with someone else's id and a
+ * password of their own into it, and the protected gallery would open with theirs
+ * and no longer with its own. So the first save allowed to write a verifier records
+ * its post as the owner, and later writes need a user who can edit that post
+ * ({@see claim()}). A refused save still blanks the password, so it is never
+ * stored in the clear, and the block is left behind the existing gate. The rule
+ * and the owner rows are ShapedGallery Pro's too, so it holds whichever build runs.
  */
 final class GalleryPassword {
 
@@ -95,6 +134,35 @@ final class GalleryPassword {
 	 * @var string
 	 */
 	private const VERIFIER_PREFIX = 'shaped_gallery_pwdv_';
+
+	/**
+	 * Option-name prefix for the post that owns a gallery's verifier.
+	 *
+	 * Kept apart from the verifier row so that row's shape, which ShapedGallery Pro
+	 * reads and writes too, never changes. See {@see claim()}.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @var string
+	 */
+	private const OWNER_PREFIX = 'shaped_gallery_pwdo_';
+
+	/**
+	 * Option-name prefix for a password an autosave caught but did not put live.
+	 *
+	 * An autosave never writes the verifier ({@see saved_post()}), yet it blanks the
+	 * password it carries like any save. Restoring that autosave to its post would
+	 * then publish a Password-mode gallery with no password and no verifier — public,
+	 * with nothing in the editor to show it. The autosave's would-be verifier waits
+	 * here instead, keyed by the post it belongs to and the gallery, until a save of
+	 * THAT post finds the gallery still has no verifier ({@see promote_pending()}).
+	 * Never the password itself: the same salted token a verifier holds.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @var string
+	 */
+	private const PENDING_PREFIX = 'shaped_gallery_pwdp_';
 
 	/**
 	 * Password input name.
@@ -176,11 +244,13 @@ final class GalleryPassword {
 	 * @return void
 	 */
 	public function hooks(): void {
+		// Before anything else on the hook, so no other callback has started output.
+		add_action( 'template_redirect', array( $this, 'no_cache_for_cookie_holders' ), 0 );
 		add_action( 'template_redirect', array( $this, 'handle_submission' ) );
 		// No post_type gate: the block name in the serialized markup is what
 		// self::migrate_on_save() actually keys on, and it bails on the very first
 		// strpos() for every save that does not contain one.
-		add_filter( 'wp_insert_post_data', array( __CLASS__, 'migrate_on_save' ) );
+		add_filter( 'wp_insert_post_data', array( __CLASS__, 'migrate_on_save' ), 10, 2 );
 	}
 
 	/**
@@ -251,6 +321,22 @@ final class GalleryPassword {
 	}
 
 	/**
+	 * Whether this gallery has a password gate at all, whoever is asking.
+	 *
+	 * The question an editor screen asks — "will visitors meet a password?" — where
+	 * {@see is_locked()} answers for this request, which an administrator holding
+	 * the unlock cookie would get wrong. ShapedGallery Pro's method (§26).
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param array<string,mixed> $attrs Normalized block attributes.
+	 * @return bool
+	 */
+	public static function is_protected( array $attrs ): bool {
+		return null !== self::credentials( $attrs );
+	}
+
+	/**
 	 * The gallery key and expected unlock token, or null when there is no gate.
 	 *
 	 * Extracted so {@see challenge()} and {@see is_locked()} cannot come to disagree
@@ -269,6 +355,13 @@ final class GalleryPassword {
 	 * before this fix, or with no `uniqueId` to key an option by) still carries its
 	 * password inline, and the token is derived from it exactly as it always was.
 	 *
+	 * A verifier row that exists but is no shape {@see verifier()} reads answers with
+	 * an EMPTY token: a gate nobody can open. {@see unlocked()} never matches it, since
+	 * an empty cookie is no cookie and a non-empty one cannot equal it, and
+	 * {@see unlock()} refuses an empty stash outright. Falling through to the inline
+	 * password instead is what published Pro's copies: theirs is blank, migrated
+	 * before the copy was made, so the gallery read as unprotected.
+	 *
 	 * @param array<string,mixed> $attrs Normalized block attributes.
 	 * @return array{0:string,1:string}|null Gallery key and unlock token.
 	 */
@@ -282,9 +375,14 @@ final class GalleryPassword {
 		$unique = sanitize_html_class( (string) ( $attrs['uniqueId'] ?? '' ) );
 
 		if ( '' !== $unique ) {
-			$verifier = get_option( self::verifier_option( $unique ) );
-			if ( is_string( $verifier ) && '' !== $verifier ) {
-				return array( $unique, $verifier );
+			$verifier = self::verifier( $unique );
+			if ( null !== $verifier ) {
+				return array( $unique, $verifier['token'] );
+			}
+
+			// Second read is the options cache's, not the database's.
+			if ( false !== get_option( self::verifier_option( $unique ) ) ) {
+				return array( $unique, '' );
 			}
 		}
 
@@ -313,7 +411,8 @@ final class GalleryPassword {
 	 * @return void
 	 */
 	public function handle_submission(): void {
-		if ( 'POST' !== strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		if ( 'POST' !== strtoupper( $method ) ) {
 			return;
 		}
 
@@ -322,7 +421,9 @@ final class GalleryPassword {
 			return;
 		}
 
-		$key   = sanitize_html_class( (string) wp_unslash( $_POST[ self::ID_FIELD ] ) );
+		$key = sanitize_html_class( (string) wp_unslash( $_POST[ self::ID_FIELD ] ) );
+		// The raw value on purpose: unlock() unslashes it and runs the SAME sanitize_text_field() the stored password went through, in one place. Doing either here would run it twice.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Handled inside unlock(); see its doc-block.
 		$token = self::unlock( $key, $_POST[ self::FIELD ] );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
@@ -373,7 +474,11 @@ final class GalleryPassword {
 		 */
 		$submitted = sanitize_text_field( (string) wp_unslash( $raw_password ) );
 
-		if ( hash_equals( $stored, self::token( $key, $submitted ) ) ) {
+		// A copy's token was derived with the key of the gallery it was copied from.
+		$verifier = self::verifier( $key );
+		$bind     = null !== $verifier ? $verifier['bind'] : $key;
+
+		if ( hash_equals( $stored, self::token( $bind, $submitted ) ) ) {
 			self::clear_attempts( $key );
 
 			return $stored;
@@ -398,7 +503,86 @@ final class GalleryPassword {
 			return false;
 		}
 
-		return hash_equals( $token, (string) wp_unslash( $_COOKIE[ $name ] ) );
+		if ( ! hash_equals( $token, (string) wp_unslash( $_COOKIE[ $name ] ) ) ) {
+			return false;
+		}
+
+		self::no_page_cache();
+
+		return true;
+	}
+
+	/**
+	 * Keep THIS response out of page caches: it shows a password gallery's photos.
+	 *
+	 * Page caches skip a visitor holding core's `wp-postpass_` cookie, or a login
+	 * cookie, and know nothing of this plugin's unlock cookie — so without this the
+	 * first unlocked visitor's page, or an album tile drawn open for them, is stored
+	 * and served to everyone after. Asked here, the one place every path decides
+	 * "this visitor holds the cookie" ({@see challenge()}, {@see is_locked()}, and so
+	 * the album tiles and the open view). The locked render is the form, the same for
+	 * every visitor, and stays cacheable.
+	 *
+	 * `DONOTCACHEPAGE` is the convention WP Rocket, W3 Total Cache, WP Super Cache and
+	 * others read; LiteSpeed reads its own action; the headers cover a proxy or CDN in
+	 * front, when they can still be sent. On the front end they usually cannot by now —
+	 * a classic theme has printed its header before the content renders — which is why
+	 * {@see no_cache_for_cookie_holders()} has already sent them.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return void
+	 */
+	private static function no_page_cache(): void {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+
+		do_action( 'litespeed_control_set_nocache', 'shaped-gallery: unlocked password gallery' );
+
+		if ( ! headers_sent() ) {
+			nocache_headers();
+		}
+	}
+
+	/**
+	 * Send no-cache headers, before the page starts, to a visitor holding an unlock
+	 * cookie.
+	 *
+	 * A proxy or CDN in front of the site caches by the headers it is given, and the
+	 * ones {@see no_page_cache()} sends from inside the render are lost on a classic
+	 * theme, whose header has already gone out — so the first unlocked visitor's page
+	 * could be stored and served to everyone after. Whether a gallery on this page is
+	 * open to them is not known until it renders, so any unlock cookie is enough: the
+	 * cost is only that this visitor's own pages are not cached, for the day the cookie
+	 * lasts. The page caches inside WordPress decide when the page is finished, and
+	 * {@see no_page_cache()} still tells them.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return void
+	 */
+	public function no_cache_for_cookie_holders(): void {
+		if ( self::holds_unlock_cookie() && ! headers_sent() ) {
+			nocache_headers();
+		}
+	}
+
+	/**
+	 * Whether the request carries any gallery's unlock cookie.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return bool
+	 */
+	private static function holds_unlock_cookie(): bool {
+		foreach ( $_COOKIE as $name => $value ) {
+			if ( 0 === strpos( (string) $name, self::COOKIE_PREFIX ) && is_string( $value ) && '' !== $value ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -461,6 +645,82 @@ final class GalleryPassword {
 	}
 
 	/**
+	 * A gallery's stored verifier: its token and the key that token was derived
+	 * with.
+	 *
+	 * Two shapes. A plain string is a token bound to the gallery's own id, as
+	 * {@see migrate_block()} writes it. `{ bind, token }` is a copy's, written by
+	 * ShapedGallery Pro's `carry_password()`, bound to the id of the gallery it was
+	 * copied from. Anything else is no verifier — which {@see credentials()} turns
+	 * into a closed gate, not an open one. Pro's method, token for token.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param string $unique Gallery `uniqueId`, already class-sanitized.
+	 * @return array{bind:string,token:string}|null
+	 */
+	private static function verifier( string $unique ): ?array {
+		$stored = get_option( self::verifier_option( $unique ) );
+
+		if ( is_string( $stored ) && '' !== $stored ) {
+			return array(
+				'bind'  => $unique,
+				'token' => $stored,
+			);
+		}
+
+		if ( is_array( $stored ) && is_string( $stored['token'] ?? null ) && '' !== $stored['token'] ) {
+			$bind = sanitize_html_class( (string) ( $stored['bind'] ?? '' ) );
+
+			return '' !== $bind
+				? array(
+					'bind'  => $bind,
+					'token' => $stored['token'],
+				)
+				: null;
+		}
+
+		return null;
+	}
+
+	/**
+	 * Give a copy of a gallery the original's password, under its own id.
+	 *
+	 * For a copy that has just taken a new `uniqueId` (a duplicate): without a
+	 * verifier of its own, a copy whose password had been migrated would have none at
+	 * all, which renders it to everyone. Nothing to carry — a gallery with no
+	 * password, or one whose password is still inline and migrates with the copy's
+	 * save — writes nothing. ShapedGallery Pro's method, token for token.
+	 *
+	 * A verifier row this build cannot read is copied as it stands. The original
+	 * answers such a row with a gate nobody opens ({@see credentials()}); treating it
+	 * as "no password" instead left the copy, under its new id, with no row at all —
+	 * open to everyone while the original stayed locked.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param string $from The original's `uniqueId`.
+	 * @param string $to   The copy's `uniqueId`.
+	 * @return bool Whether a verifier was written.
+	 */
+	public static function carry_password( string $from, string $to ): bool {
+		$from = sanitize_html_class( $from );
+		$to   = sanitize_html_class( $to );
+		if ( '' === $from || '' === $to || $from === $to ) {
+			return false;
+		}
+
+		$verifier = self::verifier( $from );
+		if ( null === $verifier ) {
+			// Second read is the options cache's, not the database's.
+			$stored = get_option( self::verifier_option( $from ) );
+			return false !== $stored && update_option( self::verifier_option( $to ), $stored, false );
+		}
+
+		return update_option( self::verifier_option( $to ), $verifier, false );
+	}
+
+	/**
 	 * Move a gallery's password out of `post_content` and into a verifier option.
 	 *
 	 * Hooked to `wp_insert_post_data`, which fires for every post insert or update
@@ -474,18 +734,25 @@ final class GalleryPassword {
 	 * re-slashed on the way back out — the same convention every other filter on
 	 * this hook follows.
 	 *
-	 * @param array<string,mixed> $data Slashed post data about to be saved.
+	 * A revision or autosave is blanked, and its password held back as pending for
+	 * its post ({@see saved_post()}, {@see PENDING_PREFIX}).
+	 *
+	 * @param array<string,mixed> $data    Slashed post data about to be saved.
+	 * @param array<string,mixed> $postarr The post array given to `wp_insert_post()`:
+	 *                                     its `ID` names the post being saved.
 	 * @return array<string,mixed>
 	 */
-	public static function migrate_on_save( array $data ): array {
+	public static function migrate_on_save( array $data, array $postarr = array() ): array {
 		if ( ! isset( $data['post_content'] ) || false === strpos( (string) $data['post_content'], 'wp:shaped-gallery/gallery' ) ) {
 			return $data;
 		}
 
-		$blocks  = parse_blocks( wp_unslash( (string) $data['post_content'] ) );
-		$changed = false;
+		$blocks      = parse_blocks( wp_unslash( (string) $data['post_content'] ) );
+		$changed     = false;
+		$post_id     = self::saved_post( $data, $postarr );
+		$revision_of = null === $post_id ? (int) ( $data['post_parent'] ?? 0 ) : 0;
 
-		self::migrate_blocks( $blocks, $changed );
+		self::migrate_blocks( $blocks, $changed, $post_id, $revision_of );
 
 		if ( $changed ) {
 			$data['post_content'] = wp_slash( serialize_blocks( $blocks ) );
@@ -498,18 +765,21 @@ final class GalleryPassword {
 	 * Walk a parsed block tree and migrate every gallery block found, at any
 	 * depth — a gallery can sit inside Columns, Group, or any other container.
 	 *
-	 * @param array<int,array<string,mixed>> $blocks  Parsed blocks, by reference.
-	 * @param bool                           $changed Set true if anything was migrated.
+	 * @param array<int,array<string,mixed>> $blocks      Parsed blocks, by reference.
+	 * @param bool                           $changed     Set true if anything was migrated.
+	 * @param int|null                       $post_id     Post being saved, 0 for a new one, null for
+	 *                                                    a revision (blank, never write).
+	 * @param int                            $revision_of A revision's post, 0 otherwise.
 	 * @return void
 	 */
-	private static function migrate_blocks( array &$blocks, bool &$changed ): void {
+	private static function migrate_blocks( array &$blocks, bool &$changed, ?int $post_id, int $revision_of ): void {
 		foreach ( $blocks as &$block ) {
 			if ( 'shaped-gallery/gallery' === ( $block['blockName'] ?? '' ) ) {
-				self::migrate_block( $block, $changed );
+				self::migrate_block( $block, $changed, $post_id, $revision_of );
 			}
 
 			if ( ! empty( $block['innerBlocks'] ) ) {
-				self::migrate_blocks( $block['innerBlocks'], $changed );
+				self::migrate_blocks( $block['innerBlocks'], $changed, $post_id, $revision_of );
 			}
 		}
 	}
@@ -522,31 +792,212 @@ final class GalleryPassword {
 	 * unfinished Password setting with nothing typed yet, and the no-`uniqueId`
 	 * edge case {@see legacy_key()} exists for are all left exactly as written.
 	 *
-	 * @param array<string,mixed> $block   Parsed block, by reference.
-	 * @param bool                $changed Set true if this block was migrated.
+	 * The password is blanked whether or not the verifier may be written — a
+	 * revision never writes it, and {@see claim()} may refuse — so it is never
+	 * stored in the clear, and the block stays behind the gate already there.
+	 *
+	 * A revision's password is held back as pending for its post instead, and a save
+	 * of that post with nothing typed promotes it ({@see promote_pending()}).
+	 *
+	 * @param array<string,mixed> $block       Parsed block, by reference.
+	 * @param bool                $changed     Set true if this block was migrated.
+	 * @param int|null            $post_id     Post being saved, 0 for a new one, null for a revision.
+	 * @param int                 $revision_of A revision's post, 0 otherwise.
 	 * @return void
 	 */
-	private static function migrate_block( array &$block, bool &$changed ): void {
+	private static function migrate_block( array &$block, bool &$changed, ?int $post_id, int $revision_of ): void {
 		$visibility = $block['attrs']['advanced']['visibility'] ?? null;
 
 		if ( ! is_array( $visibility ) || 'password' !== ( $visibility['mode'] ?? '' ) ) {
 			return;
 		}
 
+		$unique   = sanitize_html_class( (string) ( $block['attrs']['uniqueId'] ?? '' ) );
 		$password = (string) ( $visibility['password'] ?? '' );
+
 		if ( '' === $password ) {
+			if ( '' !== $unique && null !== $post_id && $post_id > 0 ) {
+				self::promote_pending( $unique, $post_id );
+			}
 			return;
 		}
 
-		$unique = sanitize_html_class( (string) ( $block['attrs']['uniqueId'] ?? '' ) );
 		if ( '' === $unique ) {
 			return;
 		}
 
-		update_option( self::verifier_option( $unique ), self::token( $unique, $password ), false );
+		if ( null === $post_id ) {
+			if ( $revision_of > 0 ) {
+				update_option( self::pending_option( $revision_of, $unique ), self::token( $unique, $password ), false );
+			}
+		} elseif ( self::claim( $unique, $post_id ) ) {
+			update_option( self::verifier_option( $unique ), self::token( $unique, $password ), false );
+			if ( $post_id > 0 ) {
+				delete_option( self::pending_option( $post_id, $unique ) );
+			}
+		}
 
 		$block['attrs']['advanced']['visibility']['password'] = '';
 		$changed = true;
+	}
+
+	/**
+	 * Put an autosave's held-back password live, when its post is saved with none.
+	 *
+	 * Restoring an autosave — the editor's "restore the backup", or core's revision
+	 * restore — saves the post with the autosave's content, whose password was
+	 * blanked. For a gallery with no verifier yet (one the author was adding when the
+	 * session ended), the pending token is the password that content was saved with.
+	 * One that already has a verifier keeps it: an empty field means "unchanged"
+	 * there, so the pending row is dropped instead. The usual {@see claim()} applies,
+	 * and a pending row is only ever this post's own, so another post cannot put it
+	 * live.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param string $unique  Gallery `uniqueId`, already class-sanitized.
+	 * @param int    $post_id Post being saved.
+	 * @return void
+	 */
+	private static function promote_pending( string $unique, int $post_id ): void {
+		$option  = self::pending_option( $post_id, $unique );
+		$pending = get_option( $option );
+		if ( false === $pending ) {
+			return;
+		}
+
+		delete_option( $option );
+
+		if ( ! is_string( $pending ) || '' === $pending || false !== get_option( self::verifier_option( $unique ) ) ) {
+			return;
+		}
+
+		if ( self::claim( $unique, $post_id ) ) {
+			update_option( self::verifier_option( $unique ), $pending, false );
+		}
+	}
+
+	/**
+	 * Option name of a post's pending password for one gallery.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param int    $post_id Post the autosave belongs to.
+	 * @param string $unique  Gallery `uniqueId`, already class-sanitized.
+	 * @return string
+	 */
+	private static function pending_option( int $post_id, string $unique ): string {
+		return self::PENDING_PREFIX . $post_id . '_' . $unique;
+	}
+
+	/**
+	 * Whether this save may write the verifier for `$unique` — and, when it may,
+	 * record its post as the verifier's owner.
+	 *
+	 * - **An owner on record** that still holds the id: only a user who can edit it.
+	 *   Saving the owner itself is its author's own save.
+	 * - **No owner** — a verifier written before owners were recorded, one whose
+	 *   owner was deleted or dropped the gallery, or none at all yet: a user who can
+	 *   edit every other post holding the id. A gallery already on a page, public
+	 *   or locked, therefore can't be claimed by a block that copies its id; an id
+	 *   no other post holds is free.
+	 *
+	 * A new post (no id yet) is never recorded as an owner; its next save is. It is
+	 * still checked against every holder: with no owner on record its id (0) equals
+	 * the missing owner's (0), and skipping the scan on that equality let a new post
+	 * created in one request (REST, an import) set any unowned gallery's password.
+	 *
+	 * @param string $unique  Gallery `uniqueId`, already class-sanitized.
+	 * @param int    $post_id Post being saved, 0 for a new one.
+	 * @return bool
+	 */
+	private static function claim( string $unique, int $post_id ): bool {
+		$owner = (int) get_option( self::OWNER_PREFIX . $unique, 0 );
+
+		if ( $owner > 0 && $owner !== $post_id ) {
+			$post = get_post( $owner );
+			if ( $post instanceof \WP_Post && self::holds( $post, $unique ) ) {
+				return current_user_can( 'edit_post', $owner );
+			}
+		}
+
+		if ( $owner <= 0 || $owner !== $post_id ) {
+			foreach ( self::holders( $unique ) as $holder ) {
+				if ( $holder !== $post_id && ! current_user_can( 'edit_post', $holder ) ) {
+					return false;
+				}
+			}
+		}
+
+		if ( $post_id > 0 && $owner !== $post_id ) {
+			update_option( self::OWNER_PREFIX . $unique, $post_id, false );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Every saved post holding a gallery block with this id.
+	 *
+	 * The search is for the id as a JSON string, not the compact `"uniqueId":"…"`
+	 * pair core writes: markup with a space after the colon is the same gallery to
+	 * core's parser, and must not hide its post from the owner check. The quotes keep
+	 * `sp-a` from matching `sp-ab`; parsing each candidate keeps a look-alike string
+	 * elsewhere in a post from counting as the gallery.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param string $unique Gallery `uniqueId`, already class-sanitized.
+	 * @return int[]
+	 */
+	private static function holders( string $unique ): array {
+		$holders = array();
+
+		foreach ( ContentQuery::holding( ContentQuery::contains( '"' . $unique . '"' ) ) as $id ) {
+			$post = get_post( $id );
+			if ( $post instanceof \WP_Post && self::holds( $post, $unique ) ) {
+				$holders[] = $id;
+			}
+		}
+
+		return $holders;
+	}
+
+	/**
+	 * Whether a post holds a gallery block with this id, at any depth.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param \WP_Post $post   Post.
+	 * @param string   $unique Gallery `uniqueId`, already class-sanitized.
+	 * @return bool
+	 */
+	private static function holds( \WP_Post $post, string $unique ): bool {
+		return in_array( $unique, GalleryMeta::unique_ids( (string) $post->post_content ), true );
+	}
+
+	/**
+	 * The post a `wp_insert_post_data` save may write a verifier for: itself (0 while
+	 * it is being created), or null for a revision or autosave, which writes none.
+	 *
+	 * Core saves an autosave as a revision of its post — on its own, and for the
+	 * Preview of a published post — while the post itself keeps the password it was
+	 * last updated with. Writing from there put an unsaved password live; and a
+	 * revision taken by an update copies content this filter has already blanked,
+	 * so it has nothing to write anyway.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param array<string,mixed> $data    Post data about to be saved.
+	 * @param array<string,mixed> $postarr The post array given to `wp_insert_post()`.
+	 * @return int|null
+	 */
+	private static function saved_post( array $data, array $postarr ): ?int {
+		if ( 'revision' === ( $data['post_type'] ?? '' ) ) {
+			return null;
+		}
+
+		return (int) ( $postarr['ID'] ?? 0 );
 	}
 
 	/**
@@ -592,7 +1043,7 @@ final class GalleryPassword {
 	 * @return string
 	 */
 	private static function redirect_url( string $key, bool $unlocked ): string {
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$uri = remove_query_arg( self::ERROR_ARG, $uri );
 
 		if ( ! $unlocked ) {
@@ -650,7 +1101,7 @@ final class GalleryPassword {
 	 * @return string
 	 */
 	private static function attempt_key( string $key ): string {
-		$address = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) : '';
+		$address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 
 		return self::THROTTLE_PREFIX . substr( wp_hash( $key . '|' . $address ), 0, 24 );
 	}

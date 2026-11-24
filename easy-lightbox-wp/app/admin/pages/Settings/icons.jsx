@@ -168,6 +168,30 @@ export const ImageCustomUrlModuleMark = () => (
 	</svg>
 );
 
+/*
+ * Albums: the dashboard's own album glyph (`AlbumIcon` in `app/icons/index.js` —
+ * two receding frames behind a front photo), at the 13px glyph box the other marks
+ * share, with a mountain-and-sun inside the front frame so the stack reads as
+ * photos rather than empty boxes. Warm gradient so it does not read as one of its
+ * purple/blue neighbours in the grid.
+ */
+export const AlbumsModuleMark = () => (
+	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+		<path d="M0 3a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z" fill="url(#shaped-gallery-module-mark-albums)" />
+		<g transform="translate(2.64 2.64) scale(0.78)" fill="#fff">
+			<path d="M7 4.5h10V6H7zM5 7.5h14V9H5zM4.75 10.5h14.5c.69 0 1.25.56 1.25 1.25v6.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-6.5c0-.69.56-1.25 1.25-1.25Zm.25 1.5v6h14v-6H5Z" />
+			<path d="M5 18v-.9l3.6-3.1 2.4 2 3.1-2.9L19 16.9V18z" />
+			<circle cx="7" cy="13.3" r=".8" />
+		</g>
+		<defs>
+			<linearGradient id="shaped-gallery-module-mark-albums" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+				<stop stopColor="#ff9a5a" />
+				<stop offset="1" stopColor="#e8456b" />
+			</linearGradient>
+		</defs>
+	</svg>
+);
+
 export const ReadyPatternsModuleMark = () => (
 	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 		<path d="M0 3a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z" fill="url(#shaped-gallery-module-mark-patterns)" />

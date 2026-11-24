@@ -118,15 +118,24 @@ $shaped_gallery_uninstall_site = static function () {
 	delete_option( 'shaped_gallery_pattern_favorites' );
 
 	/*
-	 * The install record (Core\Install). Deleted rather than kept, because
+	 * The install record (Core\Install, Core\Updates). Deleted rather than kept, because
 	 * `cleanupOnDeletion` promises to remove everything this plugin ever wrote — the
 	 * cost being that a delete-and-reinstall starts a fresh first-activation record.
 	 * A site that wants its galleries AND its history kept simply leaves the flag off,
 	 * which is the default.
+	 *
+	 * Six rows, none of them matched by the transient-prefix DELETE below: the first
+	 * three are the activation record (§23); the origin answer, the Easy Lightbox
+	 * version a migrated site left and the upgrade routine's DB version (§25) are the
+	 * rest. Missing the last three left a "removed everything" run with rows that made
+	 * a reinstall look like an upgrade.
 	 */
 	delete_option( 'shaped_gallery_first_activated_version' );
 	delete_option( 'shaped_gallery_first_activated_date' );
 	delete_option( 'shaped_gallery_current_version' );
+	delete_option( 'shaped_gallery_install_origin' );
+	delete_option( 'shaped_gallery_migrated_from_version' );
+	delete_option( 'shaped_gallery_db_version' );
 
 	// The shared ShapedPlugin BFCM 2026 notice's dismiss flag.
 	delete_option( 'shapedplugin_bfcm_2026_dismissed' );
@@ -190,17 +199,23 @@ $shaped_gallery_uninstall_site = static function () {
 	/*
 	 * Password verifiers (see Frontend\GalleryPassword::migrate_on_save()) — one row
 	 * per password-protected gallery, never a transient, so it needs its own prefix
-	 * here rather than riding the two above.
+	 * here rather than riding the two above. The owner rows beside them
+	 * (`shaped_gallery_pwdo_`, which post may change a verifier) and the pending rows
+	 * an autosave holds back (`shaped_gallery_pwdp_`) go with them.
 	 */
 	$shaped_gallery_pwdv = $wpdb->esc_like( 'shaped_gallery_pwdv_' ) . '%';
+	$shaped_gallery_pwdo = $wpdb->esc_like( 'shaped_gallery_pwdo_' ) . '%';
+	$shaped_gallery_pwdp = $wpdb->esc_like( 'shaped_gallery_pwdp_' ) . '%';
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off cleanup on uninstall; there is no core API that deletes transients or options by prefix.
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
 			$shaped_gallery_like,
 			$shaped_gallery_to,
-			$shaped_gallery_pwdv
+			$shaped_gallery_pwdv,
+			$shaped_gallery_pwdo,
+			$shaped_gallery_pwdp
 		)
 	);
 };
@@ -220,7 +235,13 @@ $shaped_gallery_uninstall_site = static function () {
  * ticked it keeps its galleries even when the network admin deletes the plugin.
  */
 if ( is_multisite() ) {
-	$shaped_gallery_site_ids = get_sites( array( 'fields' => 'ids' ) );
+	$shaped_gallery_site_ids = get_sites(
+		array(
+			'fields' => 'ids',
+			// `0` is "all": the query's default of 100 would skip every site past the first hundred.
+			'number' => 0,
+		)
+	);
 
 	foreach ( $shaped_gallery_site_ids as $shaped_gallery_site_id ) {
 		switch_to_blog( (int) $shaped_gallery_site_id );

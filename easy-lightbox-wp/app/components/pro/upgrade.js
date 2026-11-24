@@ -59,6 +59,17 @@ export function noticeUrl() {
 }
 
 /**
+ * An album lock note's "Upgrade to Pro" URL (§26), or '' when none was published.
+ * Its own campaign tag, so the six album locks are counted apart from the other
+ * teasers.
+ *
+ * @return {string} URL.
+ */
+export function albumUpgradeUrl() {
+	return payloadUrl( 'albumUpgradeUrl' );
+}
+
+/**
  * The dashboard offer bar's upgrade URL, or '' when none was published — only the
  * dashboard payload carries it.
  *

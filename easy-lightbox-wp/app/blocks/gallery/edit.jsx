@@ -8,6 +8,7 @@
  */
 import { BlockControls, useBlockProps } from '@wordpress/block-editor';
 import { Placeholder, ToolbarGroup, ToolbarButton } from '@wordpress/components';
+import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
@@ -21,8 +22,16 @@ import { useUniqueId } from '@shaped-gallery/hooks';
 import Inspector from './Inspector';
 import GalleryPreview from './GalleryPreview';
 import EditableGalleryPreview from './EditableGalleryPreview';
-import ChangeLayoutPopover from './ChangeLayoutPopover';
+import ChangeLayoutPopover, { useLayoutPopover } from './ChangeLayoutPopover';
 import { INNER_BLOCK_LAYOUTS } from './image-blocks';
+import { isGalleryPostType } from './panels/GalleryInfo';
+import AlbumEdit from './album/AlbumEdit';
+import AlbumSetup from './album/AlbumSetup';
+import AlbumsOff, { PlacementLoading } from './album/AlbumsOff';
+import ReferenceEdit from './album/ReferenceEdit';
+import ReturnBar from './album/ReturnBar';
+import { albumsEnabled, blockKind, galleryPostType, placedKind } from './album/kinds';
+import './album/editor.scss';
 
 /**
  * @param {Object}   props
@@ -31,7 +40,7 @@ import { INNER_BLOCK_LAYOUTS } from './image-blocks';
  * @param {string}   props.clientId      Block client id.
  * @return {JSX.Element} Editor UI.
  */
-export default function Edit( { attributes, setAttributes, clientId } ) {
+function GalleryEdit( { attributes, setAttributes, clientId } ) {
 	const { uniqueId, layout, items = [] } = attributes;
 	useUniqueId( { uniqueId, clientId, setAttr: setAttributes } );
 
@@ -98,6 +107,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		setMediaOpen( true );
 	};
 
+	// The Change Layout panel the toolbar and the sidebar's link both open.
+	const layoutPopover = useLayoutPopover();
+
 	const applyLayout = ( layoutId ) => {
 		setAttributes( { layout: layoutId } );
 		setShowPicker( false );
@@ -152,7 +164,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			return (
 				<Placeholder
 					icon={ <ShapedMark size={ 24 } /> }
-					label={ __( 'ShapedGallery', 'easy-lightbox-wp' ) }
+					label={ __( 'Gallery', 'easy-lightbox-wp' ) }
 					instructions={ __( 'Add images or videos to build your gallery.', 'easy-lightbox-wp' ) }
 				>
 					<button type="button" className="sp-shaped-gallery-btn sp-shaped-gallery-btn--primary" onClick={ openMediaCreate }>
@@ -199,7 +211,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			{ hasGallery && (
 				<BlockControls group="other">
 					<ToolbarGroup>
-						<ChangeLayoutPopover value={ layout } onApply={ applyLayout }>
+						<ChangeLayoutPopover value={ layout } onApply={ applyLayout } shared={ layoutPopover }>
 							{ ( { isOpen, toggleRef, toggleClassName, onToggle } ) => (
 								<ToolbarButton
 									ref={ toggleRef }
@@ -221,7 +233,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				</BlockControls>
 			) }
 
-			<Inspector attributes={ attributes } setAttributes={ setAttributes } />
+			<Inspector
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				onApplyLayout={ applyLayout }
+				layoutPopover={ layoutPopover }
+			/>
+
+			<ReturnBar kind="gallery" />
 
 			{ /* Reports the setting; it never hides anything here. Rendered above the
 			     gallery rather than over it so it cannot cover a tile the author is
@@ -263,4 +282,83 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			) }
 		</div>
 	);
+}
+
+/**
+ * Which editor each kind of block gets (see `album/kinds.js`), ShapedGallery Pro's
+ * map (§26). A map rather than a branch, and each editor its own component, so a
+ * gallery's editor is exactly what it was before albums and an album's hooks never
+ * run for a gallery.
+ *
+ * Until 1.2.4 an album and a placement of one were read-only stand-ins here; the
+ * album editor replaces both. What this build cannot do with an album — Metro, a
+ * custom cover, Stacked covers, Password visibility — is drawn locked inside it.
+ */
+const EDITORS = {
+	gallery: GalleryEdit,
+	album: AlbumEdit,
+	albumSetup: AlbumSetup,
+	reference: ReferenceEdit,
+};
+
+/**
+ * The kinds that ARE an album — what the Albums module switches off. A placement
+ * (`reference`) is one only when the post it places is an album, which is read
+ * separately because the placement's own attributes cannot say.
+ */
+const ALBUM_KINDS = [ 'album', 'albumSetup' ];
+
+/**
+ * A placement's editor while albums are off, by what it turned out to place — an
+ * album is switched off, an unloaded post is waited for. Anything else (a gallery,
+ * a post that is gone or would not load) keeps ReferenceEdit.
+ */
+const PLACEMENT_WHILE_ALBUMS_OFF = {
+	album: AlbumsOff,
+	loading: PlacementLoading,
+};
+
+/**
+ * @param {Object} props Block edit props.
+ * @return {JSX.Element} The editor for this kind of block.
+ */
+export default function Edit( props ) {
+	// Inside a saved gallery/album post an album edits its own entries; on any other
+	// screen an Album becomes a placement of a saved album.
+	const inSavedPost = useSelect(
+		( select ) => isGalleryPostType( String( select( 'core/editor' )?.getCurrentPostType?.() || '' ) ),
+		[]
+	);
+	const enabled = albumsEnabled();
+	const ref = Number( props.attributes.ref );
+	// Only while albums are off, and only for a placement: what it places. Until the
+	// post has loaded that is unknown, and mounting ReferenceEdit to find out would
+	// draw the album's full editor — and let it write to the block — for the moment
+	// it takes; so the placement waits ('loading') instead. `getEntityRecord` is
+	// called for its resolver (ReferenceEdit would normally load the post); a failed
+	// load resolves too, to no kind, and ReferenceEdit then shows its own error.
+	const placed = useSelect(
+		( select ) => {
+			if ( enabled || ! ( ref > 0 ) ) {
+				return null;
+			}
+			const store = select( coreStore );
+			const args = [ 'postType', galleryPostType(), ref ];
+			store.getEntityRecord( ...args );
+			if ( ! store.hasFinishedResolution( 'getEntityRecord', args ) ) {
+				return 'loading';
+			}
+			return placedKind( store.getEditedEntityRecord( ...args ) );
+		},
+		[ enabled, ref ]
+	);
+	const kind = blockKind( props.attributes, inSavedPost );
+	let Editor = EDITORS[ kind ];
+	if ( ! enabled && ALBUM_KINDS.includes( kind ) ) {
+		Editor = AlbumsOff;
+	} else if ( ! enabled && 'reference' === kind ) {
+		Editor = PLACEMENT_WHILE_ALBUMS_OFF[ placed ] || ReferenceEdit;
+	}
+
+	return <Editor { ...props } />;
 }

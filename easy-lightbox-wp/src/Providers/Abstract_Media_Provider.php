@@ -32,9 +32,12 @@ if ( ! defined( 'WPINC' ) ) {
  *   'caption'     => string,
  *   'description' => string,
  *   'link'        => string,   // custom click-through URL (optional)
+ *   'linkTarget'  => string,   // '_blank' to open `link` in a new tab (optional)
  *   'provider'    => string,   // provider id
  *   'srcset'      => string,   // optional: candidate list for `url` ("<url> <w>w, …")
  *   'sizes'       => string,   // optional: the provider's default `sizes` hint
+ *   'meta'        => string,   // optional: a short secondary line (an album's "7 photos")
+ *   'locked'      => bool,     // optional: the content behind the tile needs a password (a lock badge)
  * ]
  *
  * `srcset`/`sizes` are OPT-IN (see the `srcset` fetch arg below) because they are
@@ -105,10 +108,76 @@ abstract class Abstract_Media_Provider {
 	 *   `url`. Opt-in so the browse payload the editor persists stays lean; the
 	 *   render path asks for it, the media manager does not.
 	 *
-	 * @param array $args Query args (ids, size, srcset, search, page, per_page, …).
+	 * The render path also passes two read-only facts most providers ignore:
+	 *
+	 * - `owner` (int) — the saved `shaped_gallery` post being rendered, 0 for a block
+	 *   built in place on a page.
+	 * - `items` — the block's stored items, so a provider can read per-item hints
+	 *   it stores there (the galleries provider's own cover images).
+	 *
+	 * @param array $args Query args (ids, size, srcset, owner, items, search, page, per_page, …).
 	 * @return array<int,array<string,mixed>>
 	 */
 	abstract public function fetch( array $args ): array;
+
+	/**
+	 * The layouts this provider's items can be drawn in. Empty means every layout.
+	 *
+	 * Read by `GalleryOptions::normalize()`, which moves a stored layout outside the
+	 * list onto its first entry — a rule declared by the source of the items rather
+	 * than a branch on the provider id in the normalizer.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return string[]
+	 */
+	public function layouts(): array {
+		return array();
+	}
+
+	/**
+	 * Option values a gallery of this provider's items is held to, whatever it
+	 * stores, as a partial attribute map merged over the normalized attributes.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function locked_options(): array {
+		return array();
+	}
+
+	/**
+	 * Whether a stored item the fetch did not resolve still renders from its stored
+	 * copy.
+	 *
+	 * True for media: an external URL, or an attachment the library cannot answer for
+	 * right now, is still a picture worth drawing. False for a source whose items are
+	 * references to records that can be deleted, where the stored copy would bring a
+	 * deleted record back.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return bool
+	 */
+	public function keeps_unresolved(): bool {
+		return true;
+	}
+
+	/**
+	 * Whether every item this provider returns carries its own click-through link.
+	 *
+	 * Such a link is the item's purpose rather than an optional extra, so it is
+	 * followed whether or not the Image Custom URL module is on
+	 * ({@see \ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions::custom_url_active()}).
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return bool
+	 */
+	public function owns_links(): bool {
+		return false;
+	}
 
 	/**
 	 * Serialize the provider's public metadata for the REST catalog / React rail.

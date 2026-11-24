@@ -37,6 +37,9 @@ const DENSITY_ICONS = {
  * @param {Function} props.onToggleFavorites Favourites-only handler.
  * @param {Function} props.onRefresh         Refresh handler.
  * @param {boolean}  props.isRefreshing      Whether a refresh is in flight.
+ * @param {boolean}  [props.canSort]         Draw the sort control. Off for Album
+ *                                           Demos: they carry no import count to
+ *                                           rank by, and their order is curated.
  * @return {JSX.Element} Toolbar.
  */
 function Toolbar( {
@@ -50,6 +53,7 @@ function Toolbar( {
 	onToggleFavorites,
 	onRefresh,
 	isRefreshing,
+	canSort = true,
 } ) {
 	const activeSortLabel =
 		SORT_OPTIONS.find( ( option ) => option.value === sort )?.label ||
@@ -58,22 +62,24 @@ function Toolbar( {
 	return (
 		<div className="sp-shaped-patterns__toolbar">
 			<div className="sp-shaped-patterns__toolbar-left">
-				<div className="sp-shaped-patterns__sort">
-					<span className="sp-shaped-patterns__sort-label">{ activeSortLabel }</span>
-					<span className="dashicons dashicons-arrow-down-alt2 sp-shaped-patterns__sort-chevron" />
-					<select
-						className="sp-shaped-patterns__sort-select"
-						value={ sort }
-						onChange={ ( event ) => onSortChange( event.target.value ) }
-						aria-label={ __( 'Sort patterns', 'easy-lightbox-wp' ) }
-					>
-						{ SORT_OPTIONS.map( ( option ) => (
-							<option key={ option.value } value={ option.value }>
-								{ option.label }
-							</option>
-						) ) }
-					</select>
-				</div>
+				{ canSort && (
+					<div className="sp-shaped-patterns__sort">
+						<span className="sp-shaped-patterns__sort-label">{ activeSortLabel }</span>
+						<span className="dashicons dashicons-arrow-down-alt2 sp-shaped-patterns__sort-chevron" />
+						<select
+							className="sp-shaped-patterns__sort-select"
+							value={ sort }
+							onChange={ ( event ) => onSortChange( event.target.value ) }
+							aria-label={ __( 'Sort patterns', 'easy-lightbox-wp' ) }
+						>
+							{ SORT_OPTIONS.map( ( option ) => (
+								<option key={ option.value } value={ option.value }>
+									{ option.label }
+								</option>
+							) ) }
+						</select>
+					</div>
+				) }
 
 				{ /* A live region: the count is the only feedback a search gives, and a
 				     screen reader would otherwise hear nothing as results narrow. The
@@ -118,7 +124,7 @@ function Toolbar( {
 					aria-pressed={ showFavoritesOnly }
 					aria-label={
 						showFavoritesOnly
-							? __( 'Show all patterns', 'easy-lightbox-wp' )
+							? __( 'Show all', 'easy-lightbox-wp' )
 							: __( 'Show favourites only', 'easy-lightbox-wp' )
 					}
 					onClick={ onToggleFavorites }
@@ -132,7 +138,7 @@ function Toolbar( {
 				<button
 					type="button"
 					className={ `sp-shaped-patterns__refresh-btn${ isRefreshing ? ' is-refreshing' : '' }` }
-					aria-label={ __( 'Refresh the pattern library', 'easy-lightbox-wp' ) }
+					aria-label={ __( 'Refresh the library', 'easy-lightbox-wp' ) }
 					onClick={ onRefresh }
 					disabled={ isRefreshing }
 				>

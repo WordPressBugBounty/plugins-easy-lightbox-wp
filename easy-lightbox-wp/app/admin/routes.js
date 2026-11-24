@@ -28,7 +28,7 @@ export const ROUTES = new Set( [ DEFAULT_ROUTE, 'manage', 'settings', 'about-us'
  */
 export const DEFAULT_TABS = [
 	{ key: DEFAULT_ROUTE, label: __( 'Dashboard', 'easy-lightbox-wp' ), type: 'route' },
-	{ key: 'manage', label: __( 'Saved Galleries', 'easy-lightbox-wp' ), type: 'route' },
+	{ key: 'manage', label: __( 'Galleries & Albums', 'easy-lightbox-wp' ), type: 'route' },
 	{ key: 'settings', label: __( 'Settings', 'easy-lightbox-wp' ), type: 'route' },
 	{ key: 'about-us', label: __( 'About Us', 'easy-lightbox-wp' ), type: 'route' },
 ];

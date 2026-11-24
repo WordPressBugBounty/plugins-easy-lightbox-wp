@@ -102,6 +102,7 @@ const CONTROLS = {
 	clearCache: { type: 'action' },
 	debugPerformance: { type: 'toggle' },
 	retinaImages: { type: 'toggle' },
+	liveChatSupport: { type: 'toggle' },
 };
 
 /**

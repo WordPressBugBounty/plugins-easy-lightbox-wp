@@ -35,6 +35,14 @@
 	overflow: hidden;
 	color: var(--sp-shaped-gallery-lb-fg);
 	background: transparent;
+	/* A viewer, not a document: Next / Prev clicked quickly arrive as double and
+	 * triple clicks, and the browser answered them by SELECTING — the image painted
+	 * over in the selection tint and the counter highlighted, until the next click
+	 * elsewhere. Nothing in this build's viewer is text to copy. The tap highlight
+	 * goes for the same reason on touch. */
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
 
 	&::backdrop {
 		background: var(--sp-shaped-gallery-lb-surface);

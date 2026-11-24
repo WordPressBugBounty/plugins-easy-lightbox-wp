@@ -127,7 +127,23 @@ function buildPlayer( doc, src, provider, poster, autoplay = true ) {
 }
 
 /**
- * Replace a click-to-play tile's poster with a live player.
+ * Replace a click-to-play tile's poster with a live player — once it can play.
+ *
+ * The swap used to happen on the click itself, and a `<video>` that has not
+ * loaded yet has nothing to paint: the tile went blank while the file was
+ * fetched, then black while the first frame decoded. So the poster STAYS, with a
+ * spinner over it (`.is-loading` on the trigger), and the player is built beside
+ * it as `.is-pending` — laid invisibly over the poster's own box. Not `hidden`:
+ * the gallery's own `display` on `.sp-shaped-gallery__img` outranks the attribute,
+ * so a "hidden" player showed at once, under the spinner, and pushed the tile down. Playback is started inside the click, while the browser still counts
+ * it as the user's gesture (autoplay rules); the poster gives way only when the
+ * player reports it is ready — a `<video>` on `playing` (or `canplay`, when the
+ * play call was refused and the controls are the way in), an embed's iframe on
+ * `load`.
+ *
+ * A file that will not load puts everything back: the hidden player goes, the
+ * spinner stops, and the tile can be clicked again. A second click while loading
+ * does nothing — the source is taken off the figure for the duration.
  *
  * @param {HTMLElement} trigger The `.sp-shaped-gallery__play` button.
  * @return {void}
@@ -150,16 +166,52 @@ function playInline( trigger ) {
 		return;
 	}
 
-	trigger.replaceWith( player );
-	// The tile is now the player; a second activation would have nothing to swap.
+	// Taken off for the wait, so a second activation has nothing to swap.
 	delete figure.dataset.videoSrc;
+	trigger.classList.add( 'is-loading' );
+	trigger.setAttribute( 'aria-busy', 'true' );
+	player.classList.add( 'is-pending' );
+	trigger.after( player );
 
-	if ( 'VIDEO' === player.tagName ) {
-		const play = player.play();
-		if ( play && 'function' === typeof play.catch ) {
-			// Autoplay may be refused (policy / decode error) — the controls remain.
-			play.catch( () => {} );
+	let settled = false;
+	const reveal = () => {
+		if ( settled ) {
+			return;
 		}
+		settled = true;
+		player.classList.remove( 'is-pending' );
+		trigger.remove();
+	};
+	const restore = () => {
+		if ( settled ) {
+			return;
+		}
+		settled = true;
+		player.remove();
+		trigger.classList.remove( 'is-loading' );
+		trigger.removeAttribute( 'aria-busy' );
+		figure.dataset.videoSrc = src;
+	};
+
+	if ( 'VIDEO' !== player.tagName ) {
+		player.addEventListener( 'load', reveal, { once: true } );
+		return;
+	}
+
+	player.addEventListener( 'playing', reveal, { once: true } );
+	player.addEventListener( 'error', restore, { once: true } );
+
+	const play = player.play();
+	if ( play && 'function' === typeof play.catch ) {
+		// Autoplay refused (policy / decode): show the player as soon as it can
+		// play, and its controls are the way in. A real error still restores.
+		play.catch( () => {
+			if ( player.readyState >= 3 ) {
+				reveal();
+			} else {
+				player.addEventListener( 'canplay', reveal, { once: true } );
+			}
+		} );
 	}
 }
 

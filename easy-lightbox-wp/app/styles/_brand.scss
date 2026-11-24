@@ -139,6 +139,14 @@ $sp-shaped-gallery-pro-deep: #0a6e08;
 /* Chip surface and hairline. Under text, only with `pro-deep` (or `pro`) on it. */
 $sp-shaped-gallery-pro-surface: #effff5;
 $sp-shaped-gallery-pro-border: #93dcac;
+/*
+ * A Pro-locked control's face (`ProLock` and every lock built on `useProLock`):
+ * core's disabled grey (gray-600), on its label, its glyph and its switch alike, so
+ * a lock reads as unavailable at a glance while the green pill beside it says why.
+ * 3:1 on white — an inactive control is outside §14's text-contrast rule, and its
+ * name and the map's sentence reach a screen reader whole.
+ */
+$sp-shaped-gallery-pro-disabled: #949494;
 
 /*
  * Upgrade orange — the Ready Patterns library's locked-pattern CTA, and ONLY that

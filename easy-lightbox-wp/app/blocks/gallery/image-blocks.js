@@ -252,10 +252,21 @@ function duotoneKey( value ) {
 }
 
 /**
+ * The new-tab target the native Link control writes, as the one value the gallery
+ * keeps: `_blank` or ''.
+ *
+ * @param {*} value `linkTarget` from a block or a MediaItem.
+ * @return {string} '_blank' or ''.
+ */
+function linkTargetOf( value ) {
+	return '_blank' === value ? '_blank' : '';
+}
+
+/**
  * Map a MediaItem to core/image block attributes. Fields core/image owns are
  * projected here, INCLUDING the per-image presentation the native toolbar edits
- * (Shape/Style class + duotone) so a stored gallery restores those in the editor
- * and they round-trip. Everything else on the MediaItem (type, poster, width,
+ * (Shape/Style class + duotone) and the image's own link, so a stored gallery
+ * restores those in the editor and they round-trip. Everything else on the MediaItem (type, poster, width,
  * categories, provider, …) is preserved on the mirror-back, not here.
  *
  * @param {Object} item MediaItem.
@@ -275,10 +286,25 @@ export function itemToImageAttributes( item ) {
 		caption: item.caption || '',
 		className: classNames.join( ' ' ),
 		sizeSlug: 'large',
-		// Gallery click behaviour is owned by the block's clickAction attribute;
-		// keep core/image from wrapping the <img> in its own link.
 		linkDestination: 'none',
 	};
+
+	/*
+	 * The image's own link is the SAME value as the Edit Gallery modal's Custom URL
+	 * (`item.link`), so the toolbar's Link button shows and edits what the modal
+	 * does. It is projected as a custom link whatever the toolbar first offered
+	 * (media file, attachment page): the gallery keeps the URL, not how it was
+	 * picked. core/image's editor view draws no anchor, so nothing in the canvas
+	 * follows it.
+	 */
+	if ( item.link ) {
+		attrs.href = item.link;
+		attrs.linkDestination = 'custom';
+		if ( linkTargetOf( item.linkTarget ) ) {
+			attrs.linkTarget = '_blank';
+			attrs.rel = 'noopener';
+		}
+	}
 
 	// Restore a stored duotone so the native control reflects it and SSR matches.
 	if ( item.duotone !== undefined && item.duotone !== '' ) {
@@ -340,6 +366,8 @@ function sameImageAttributes( a, b ) {
 		( a.alt || '' ) === ( b.alt || '' ) &&
 		captionString( a.caption ) === captionString( b.caption ) &&
 		( a.className || '' ) === ( b.className || '' ) &&
+		( a.href || '' ) === ( b.href || '' ) &&
+		linkTargetOf( a.linkTarget ) === linkTargetOf( b.linkTarget ) &&
 		duotoneKey( duotoneFromBlock( a ) ) === duotoneKey( duotoneFromBlock( b ) )
 	);
 }
@@ -404,8 +432,8 @@ function pairBlocks( blocks, prevItems ) {
 }
 
 /**
- * Mirror the editor's block list back into items[]. Order, membership and
- * alt/caption edits flow through; every other MediaItem field is carried over
+ * Mirror the editor's block list back into items[]. Order, membership,
+ * alt/caption and link edits flow through; every other MediaItem field is carried over
  * from the matching previous item so videos, dimensions, categories and provider
  * survive the round-trip untouched.
  *
@@ -422,14 +450,24 @@ function pairBlocks( blocks, prevItems ) {
  * @return {Array} MediaItem[].
  */
 export function blocksToItems( blocks, prevItems ) {
-	return pairBlocks( blocks, prevItems ).map( ( { attrs, base, swapped } ) => ( {
-		...( swapped ? adoptBlockMedia( base, attrs ) : base ),
-		alt: typeof attrs.alt === 'string' ? attrs.alt : base.alt || '',
-		caption: captionString( attrs.caption ),
-		// Presentation edited through the native toolbar; owned by the block.
-		styleClass: styleClassFromBlock( attrs ),
-		duotone: duotoneFromBlock( attrs ),
-	} ) );
+	return pairBlocks( blocks, prevItems ).map( ( { attrs, base, swapped } ) => {
+		const { linkTarget: _previousTarget, ...rest } = swapped ? adoptBlockMedia( base, attrs ) : base;
+		const link = attrs.href || '';
+		const target = link ? linkTargetOf( attrs.linkTarget ) : '';
+		return {
+			...rest,
+			alt: typeof attrs.alt === 'string' ? attrs.alt : base.alt || '',
+			caption: captionString( attrs.caption ),
+			// Presentation edited through the native toolbar; owned by the block.
+			styleClass: styleClassFromBlock( attrs ),
+			duotone: duotoneFromBlock( attrs ),
+			// The toolbar's Link: the same `link` the Edit Gallery modal edits. The
+			// new-tab flag is kept only while it is on, so an item that never had one
+			// stores exactly what it stored before.
+			link,
+			...( target ? { linkTarget: target } : {} ),
+		};
+	} );
 }
 
 /**
@@ -458,9 +496,10 @@ export function swappedMediaIds( blocks, prevItems ) {
 
 /**
  * Signature of items[] covering structure (id + order) and every mirrored field
- * (alt, caption, style class, duotone). Compared against blocksSignature to tell
- * an EXTERNAL items[] change (media modal add/remove/reorder) apart from our own
- * mirror-back so the inner blocks only rebuild when they genuinely diverged.
+ * (alt, caption, style class, duotone, link and its new-tab flag). Compared
+ * against blocksSignature to tell an EXTERNAL items[] change (media modal
+ * add/remove/reorder) apart from our own mirror-back so the inner blocks only
+ * rebuild when they genuinely diverged.
  *
  * @param {Array} items MediaItem[].
  * @return {string} Signature.
@@ -471,7 +510,7 @@ export function itemsSignature( items ) {
 			( i ) =>
 				`${ itemKey( i ) }~${ i.alt || '' }~${ i.caption || '' }~${ i.styleClass || '' }~${ duotoneKey(
 					i.duotone
-				) }`
+				) }~${ i.link || '' }~${ i.link ? linkTargetOf( i.linkTarget ) : '' }`
 		)
 		.join( '|' );
 }
@@ -489,7 +528,7 @@ export function blocksSignature( blocks ) {
 			const cap = captionString( a.caption );
 			return `${ blockKey( b ) }~${ a.alt || '' }~${ cap }~${ styleClassFromBlock( a ) }~${ duotoneKey(
 				duotoneFromBlock( a )
-			) }`;
+			) }~${ a.href || '' }~${ a.href ? linkTargetOf( a.linkTarget ) : '' }`;
 		} )
 		.join( '|' );
 }

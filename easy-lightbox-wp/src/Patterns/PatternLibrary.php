@@ -2,8 +2,9 @@
 /**
  * Ready Patterns: the consumer half of the pattern library.
  *
- * The authoring site runs `shaped-gallery-demo-site-core` and publishes two read
- * routes; this class is everything on the customer side that is not transport.
+ * The authoring site runs `shaped-gallery-demo-site-core` and publishes its read
+ * routes — the pattern manifest, one pattern's markup, and the Album Demos list;
+ * this class is everything on the customer side that is not transport.
  * {@see \ShapedPlugin\ShapedGallery\Rest\PatternController} is the transport, and
  * it is four-line handlers over this — the same split {@see
  * \ShapedPlugin\ShapedGallery\Frontend\GalleryPassword::unlock()} uses, for the
@@ -42,7 +43,12 @@ declare(strict_types=1);
 
 namespace ShapedPlugin\ShapedGallery\Patterns;
 
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumDefaults;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumStyle;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\BlockId;
 use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions;
+use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
+use ShapedPlugin\ShapedGallery\Core\ProFeatures;
 use ShapedPlugin\ShapedGallery\Modules\ReadyPatterns as ReadyPatternsModule;
 use WP_Error;
 
@@ -102,6 +108,35 @@ class PatternLibrary {
 	public const FAIL_KEY = 'shaped_gallery_patterns_fail';
 
 	/**
+	 * Transient holding the hardened Album Demos list.
+	 *
+	 * Its own key rather than a branch of the manifest: the two are separate
+	 * provider routes, fetched when their tab is first opened, and one failing
+	 * must not blank the other. Same prefix, so Clear Gallery Cache reaches it.
+	 *
+	 * @var string
+	 */
+	public const SHOWCASE_CACHE_KEY = 'shaped_gallery_patterns_showcases';
+
+	/**
+	 * Transient holding a failed Album Demos fetch.
+	 *
+	 * @var string
+	 */
+	public const SHOWCASE_FAIL_KEY = 'shaped_gallery_patterns_showcases_fail';
+
+	/**
+	 * Badge slugs an Album Demo may carry.
+	 *
+	 * The provider's own allow-list (`SP_Shaped_Pattern_Layout_Preview::TAGS`),
+	 * restated because the slug becomes a CSS class in the card: anything else
+	 * is dropped here rather than trusted to have been validated over there.
+	 *
+	 * @var string[]
+	 */
+	public const SHOWCASE_TAGS = array( 'new', 'hot', 'upcoming' );
+
+	/**
 	 * Option holding this site's favourited pattern ids.
 	 *
 	 * Its own option row rather than a `shaped_gallery_settings` branch: it is
@@ -149,6 +184,31 @@ class PatternLibrary {
 	private const MAX_FAVOURITES = 500;
 
 	/**
+	 * Most galleries one Album Demo insert may create.
+	 *
+	 * The same bound `POST /albums` puts on an album's galleries.
+	 *
+	 * @var int
+	 */
+	private const MAX_ALBUM_GALLERIES = 100;
+
+	/**
+	 * Saves an inserted Album Demo as this site's own posts.
+	 *
+	 * @var AlbumImport
+	 */
+	private AlbumImport $importer;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param AlbumImport|null $importer Injected for tests; defaults to a new one.
+	 */
+	public function __construct( ?AlbumImport $importer = null ) {
+		$this->importer = $importer ?? new AlbumImport();
+	}
+
+	/**
 	 * Whether the library is available at all.
 	 *
 	 * The module switch is the one answer (§6.9). Off means the REST routes 403
@@ -176,14 +236,14 @@ class PatternLibrary {
 	 * There is deliberately NO filter. A hook that unlocks premium patterns is a
 	 * licence bypass wearing an extension seam's clothes.
 	 *
+	 * The answer is {@see ProFeatures::premium_active()}'s — the one tier switch
+	 * every Pro lock reads (§26) — so the pattern gate and the album locks can never
+	 * disagree about which build is running.
+	 *
 	 * @return bool
 	 */
 	public static function premium_active(): bool {
-		if ( function_exists( 'shaped_gallery_premium_is_active' ) ) {
-			return (bool) shaped_gallery_premium_is_active();
-		}
-
-		return defined( 'SHAPED_GALLERY_PRO_VERSION' );
+		return ProFeatures::premium_active();
 	}
 
 	/**
@@ -234,14 +294,80 @@ class PatternLibrary {
 	 * @return array<string,mixed>|WP_Error
 	 */
 	public function manifest( bool $force = false ) {
+		return $this->remember(
+			self::CACHE_KEY,
+			self::FAIL_KEY,
+			$force,
+			function () {
+				$body = $this->request( 'GET', '/pattern-list' );
+
+				return is_wp_error( $body ) ? $body : $this->restrict( $this->harden( $body ) );
+			}
+		);
+	}
+
+	/**
+	 * The hardened Album Demos list, from cache unless a refresh is asked for.
+	 *
+	 * Album Demos are demo pages the serving site publishes for the album
+	 * feature: a card and a live preview each. They are built from galleries saved
+	 * on THAT site, which is exactly why they are not patterns — an album points at
+	 * posts this site does not have — so what an insert takes is the design
+	 * ({@see self::album_style()}) or copies of the galleries
+	 * ({@see self::insert_album()}), never the album itself.
+	 *
+	 * A 404 is an EMPTY list, not a failure. A provider that predates the route
+	 * answers `rest_no_route`, and the two plugins ship independently; an error
+	 * banner over an empty tab would report a missing feature as a broken one.
+	 * Every other failure is an error, negatively cached like the manifest's.
+	 *
+	 * @param bool $force Skip the cache and refetch.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public function showcases( bool $force = false ) {
+		return $this->remember(
+			self::SHOWCASE_CACHE_KEY,
+			self::SHOWCASE_FAIL_KEY,
+			$force,
+			function () {
+				$body = $this->request( 'GET', '/album-showcase-list' );
+
+				if ( is_wp_error( $body ) ) {
+					$data = $body->get_error_data();
+					if ( ! is_array( $data ) || 404 !== ( $data['http_status'] ?? 0 ) ) {
+						return $body;
+					}
+					$body = array();
+				}
+
+				return $this->harden_showcases( $body );
+			}
+		);
+	}
+
+	/**
+	 * Serve a cached provider read, or fetch it and cache the outcome.
+	 *
+	 * The manifest and the Album Demos list share this, so both get the same
+	 * story: a success is cached for CACHE_TTL and clears the negative cache; a
+	 * failure is cached for FAIL_TTL, so a provider that is down is not dialled
+	 * again on every editor load (each attempt costs the author a TIMEOUT).
+	 *
+	 * @param string   $key      Transient holding the hardened value.
+	 * @param string   $fail_key Transient holding the last failure's message.
+	 * @param bool     $force    Skip both caches and refetch.
+	 * @param callable $fetch    Returns the hardened value or a WP_Error.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	private function remember( string $key, string $fail_key, bool $force, callable $fetch ) {
 		if ( ! $force ) {
-			$cached = get_transient( self::CACHE_KEY );
+			$cached = get_transient( $key );
 			if ( is_array( $cached ) ) {
 				return $cached;
 			}
 
 			// A provider that just failed is not asked again on every editor load.
-			$failed = get_transient( self::FAIL_KEY );
+			$failed = get_transient( $fail_key );
 			if ( is_string( $failed ) && '' !== $failed ) {
 				return new WP_Error(
 					'shaped_gallery_patterns_unavailable',
@@ -251,18 +377,16 @@ class PatternLibrary {
 			}
 		}
 
-		$body = $this->request( 'GET', '/pattern-list' );
-		if ( is_wp_error( $body ) ) {
-			set_transient( self::FAIL_KEY, $body->get_error_message(), self::FAIL_TTL );
-			return $body;
+		$value = $fetch();
+		if ( is_wp_error( $value ) ) {
+			set_transient( $fail_key, $value->get_error_message(), self::FAIL_TTL );
+			return $value;
 		}
 
-		$manifest = $this->restrict( $this->harden( $body ) );
+		delete_transient( $fail_key );
+		set_transient( $key, $value, self::CACHE_TTL );
 
-		delete_transient( self::FAIL_KEY );
-		set_transient( self::CACHE_KEY, $manifest, self::CACHE_TTL );
-
-		return $manifest;
+		return $value;
 	}
 
 	/**
@@ -346,6 +470,349 @@ class PatternLibrary {
 	}
 
 	/**
+	 * An Album Demo's album design, cleaned, for an empty album in that style.
+	 *
+	 * What makes "Use style" safe to offer: the provider sends the album's
+	 * attributes with its galleries stripped, and {@see AlbumStyle::clean()} keeps
+	 * only this block's own attribute keys minus anything that names a post — so the
+	 * worst a hostile provider can do is make an album look odd. Never cached, like
+	 * `import()`: one request when a human clicks, and the provider counts it.
+	 *
+	 * @param int $id Showcase post id on the provider.
+	 * @return array<string,mixed>|WP_Error Album style.
+	 */
+	public function album_style( int $id ) {
+		if ( $id < 1 ) {
+			return new WP_Error(
+				'shaped_gallery_patterns_bad_id',
+				__( 'An album demo id is required.', 'easy-lightbox-wp' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$offered = $this->offered_showcase( $id );
+		if ( is_wp_error( $offered ) ) {
+			return $offered;
+		}
+
+		$body = $this->request( 'POST', '/album-style', array( 'showcase_id' => $id ) );
+		if ( is_wp_error( $body ) ) {
+			return $body;
+		}
+
+		$style = ! empty( $body['success'] ) && isset( $body['attributes'] )
+			? AlbumStyle::clean( $body['attributes'] )
+			: array();
+
+		if ( ! $style ) {
+			return new WP_Error(
+				'shaped_gallery_patterns_style_failed',
+				isset( $body['message'] ) && is_string( $body['message'] )
+					? sanitize_text_field( $body['message'] )
+					: __( 'That album style could not be loaded.', 'easy-lightbox-wp' ),
+				array( 'status' => 502 )
+			);
+		}
+
+		if ( self::refuses( self::as_album( $style ) ) ) {
+			return self::needs_pro();
+		}
+
+		return $style;
+	}
+
+	/**
+	 * An Album Demo's album, galleries included, hardened for this site.
+	 *
+	 * The provider exports each gallery the way it exports a pattern (photos as its
+	 * absolute URLs, no scope class, no post reference). That is checked again here
+	 * rather than trusted: {@see self::harden_gallery_markup()} keeps ONE plain
+	 * gallery block per gallery and drops everything else, so nothing in a bundle can
+	 * place an album, point at a post, carry a password, or bring any other block.
+	 * The design goes through {@see AlbumStyle::clean()} as "Use style" does. Never
+	 * cached: one request per click, and the provider counts it.
+	 *
+	 * @param int $id Showcase post id on the provider.
+	 * @return array<string,mixed>|WP_Error `{ name, style, galleries }`.
+	 */
+	public function album_bundle( int $id ) {
+		if ( $id < 1 ) {
+			return new WP_Error(
+				'shaped_gallery_patterns_bad_id',
+				__( 'An album demo id is required.', 'easy-lightbox-wp' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$offered = $this->offered_showcase( $id );
+		if ( is_wp_error( $offered ) ) {
+			return $offered;
+		}
+
+		$body = $this->request( 'POST', '/album-bundle', array( 'showcase_id' => $id ) );
+		if ( is_wp_error( $body ) ) {
+			return $body;
+		}
+
+		$galleries = array();
+		$raw       = ! empty( $body['success'] ) && isset( $body['galleries'] ) && is_array( $body['galleries'] ) ? $body['galleries'] : array();
+
+		foreach ( $raw as $gallery ) {
+			if ( count( $galleries ) >= self::MAX_ALBUM_GALLERIES ) {
+				break;
+			}
+			if ( ! is_array( $gallery ) || ! isset( $gallery['markup'] ) || ! is_string( $gallery['markup'] ) ) {
+				continue;
+			}
+
+			$markup = self::harden_gallery_markup( $gallery['markup'] );
+			if ( null === $markup ) {
+				continue;
+			}
+
+			// One gallery this build refuses spoils the whole album: half a demo is
+			// not the demo the user previewed.
+			$block = parse_blocks( $markup )[0] ?? array();
+			if ( self::refuses( isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array() ) ) {
+				return self::needs_pro();
+			}
+
+			$galleries[] = array(
+				'title'            => sanitize_text_field( (string) ( $gallery['title'] ?? '' ) ),
+				'description'      => sanitize_textarea_field( (string) ( $gallery['description'] ?? '' ) ),
+				'albumTitle'       => sanitize_text_field( (string) ( $gallery['albumTitle'] ?? '' ) ),
+				'albumDescription' => sanitize_textarea_field( (string) ( $gallery['albumDescription'] ?? '' ) ),
+				'markup'           => $markup,
+			);
+		}
+
+		if ( ! $galleries ) {
+			return new WP_Error(
+				'shaped_gallery_patterns_album_failed',
+				isset( $body['message'] ) && is_string( $body['message'] )
+					? sanitize_text_field( $body['message'] )
+					: __( 'That album could not be loaded.', 'easy-lightbox-wp' ),
+				array( 'status' => 502 )
+			);
+		}
+
+		$style = AlbumStyle::clean( $body['style'] ?? array() );
+		if ( self::refuses( self::as_album( $style ) ) ) {
+			return self::needs_pro();
+		}
+
+		return array(
+			'name'      => sanitize_text_field( (string) ( $body['name'] ?? '' ) ),
+			'style'     => $style,
+			'galleries' => $galleries,
+		);
+	}
+
+	/**
+	 * Refuse an Album Demo this build does not offer, before the provider is asked.
+	 *
+	 * The twin of {@see self::import()}'s gate, and here for the same reason: the
+	 * library draws a premium demo as a locked card ({@see ./tier.js}), but the
+	 * request is what has to be refused. Run before the outbound call, so a refused
+	 * id never costs the provider a request or bumps its counter. A no-op in Pro.
+	 *
+	 * @param int $id Showcase post id on the provider.
+	 * @return true|WP_Error
+	 */
+	private function offered_showcase( int $id ) {
+		if ( self::premium_active() ) {
+			return true;
+		}
+
+		$list = $this->showcases();
+		if ( is_wp_error( $list ) ) {
+			return new WP_Error(
+				'shaped_gallery_patterns_tier_unknown',
+				__( 'That album demo could not be checked. Refresh the library and try again.', 'easy-lightbox-wp' ),
+				array( 'status' => 409 )
+			);
+		}
+
+		foreach ( (array) ( $list['showcases'] ?? array() ) as $row ) {
+			if ( is_array( $row ) && (int) ( $row['ID'] ?? 0 ) === $id ) {
+				return empty( $row['pro'] ) ? true : self::needs_pro();
+			}
+		}
+
+		return new WP_Error(
+			'shaped_gallery_patterns_not_offered',
+			__( 'That album demo is not available in this version of ShapedGallery.', 'easy-lightbox-wp' ),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
+	 * Whether this build cannot insert one block of an Album Demo at all.
+	 *
+	 * **Whether a demo is Pro is the serving site's call, not this method's.** Its
+	 * author sets the album's "Pro album" switch, and the list's `pro` says what it
+	 * is — exactly as a gallery pattern's `pro` decides that pattern. An album the
+	 * author marked free is offered even when its galleries use Pro options this
+	 * build draws its own way (Metro as Grid, a Pro gallery layout as Justified,
+	 * {@see ProFeatures::clamp()}): the user gets the free version of the design, the
+	 * stored values stay as authored, and Pro draws them in full the day it is
+	 * active. Judging those here locked albums their author had marked free, with
+	 * nothing on either side saying why.
+	 *
+	 * What is left is what no switch can make insertable: a setting this build
+	 * refuses outright ({@see ProFeatures::denied_by()}: a password album) and a
+	 * gallery layout no build knows. Its `items` are not judged
+	 * ({@see self::as_album()}): an insert builds its own entries.
+	 *
+	 * @param array<string,mixed> $attrs Block attributes (an album's carries its provider).
+	 * @return bool
+	 */
+	private static function refuses( array $attrs ): bool {
+		if ( self::premium_active() ) {
+			return false;
+		}
+
+		if ( 'album' === ProFeatures::scope_of( $attrs ) ) {
+			$attrs = self::as_album( $attrs );
+		}
+
+		return '' !== ProFeatures::denied_by( $attrs ) || self::unknown_layout( $attrs );
+	}
+
+	/**
+	 * An album's design as an insert would use it: cleaned, items gone, an album.
+	 *
+	 * @param array<string,mixed> $attrs Album attributes or a style.
+	 * @return array<string,mixed>
+	 */
+	private static function as_album( array $attrs ): array {
+		return array_merge( AlbumStyle::clean( $attrs ), array( 'provider' => GalleryMeta::ALBUM_PROVIDER ) );
+	}
+
+	/**
+	 * Whether a gallery names a layout neither this build nor Pro's map knows.
+	 *
+	 * @param array<string,mixed> $attrs Block attributes.
+	 * @return bool
+	 */
+	private static function unknown_layout( array $attrs ): bool {
+		if ( 'gallery' !== ProFeatures::scope_of( $attrs ) || ! isset( $attrs['layout'] ) ) {
+			return false;
+		}
+
+		$pro = ProFeatures::feature( 'galleryProLayouts' );
+
+		return ! in_array( (string) $attrs['layout'], self::supported_layouts(), true )
+			&& ! in_array( (string) $attrs['layout'], is_array( $pro['locked'] ?? null ) ? $pro['locked'] : array(), true );
+	}
+
+	/**
+	 * Whether this build refuses a demo, from its list row's `blocks` digest.
+	 *
+	 * The serving site reports what each demo's album and galleries are set to
+	 * (album first, photos and secrets left out), so a demo this build cannot insert
+	 * at all is locked before anyone clicks, on the same {@see self::refuses()} the
+	 * insert runs. A demo only its author's `pro` flag locks is the flag's business.
+	 * Presentation, so it fails OPEN: a provider that predates the digest sends
+	 * none, and its demos are checked at the click.
+	 *
+	 * @param mixed $blocks Untrusted digest: a list of block attribute arrays.
+	 * @return bool
+	 */
+	private static function digest_refused( $blocks ): bool {
+		if ( ! is_array( $blocks ) ) {
+			return false;
+		}
+
+		// An album and its galleries; nothing past what an insert would take is read.
+		foreach ( array_slice( array_values( $blocks ), 0, self::MAX_ALBUM_GALLERIES + 1 ) as $attrs ) {
+			if ( is_array( $attrs ) && self::refuses( $attrs ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * The refusal for an Album Demo only Pro can insert.
+	 *
+	 * @return WP_Error
+	 */
+	private static function needs_pro(): WP_Error {
+		return new WP_Error(
+			'shaped_gallery_patterns_pro_only',
+			__( 'That album demo is available in ShapedGallery Pro.', 'easy-lightbox-wp' ),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
+	 * Insert an Album Demo as this site's own album and galleries.
+	 *
+	 * @param int $id Showcase post id on the provider.
+	 * @return array{album:int,galleries:int[]}|WP_Error
+	 */
+	public function insert_album( int $id ) {
+		$bundle = $this->album_bundle( $id );
+		if ( is_wp_error( $bundle ) ) {
+			return $bundle;
+		}
+
+		return $this->importer->import( $bundle, self::provider_base() . '#' . $id );
+	}
+
+	/**
+	 * One plain gallery block, rebuilt from untrusted markup — or null.
+	 *
+	 * Only the first `shaped-gallery/gallery` block survives, re-serialized from its
+	 * attributes alone, so any other block or HTML in the string is gone. An album
+	 * block is refused (a bundle's galleries must be galleries). Removed from the
+	 * attributes: `galleryId` and `ref` (they point at posts), and the Visibility
+	 * settings — a demo gallery travels Public, and a Password mode would arrive with
+	 * a password nobody here knows.
+	 *
+	 * **`uniqueId` is replaced, never kept and never left empty.** The demo's own
+	 * would be shared by every site that imports it, and a gallery saved without one
+	 * gets one minted by the editor the first time it is opened — an edit, so merely
+	 * opening an imported gallery marks it changed and the page asks to leave unsaved
+	 * work. A fresh {@see BlockId} is what the album itself already gets.
+	 *
+	 * @param string $markup Gallery markup from the provider.
+	 * @return string|null
+	 */
+	private static function harden_gallery_markup( string $markup ): ?string {
+		foreach ( parse_blocks( $markup ) as $block ) {
+			if ( AlbumDefaults::BLOCK !== ( $block['blockName'] ?? '' ) ) {
+				continue;
+			}
+
+			$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+			if ( GalleryMeta::ALBUM_PROVIDER === ( $attrs['provider'] ?? '' ) ) {
+				return null;
+			}
+
+			unset( $attrs['galleryId'], $attrs['ref'] );
+			if ( isset( $attrs['advanced'] ) && is_array( $attrs['advanced'] ) ) {
+				unset( $attrs['advanced']['visibility'] );
+			}
+			$attrs['uniqueId'] = BlockId::generate();
+
+			return serialize_block(
+				array(
+					'blockName'    => AlbumDefaults::BLOCK,
+					'attrs'        => $attrs,
+					'innerBlocks'  => array(),
+					'innerHTML'    => '',
+					'innerContent' => array(),
+				)
+			);
+		}
+
+		return null;
+	}
+
+	/**
 	 * The site's favourited pattern ids.
 	 *
 	 * @return int[]
@@ -383,9 +850,11 @@ class PatternLibrary {
 	}
 
 	/**
-	 * Drop the cached manifest.
+	 * Drop the cached manifest and Album Demos list.
 	 *
-	 * Called by the Refresh button and by Clear Gallery Cache's sweep.
+	 * Public API for the provider plugin: when it runs on this same site it calls
+	 * this on publish, so the library here is never stale. Clear Gallery Cache
+	 * reaches the same keys by their shared prefix instead.
 	 *
 	 * @return void
 	 */
@@ -393,6 +862,8 @@ class PatternLibrary {
 		delete_transient( self::CACHE_KEY );
 		delete_transient( self::LEGACY_CACHE_KEY );
 		delete_transient( self::FAIL_KEY );
+		delete_transient( self::SHOWCASE_CACHE_KEY );
+		delete_transient( self::SHOWCASE_FAIL_KEY );
 	}
 
 	/**
@@ -475,7 +946,13 @@ class PatternLibrary {
 					__( 'The pattern library answered with an error (HTTP %d).', 'easy-lightbox-wp' ),
 					$code
 				),
-				array( 'status' => 502 )
+				// `status` is what this site answers (always 502: the fault is
+				// upstream); `http_status` is what the provider said, for a caller
+				// that has to tell a missing route from a broken one.
+				array(
+					'status'      => 502,
+					'http_status' => $code,
+				)
 			);
 		}
 
@@ -720,26 +1197,6 @@ class PatternLibrary {
 		}
 
 		/*
-		 * Cast, never `absint()`. `absint( -3 )` is 3 and `absint( 'x' )` is 0, so
-		 * that helper turns a nonsense value into a plausible term id instead of
-		 * discarding it — and a bogus id here silently puts a pattern into a
-		 * category facet it does not belong to. Anything that is not a positive
-		 * integer is dropped.
-		 */
-		$categories = array();
-		if ( isset( $item['category'] ) && is_array( $item['category'] ) ) {
-			foreach ( $item['category'] as $term_id ) {
-				if ( ! is_scalar( $term_id ) ) {
-					continue;
-				}
-				$term_id = (int) $term_id;
-				if ( $term_id > 0 ) {
-					$categories[] = (string) $term_id;
-				}
-			}
-		}
-
-		/*
 		 * The row's position in the provider's drag order across the WHOLE
 		 * catalogue. The grouped shape keeps each group in order but cannot say
 		 * how groups interleave, so `list.js#curatedOrder` sorts the flattened
@@ -760,15 +1217,99 @@ class PatternLibrary {
 			// value, and disagreeing copies of one fact is how a facet count stops
 			// matching the grid under it.
 			'layout'   => $group,
-			'category' => array_values( array_unique( $categories ) ),
+			'category' => $this->harden_category_ids( $item['category'] ?? array() ),
 			'order'    => max( 0, $order ),
 		);
 	}
 
 	/**
+	 * Rebuild the remote Album Demos list against a known shape.
+	 *
+	 * The same boundary as {@see self::harden()}, and stricter where it can be:
+	 * `url` lands in the preview `<iframe src>` and `image` in an `<img src>`, so
+	 * both are held to http(s) rather than to `esc_url_raw()`'s default protocol
+	 * list. The list arrives in the serving site's drag order and keeps it.
+	 *
+	 * @param array<string,mixed> $raw Decoded provider response.
+	 * @return array<string,mixed> `{ categories, showcases, fetchedAt }`.
+	 */
+	private function harden_showcases( array $raw ): array {
+		$rows = array();
+
+		if ( isset( $raw['showcases'] ) && is_array( $raw['showcases'] ) ) {
+			foreach ( $raw['showcases'] as $item ) {
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+
+				$id = isset( $item['ID'] ) && is_numeric( $item['ID'] ) ? (int) $item['ID'] : 0;
+				if ( $id < 1 ) {
+					continue;
+				}
+
+				$tag = isset( $item['tag'] ) && is_string( $item['tag'] ) ? $item['tag'] : '';
+
+				$rows[] = array(
+					'ID'         => $id,
+					'name'       => sanitize_text_field( (string) ( $item['name'] ?? '' ) ),
+					'image'      => esc_url_raw( (string) ( $item['image'] ?? '' ), array( 'http', 'https' ) ),
+					'url'        => esc_url_raw( (string) ( $item['url'] ?? '' ), array( 'http', 'https' ) ),
+					// Locked: flagged by the serving site, or built with an option this
+					// build refuses. `blocks` decides that one bit and is not kept.
+					'pro'        => ! empty( $item['pro'] ) || self::digest_refused( $item['blocks'] ?? null ),
+					// The slug becomes a CSS class: only a known one passes.
+					'tag'        => in_array( $tag, self::SHOWCASE_TAGS, true ) ? $tag : '',
+					'category'   => $this->harden_category_ids( $item['category'] ?? array() ),
+					// Whether "Use style" is offered. An older provider never sends
+					// it, and its demos stay view-only.
+					'insertable' => ! empty( $item['insertable'] ),
+				);
+			}
+		}
+
+		return array(
+			'categories' => $this->harden_terms( $raw['categories'] ?? array() ),
+			'showcases'  => $rows,
+			'fetchedAt'  => time(),
+		);
+	}
+
+	/**
+	 * Harden a row's Category Type ids into de-duplicated numeric strings.
+	 *
+	 * Cast, never `absint()`. `absint( -3 )` is 3 and `absint( 'x' )` is 0, so
+	 * that helper turns a nonsense value into a plausible term id instead of
+	 * discarding it — and a bogus id here silently puts a row into a category
+	 * facet it does not belong to. Anything that is not a positive integer is
+	 * dropped. Strings, because the facet values they are compared with are.
+	 *
+	 * @param mixed $raw Raw id list.
+	 * @return string[]
+	 */
+	private function harden_category_ids( $raw ): array {
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+
+		$ids = array();
+
+		foreach ( $raw as $term_id ) {
+			if ( ! is_scalar( $term_id ) ) {
+				continue;
+			}
+			$term_id = (int) $term_id;
+			if ( $term_id > 0 ) {
+				$ids[] = (string) $term_id;
+			}
+		}
+
+		return array_values( array_unique( $ids ) );
+	}
+
+	/**
 	 * Cast a raw list to a de-duplicated list of positive ints.
 	 *
-	 * `(int)`, not `absint()`, for the reason {@see self::harden_pattern()} gives:
+	 * `(int)`, not `absint()`, for the reason {@see self::harden_category_ids()} gives:
 	 * `absint( -3 )` is 3, so a junk value written into the option by hand or by
 	 * WP-CLI would come back as a real-looking pattern id rather than being
 	 * discarded.

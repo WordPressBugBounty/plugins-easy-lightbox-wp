@@ -1,6 +1,6 @@
 <?php
 /**
- * The ShapedGallery block.
+ * The Gallery block.
  *
  * @package ShapedPlugin\ShapedGallery
  */
@@ -8,11 +8,13 @@
 namespace ShapedPlugin\ShapedGallery\Blocks\BlockTypes;
 
 use ShapedPlugin\ShapedGallery\Blocks\Abstract\BlockBase;
+use ShapedPlugin\ShapedGallery\Blocks\ProOnlyBlocks;
 use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions;
 use ShapedPlugin\ShapedGallery\Frontend\GalleryPassword;
 use ShapedPlugin\ShapedGallery\Frontend\GalleryVisibility;
 use ShapedPlugin\ShapedGallery\Render\LayoutRenderer;
 use ShapedPlugin\ShapedGallery\Core\DebugPerformance;
+use ShapedPlugin\ShapedGallery\Core\ProFeatures;
 
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
@@ -68,9 +70,12 @@ class Gallery extends BlockBase {
 	/**
 	 * The gallery post id the render currently in progress should fall back to.
 	 *
+	 * Public since 1.2.4: an album's open view (`Frontend\AlbumView`) reads it to
+	 * know which saved album it is rendering, as it does in ShapedGallery Pro.
+	 *
 	 * @return int
 	 */
-	private static function current_render_context_id(): int {
+	public static function current_render_context_id(): int {
 		return self::$render_context_stack ? (int) end( self::$render_context_stack ) : 0;
 	}
 
@@ -84,11 +89,39 @@ class Gallery extends BlockBase {
 	/**
 	 * Render the gallery block.
 	 *
-	 * @param array  $attributes Block attributes.
-	 * @param string $content    Inner content (unused — fully dynamic).
+	 * @param array          $attributes Block attributes.
+	 * @param string         $content    Inner content (unused — fully dynamic).
+	 * @param \WP_Block|null $block      The block being rendered, when core renders it.
 	 * @return string
 	 */
-	public function render( array $attributes, string $content = '' ): string {
+	public function render( array $attributes, string $content = '', $block = null ): string {
+		$parsed = $block instanceof \WP_Block && is_array( $block->parsed_block )
+			? $block->parsed_block
+			: array(
+				'blockName' => 'shaped-gallery/gallery',
+				'attrs'     => $attributes,
+			);
+
+		/**
+		 * Filters a gallery block's output before it renders, replacing it when a
+		 * string is returned.
+		 *
+		 * Fired from the render callback rather than through core's `pre_render_block`
+		 * on purpose: a block that short-circuits `pre_render_block` skips every
+		 * `render_block` filter, and those are where core's block visibility (Hide, and
+		 * hiding per device) and visibility plugins act. A placement answered here is
+		 * hidden exactly as an inline gallery is.
+		 *
+		 * @since 1.2.4
+		 *
+		 * @param string|null         $pre_render   Output to use instead, or null to render.
+		 * @param array<string,mixed> $parsed_block The parsed block (raw attributes).
+		 */
+		$pre_render = apply_filters( 'shaped_gallery_pre_render', null, $parsed );
+		if ( null !== $pre_render ) {
+			return (string) $pre_render;
+		}
+
 		if ( empty( $attributes['galleryId'] ) && self::current_render_context_id() > 0 ) {
 			$attributes['galleryId'] = self::current_render_context_id();
 		}
@@ -113,6 +146,13 @@ class Gallery extends BlockBase {
 		 */
 		$blocked = GalleryVisibility::blocked_by( $attrs );
 
+		// Refused outright (§26): a ShapedGallery Pro value this build must not stand
+		// in for, such as a password-protected album. A visitor gets nothing; someone
+		// who can edit the site is told why the album is missing.
+		if ( GalleryVisibility::DENIED === $blocked ) {
+			return ProOnlyBlocks::refusal( ProFeatures::denied_by( $attrs ) ) . self::gated( $attrs, 'denied' );
+		}
+
 		if ( GalleryVisibility::PRIVATE_MODE === $blocked ) {
 			return self::gated( $attrs, 'private' );
 		}
@@ -136,8 +176,8 @@ class Gallery extends BlockBase {
 		 * capability checks, and the enqueues below are registration, so folding either
 		 * in would report time this gallery did not spend on itself.
 		 */
-		$started  = microtime( true );
-		$queries  = function_exists( 'get_num_queries' ) ? get_num_queries() : 0;
+		$started = microtime( true );
+		$queries = function_exists( 'get_num_queries' ) ? get_num_queries() : 0;
 		// `false`, not `true`: the real-allocation figure moves in multi-megabyte chunks,
 		// so the delta across one render is almost always exactly 0 — a number that reads
 		// as "this cost nothing" rather than "this was not measurable".
@@ -172,7 +212,6 @@ class Gallery extends BlockBase {
 				wp_enqueue_style( 'shaped-gallery-lightbox-style' );
 				$bundles[] = 'lightbox';
 			}
-
 		}
 
 		$classes = array( 'shaped-gallery-block' );

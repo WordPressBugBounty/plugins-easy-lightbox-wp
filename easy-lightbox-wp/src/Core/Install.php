@@ -210,6 +210,8 @@ final class Install {
 	 * changed: two `get_option()` reads that short-circuit, plus one string
 	 * comparison, and no write at all.
 	 *
+	 * @param bool $from_activation Whether the caller is inside the activation hook.
+	 * @param bool $network_wide    Whether that activation was network-wide.
 	 * @return void
 	 */
 	public static function record( bool $from_activation = false, bool $network_wide = false ): void {
@@ -464,6 +466,7 @@ final class Install {
 	 * is exactly the window a migrated site would otherwise spend rendering as though
 	 * it were new.
 	 *
+	 * @param bool $from_activation Whether the caller is inside the activation hook.
 	 * @return string
 	 */
 	public static function origin( bool $from_activation = false ): string {

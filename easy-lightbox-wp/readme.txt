@@ -2,9 +2,9 @@
 Contributors: shapedplugin, rubel_miah
 Tags: image gallery, photo gallery, masonry gallery, video gallery, lightbox
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ ShapedGallery makes building a photo gallery simple. Pick a layout, add images f
 
 ### The Fast, Block-First WordPress Gallery Plugin
 
-Most gallery plugins make you work in a separate settings screen and guess how the result will look. ShapedGallery works inside the WordPress block editor you already use. Add the ShapedGallery block, choose a layout, and you're looking at your finished gallery right away.
+Most gallery plugins make you work in a separate settings screen and guess how the result will look. ShapedGallery works inside the WordPress block editor you already use. Add the Gallery block, choose a layout, and you're looking at your finished gallery right away.
 
 Every gallery is rendered on the server as clean HTML. Your images load with the rest of the page instead of jumping into place a moment later, and search engines can read your images, titles and captions like any other content. Pages without a gallery load none of the plugin's files at all, so your site stays fast.
 
@@ -121,7 +121,7 @@ Elementor is on by default. Turn on the others in **ShapedGallery → Settings �
 * Hide a gallery on desktop, tablet or mobile
 * Public, private and password-protected galleries
 * Lazy-loaded images and gallery caching
-* **Saved Galleries** dashboard with search, copy shortcode, duplicate and bulk actions
+* **Galleries & Albums** dashboard with search, copy shortcode, duplicate and bulk actions
 * Turn modules (Lightbox, Image Custom URL, Ready Patterns) on or off site-wide
 * Multisite support
 * Translation-ready and accessible, with full keyboard support
@@ -153,9 +153,9 @@ On an older PHP version the plugin shows a notice instead of causing a fatal err
 = Getting Started =
 
 1. Go to **ShapedGallery → Dashboard** and click **Create New Gallery** — or click **Use Ready Patterns** to start from a design.
-2. Alternatively, add the **ShapedGallery** block to any post or page.
+2. Alternatively, add the **Gallery** block (in the ShapedGallery category) to any post or page.
 3. Pick a layout, add your images and videos, and publish.
-4. To show a saved gallery elsewhere, copy its shortcode — `[shaped_gallery id="123"]` — from **Saved Galleries**.
+4. To show a saved gallery elsewhere, copy its shortcode — `[shaped_gallery id="123"]` — from **Galleries & Albums**.
 
 == Frequently Asked Questions ==
 
@@ -195,8 +195,38 @@ Elementor, Divi, WPBakery, Oxygen, Beaver Builder and Bricks each have a dedicat
 
 No. Existing `litebox` links, image sets and the automatic lightbox on WordPress's `[gallery]` shortcode keep working through a compatibility mode that is switched on automatically for upgraded sites. Nothing on your site changes until you choose to build a gallery.
 
+== External Services ==
+
+ShapedGallery connects to the services below. Nothing is sent until the feature is used, and no visitor data is collected by the plugin.
+
+= ShapedGallery Ready Patterns library (demo.shapedgallery.com) =
+
+Provides the ready-made gallery designs and album demos in the Ready Patterns library. It is run by ShapedPlugin, the authors of this plugin.
+
+* **When it is called:** only from the WordPress admin, when a signed-in user opens the Ready Patterns library or inserts a pattern or album demo. Visitors to your site never trigger it. The lists are cached on your site for three days.
+* **What is sent:** the ID of the pattern or album demo being inserted. WordPress also adds its standard request header, which includes your WordPress version and site address. No post content, images, user data or settings are sent.
+* **Terms and privacy:** [Terms and License](https://shapedplugin.com/terms-and-license/) and [Privacy Policy](https://shapedplugin.com/privacy-policy/).
+
+The Ready Patterns module can be switched off in **ShapedGallery → Settings → Modules**, which stops these requests.
+
+= YouTube (youtube.com, youtube-nocookie.com) =
+
+Plays a YouTube video added to a gallery. When a visitor plays the video, their browser loads YouTube's player and YouTube receives their IP address and browser details. The privacy-enhanced `youtube-nocookie.com` host is used where the platform allows. [YouTube Terms of Service](https://www.youtube.com/t/terms) and [Google Privacy Policy](https://policies.google.com/privacy).
+
+= Vimeo, Dailymotion and Kickstarter (vimeo.com, dailymotion.com, kickstarter.com) =
+
+Opened in the lightbox from `litebox` links, for sites upgraded from Easy Lightbox. The visitor's browser loads the service's player only when they open the link, and that service receives their IP address and browser details. Galleries you build with ShapedGallery do not use these services. [Vimeo Privacy Policy](https://vimeo.com/privacy), [Dailymotion Privacy Policy](https://legal.dailymotion.com/en/privacy-policy/), [Kickstarter Privacy Policy](https://www.kickstarter.com/privacy).
+
+== Source Code ==
+
+The scripts and styles in `dist/` are compiled and minified. The readable source ships in the plugin's `app/` folder.
+
+To rebuild `dist/` from `app/`, run `npm install` and then `npm run build` in the plugin folder. It uses `@wordpress/scripts` with the `package.json`, `webpack.config.js`, `babel.config.json` and `generate-json.js` files included in the plugin.
 
 == Upgrade Notice ==
+
+= 1.2.4 =
+Adds Albums, a Trash with Undo, and keeps password-protected gallery copies made in ShapedGallery Pro protected. Using ShapedGallery Pro? Update Pro to its album release as well.
 
 = 1.2.3 =
 Adds the Black Friday deal notice and retires the early-bird offer.
@@ -222,6 +252,50 @@ Easy Lightbox is now ShapedGallery: a full photo and video gallery builder, from
 8. Elementor addon with a drag-and-drop gallery grid
 
 == Changelog ==
+
+= 1.2.4 - Nov 24, 2026 =
+* New: Albums that group saved galleries behind cover tiles, so visitors can browse every collection from one page and open each gallery in place, with a link back to the album.
+* New: Create Album from the galleries selected in Galleries & Albums, so a new album is ready in one step.
+* New: Album demos in Ready Patterns, so you can insert a finished album design or reuse its style in seconds.
+* New: Trash for galleries and albums, with Undo, Restore, Delete Permanently, and Empty Trash, so a gallery deleted by mistake can be brought back.
+* New: Albums module in Settings → Modules, so you can hide every album site-wide and bring them all back unchanged.
+* New: Live Chat Support switch in Settings → Advanced Controls, so you can hide the support chat on the plugin dashboard; switched off, the chat script is not loaded at all.
+* New: Locked previews of Pro album options with an upgrade card, so you can see what Pro adds before you upgrade.
+* Improved: The Saved Galleries screen is now Galleries & Albums, with All, Galleries, and Albums tabs.
+* Improved: The ShapedGallery block is now called Gallery and sits beside Album in the ShapedGallery category. Existing galleries are unchanged.
+* Improved: Change Layout now also opens from Layout Settings, not only from the toolbar.
+* Improved: Ready Patterns keeps search and filters in view while you scroll.
+* Improved: Galleries load faster, with far fewer database queries.
+* Fixed: Password-protected gallery copies made in ShapedGallery Pro now stay protected after switching to Free.
+* Fixed: An unlocked password-protected gallery is no longer stored by page caches, CDNs, or proxies.
+* Fixed: Only users who can edit a gallery can now change its password.
+* Fixed: A new gallery password now takes effect when the post is updated, not when it autosaves or is previewed.
+* Fixed: A gallery that is made private, drafted, or deleted now stops showing its images through Load More and page links right away.
+* Fixed: Visitors can no longer list galleries through the WordPress REST API.
+* Fixed: A gallery now shows only images and videos from the Media Library; other uploads, such as PDFs, and trashed files are no longer shown.
+* Fixed: A WordPress post password on a gallery is now honored everywhere the gallery appears.
+* Fixed: Pro gallery settings are now kept when a gallery is saved in Free.
+* Fixed: Saving settings in Free no longer clears ShapedGallery Pro's watermark, module switches, and lightbox options.
+* Fixed: Duplicate now keeps quotes and symbols in text and the post password, and gives the copy a password of its own.
+* Fixed: Files uploaded while the Media Library is still loading now appear in it.
+* Fixed: A link set from the image toolbar in the editor is now saved with the gallery.
+* Fixed: Clicking Next or Prev quickly in the lightbox no longer highlights the image.
+* Fixed: A video tile now keeps its poster, with a loading spinner, until the video starts playing.
+* Fixed: On phones, Ready Patterns now opens from the editor's Options menu, and the library fits the screen.
+* Fixed: Click Action now decides what happens on an image with a custom URL: Lightbox opens the lightbox, None does nothing, and Custom URL follows the link.
+* Fixed: Clicking an image under an overlay caption now opens the lightbox or link.
+* Fixed: Justified galleries no longer shift after loading, and Auto row height now suits phones and wide screens.
+* Fixed: Load More and page links now work with Plain permalinks.
+* Fixed: The Border Radius control now shows the radius the gallery draws.
+* Fixed: Turning on Box Shadow now selects the default Shadow Type.
+* Fixed: A reset button no longer moves keyboard focus out of the settings panel.
+* Fixed: The block editor now says Gallery, not Post, when a gallery is saved or published.
+* Fixed: Deleting the plugin with clean-up on now also removes its install records.
+* Fixed: Deleting the plugin on a large multisite network now cleans every site, not only the first 100.
+* Fixed: A gallery with a malformed items list no longer causes a critical error on its page.
+* Fixed: A gallery with an unrecognized video provider no longer breaks the lightbox for the whole gallery.
+* Updated: The language (.pot) file.
+* Tested: WordPress 7.2 compatibility.
 
 = 1.2.3 - Nov 13, 2026 =
 * New: Black Friday deal notice in the admin, dismissible with one click.

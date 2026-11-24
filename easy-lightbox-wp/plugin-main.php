@@ -11,7 +11,7 @@
  * Plugin Name:       ShapedGallery
  * Plugin URI:        https://shapedgallery.com/
  * Description:       Create responsive image, photo and video galleries with justified, grid and masonry layouts, one-click Ready Patterns and a built-in lightbox.
- * Version:           1.2.3
+ * Version:           1.2.4
  * Requires at least: 6.8
  * Requires PHP:      8.1
  * Author:            ShapedPlugin
@@ -139,7 +139,7 @@ if ( shaped_gallery_premium_is_active() ) {
  */
 
 // Plugin constants.
-define( 'SHAPED_GALLERY_VERSION', '1.2.3' );
+define( 'SHAPED_GALLERY_VERSION', '1.2.4' );
 define( 'SHAPED_GALLERY_FILE', __FILE__ );
 define( 'SHAPED_GALLERY_BASENAME', plugin_basename( __FILE__ ) );
 define( 'SHAPED_GALLERY_PATH', plugin_dir_path( __FILE__ ) );
@@ -155,16 +155,16 @@ if ( file_exists( SHAPED_GALLERY_PATH . 'vendor/autoload.php' ) ) {
 } else {
 	// Fallback PSR-4 autoloader for development environments without vendor/autoload.php.
 	spl_autoload_register(
-		static function ( $class ) {
+		static function ( $class_name ) {
 			$prefix   = 'ShapedPlugin\\ShapedGallery\\';
 			$base_dir = SHAPED_GALLERY_PATH . 'src/';
 			$len      = strlen( $prefix );
 
-			if ( 0 !== strncmp( $prefix, $class, $len ) ) {
+			if ( 0 !== strncmp( $prefix, $class_name, $len ) ) {
 				return;
 			}
 
-			$relative_class = substr( $class, $len );
+			$relative_class = substr( $class_name, $len );
 			$file           = $base_dir . str_replace( '\\', '/', $relative_class ) . '.php';
 
 			if ( file_exists( $file ) ) {
@@ -197,6 +197,8 @@ add_action(
 register_activation_hook(
 	__FILE__,
 	/**
+	 * Register the post type and record the install on activation.
+	 *
 	 * @param bool $network_wide Whether the activation was network-wide.
 	 */
 	static function ( $network_wide = false ) {
@@ -221,6 +223,7 @@ register_activation_hook(
 		 * Core\Install), which is what covers an in-place update and a network
 		 * activation. Outside the post-type block above — it depends on neither.
 		 */
+
 		/*
 		 * Data migrations FIRST, mirroring the hook order on an ordinary admin load
 		 * (the runner at `admin_init:5`, the record at the default 10). The 1.2.0

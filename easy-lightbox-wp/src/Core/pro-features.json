@@ -1,0 +1,58 @@
+{
+	"albumMetroLayout": {
+		"scope": "album",
+		"surfaces": [ "layoutSettings" ],
+		"attribute": "layout",
+		"free": [ "grid" ],
+		"locked": [ "metro" ],
+		"onLocked": "fallback"
+	},
+	"albumCoverImage": {
+		"scope": "album",
+		"surfaces": [ "tileToolbar", "galleryDetails" ],
+		"attribute": "items.*.coverImage",
+		"free": [ 0 ],
+		"locked": "*",
+		"onLocked": "fallback"
+	},
+	"albumStackedCovers": {
+		"scope": "album",
+		"surfaces": [ "albumSettings" ],
+		"attribute": "album.stacked",
+		"free": [ false ],
+		"locked": "*",
+		"onLocked": "fallback"
+	},
+	"albumPasswordVisibility": {
+		"scope": "album",
+		"surfaces": [ "advancedSettings" ],
+		"attribute": "advanced.visibility.mode",
+		"free": [ "public", "private" ],
+		"locked": [ "password" ],
+		"onLocked": "deny"
+	},
+	"albumBulkAdd": {
+		"scope": "dashboard",
+		"surfaces": [ "selectionBar" ],
+		"attribute": null,
+		"free": [],
+		"locked": [],
+		"onLocked": "deny"
+	},
+	"albumPageGalleries": {
+		"scope": "dashboard",
+		"surfaces": [ "addGalleries" ],
+		"attribute": null,
+		"free": [],
+		"locked": [],
+		"onLocked": "deny"
+	},
+	"galleryProLayouts": {
+		"scope": "gallery",
+		"surfaces": [ "newGalleryModal", "layoutPicker" ],
+		"attribute": "layout",
+		"free": [ "justified", "grid", "masonry" ],
+		"locked": [ "metro", "thumbnails", "staggered", "perspective" ],
+		"onLocked": "fallback"
+	}
+}

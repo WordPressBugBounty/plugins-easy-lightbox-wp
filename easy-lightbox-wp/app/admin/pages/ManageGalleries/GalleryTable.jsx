@@ -25,6 +25,10 @@ import GalleryRow from './GalleryRow';
  * @param {number}   props.totalPages  Total pages.
  * @param {number}   props.total       Total galleries.
  * @param {Function} props.onPage      Page change handler.
+ * @param {boolean}  [props.inTrash]   Whether the Trash is the list on screen.
+ * @param {boolean}  [props.trashOn]   Whether Delete moves to the Trash on this site.
+ * @param {Function} [props.onRestore] Restore handler (Trash).
+ * @param {Function} [props.onPurge]   Delete Permanently handler (Trash).
  * @return {JSX.Element} Table card.
  */
 export default function GalleryTable( {
@@ -43,6 +47,10 @@ export default function GalleryTable( {
 	totalPages,
 	total,
 	onPage,
+	inTrash = false,
+	trashOn = true,
+	onRestore,
+	onPurge,
 } ) {
 	const columns = copy.columns || {};
 	const allSelected = items.length > 0 && items.every( ( item ) => selected.has( item.id ) );
@@ -69,8 +77,22 @@ export default function GalleryTable( {
 	 * the screen's own banner (see index.jsx) — so an empty page here is a search
 	 * that matched nothing. The `emptyTitle` pair is still the fallback for the one
 	 * other way to get here: a page number left pointing past the end of an
-	 * unfiltered list.
+	 * unfiltered list. The Trash says what it is for when it holds nothing.
 	 */
+	if ( ! items.length && inTrash && ! search ) {
+		return (
+			<div className="sp-shaped-gallery-manage__state">
+				<strong>{ __( 'The Trash is empty.', 'easy-lightbox-wp' ) }</strong>
+				<span>
+					{ __(
+						'Galleries and albums you move to the Trash wait here until they are restored or deleted permanently.',
+						'easy-lightbox-wp'
+					) }
+				</span>
+			</div>
+		);
+	}
+
 	if ( ! items.length ) {
 		return (
 			<div className="sp-shaped-gallery-manage__state">
@@ -121,6 +143,10 @@ export default function GalleryTable( {
 							onDuplicate={ onDuplicate }
 							onDelete={ onDelete }
 							busy={ busy }
+							inTrash={ inTrash }
+							trashOn={ trashOn }
+							onRestore={ onRestore }
+							onPurge={ onPurge }
 						/>
 					) ) }
 				</tbody>

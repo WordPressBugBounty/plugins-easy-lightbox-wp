@@ -16,6 +16,13 @@
  * come from the tokens.
  */
 
+/*
+ * Muted text inside the table. The dashboard's muted grey (#757575) is 4.6:1 on
+ * white but sits under AA on the table's tints — 4.4:1 on a zebra row, 4.0:1 on a
+ * chip's #f0f0f0. wp-admin's gray-50 clears 4.5:1 on all of them. Pro's value.
+ */
+$sp-manage-muted: #646970;
+
 .sp-shaped-gallery-manage {
 	/* --- toolbar -------------------------------------------------------------- */
 
@@ -129,8 +136,21 @@
 			white-space: nowrap;
 		}
 
+		/*
+		 * 64px is the floor, not the height: a row with chips under its title (a
+		 * trashed one's "Deleted permanently in…") grows, and the title cell's own
+		 * top and bottom padding keep its lines off the row's edges (the shared
+		 * `th, td` rule above has none, which the header wants). Only the title cell,
+		 * the one that grows: padding every cell, as Pro does, also lifts an ordinary
+		 * row past 64px, since the 40px shortcode field plus that padding is 68.
+		 */
 		tbody tr {
 			height: 64px;
+		}
+
+		tbody .sp-shaped-gallery-manage__cell--title {
+			padding-top: 12px;
+			padding-bottom: 12px;
 		}
 
 		tbody tr:nth-child(even) {
@@ -242,6 +262,43 @@
 		line-height: 16px;
 	}
 
+	/* What a row needs said — in the Trash, when WordPress deletes it for good (Pro's). */
+	&__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin-top: 6px;
+	}
+
+	&__chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 1px 8px;
+		border: 1px solid var(--sp-shaped-gallery-dash-border-soft);
+		border-radius: var(--sp-shaped-gallery-dash-radius-pill);
+		background: #f0f0f0;
+		color: var(--sp-shaped-gallery-dash-body);
+		font-size: 11.5px;
+		line-height: 18px;
+		white-space: nowrap;
+
+		svg {
+			flex: none;
+			fill: currentcolor;
+		}
+
+		&.is-warn {
+			border-color: #f0c33c;
+			background: #fcf9e8;
+			color: var(--sp-shaped-gallery-dash-warn);
+		}
+
+		&.is-muted {
+			color: $sp-manage-muted;
+		}
+	}
+
 	/* Status over date, 4px apart — one stacked pair, both in the design's body colour. */
 	&__status,
 	&__date {
@@ -337,6 +394,204 @@
 		color: var(--sp-shaped-gallery-dash-muted);
 		font-size: 13px;
 	}
+
+	/* ---- Albums (§26) ---- */
+
+	/*
+	 * The selection bar replaces the toolbar in the same card, so it keeps the
+	 * toolbar's 40px control height and the card keeps its height when it swaps.
+	 */
+	&__selbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		min-height: 40px;
+	}
+
+	&__selcount {
+		margin-right: 4px;
+		color: var(--sp-shaped-gallery-dash-text);
+		font-size: 15px;
+		font-weight: 600;
+	}
+
+	&__btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 40px;
+		padding: 0 14px;
+		border: 1px solid var(--sp-shaped-gallery-dash-border);
+		border-radius: var(--sp-shaped-gallery-dash-radius-sm);
+		background: var(--sp-shaped-gallery-dash-surface);
+		color: var(--sp-shaped-gallery-dash-text);
+		font-size: 14px;
+		line-height: 20px;
+		cursor: pointer;
+
+		svg {
+			width: 18px;
+			height: 18px;
+			fill: currentcolor;
+		}
+
+		&:hover:not(:disabled) {
+			border-color: #949494;
+		}
+
+		&:disabled {
+			opacity: 0.6;
+			cursor: default;
+		}
+
+		&--danger {
+			color: var(--sp-shaped-gallery-dash-alert);
+		}
+	}
+
+	&__clear {
+		margin-left: auto;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: #2271b1;
+		font-size: 14px;
+		text-decoration: underline;
+		cursor: pointer;
+
+		&:hover {
+			color: #135e96;
+		}
+	}
+
+	/* Why the album actions are gone, and the way back to them. */
+	&__selnote {
+		color: var(--sp-shaped-gallery-dash-body);
+		font-size: 13px;
+	}
+
+	&__link {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: #2271b1;
+		font-size: 13px;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+
+	/* Add to Album, locked (`albumBulkAdd`): the bar's own button shape with the PRO
+	 * pill; its card floats under it (`ProLock`), so the bar never reflows. */
+	&__lock {
+		display: contents;
+
+		.sp-shaped-gallery-pro-lock {
+			height: 40px;
+			padding: 0 14px;
+			border-radius: var(--sp-shaped-gallery-dash-radius-sm);
+			font-size: 14px;
+
+			> svg {
+				width: 18px;
+				height: 18px;
+				fill: currentcolor;
+			}
+		}
+	}
+
+	/* A row's kind, before its layout: "Album · Grid · 3 galleries". */
+	&__kind {
+		color: var(--sp-shaped-gallery-dash-text);
+		font-weight: 500;
+	}
+}
+
+/*
+ * The Trash link after the tabs: quieter than a tab (it opens another view rather
+ * than filtering this one), the same 40px and count pill so the row lines up.
+ * ShapedGallery Pro's Trash, from here to the plain title.
+ */
+.sp-shaped-gallery-manage__trashlink {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 40px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: var(--sp-shaped-gallery-dash-radius-xs);
+	background: none;
+	color: var(--sp-shaped-gallery-dash-body);
+	font-size: 14px;
+	line-height: 20px;
+	cursor: pointer;
+
+	svg {
+		width: 18px;
+		height: 18px;
+	}
+
+	&:hover {
+		background: #f6f7f7;
+		color: var(--sp-shaped-gallery-dash-alert);
+	}
+}
+
+/* ---- The Trash's own toolbar ---- */
+.sp-shaped-gallery-manage__trashbar {
+	align-items: flex-start;
+}
+
+.sp-shaped-gallery-manage__trashbar .sp-shaped-gallery-manage__toolbar-start {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.sp-shaped-gallery-manage__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--sp-shaped-gallery-dash-accent-strong);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+
+	svg {
+		fill: currentcolor;
+	}
+
+	&:hover {
+		color: var(--sp-shaped-gallery-dash-accent-deep);
+		text-decoration: underline;
+	}
+}
+
+.sp-shaped-gallery-manage__trashtitle {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	color: var(--sp-shaped-gallery-dash-text);
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 26px;
+}
+
+.sp-shaped-gallery-manage__trashnote {
+	margin: 2px 0 0;
+	color: var(--sp-shaped-gallery-dash-muted);
+	font-size: 13px;
+	line-height: 20px;
+}
+
+/* A trashed row's title: read-only text, not a link to an editor core will not open. */
+.sp-shaped-gallery-manage__title.is-plain {
+	color: var(--sp-shaped-gallery-dash-text);
 }
 
 /* --- confirm dialog ---------------------------------------------------------- */
@@ -389,6 +644,79 @@
 	}
 }
 
+/* ---- Row cover ---- */
+/*
+ * As Pro's: the row's picture beside its title, and an album's on a small deck of
+ * turned cards. The deck is only this list's cue that a row is an album, not the
+ * album's Stacked covers option (a Pro feature), which the editor and the page
+ * still never draw in this build.
+ */
+.sp-shaped-gallery-manage__titlewrap {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+
+	/* A long chip wraps on a narrow row instead of pushing the row wider. */
+	> span:last-child {
+		min-width: 0;
+	}
+}
+
+.sp-shaped-gallery-manage__cover {
+	flex: 0 0 56px;
+	height: 42px;
+	overflow: hidden;
+	border-radius: 4px;
+	background: var(--sp-shaped-gallery-dash-surface);
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/*
+	 * Two cards turned either way behind the cover. Steeper turns than a page's
+	 * Stacked covers, since at this size a 3° edge would not show. The cards stay
+	 * behind the cover (`isolation`), whose own face covers them until its image
+	 * paints. Pro's rule, colours included.
+	 */
+	&.is-album {
+		position: relative;
+		overflow: visible;
+		isolation: isolate;
+		background: #e9ebee;
+		box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			z-index: -1;
+			box-sizing: border-box;
+			border: 1px solid rgba(15, 23, 42, 0.1);
+			border-radius: inherit;
+			background: #dde1e6;
+		}
+
+		&::before {
+			transform: translate(-3px, 2px) rotate(-7deg);
+		}
+
+		&::after {
+			background: #e9ecef;
+			transform: translate(3px, -2px) rotate(5deg);
+		}
+
+		img {
+			position: relative;
+			border-radius: inherit;
+		}
+	}
+}
+
 @media screen and (max-width: 1024px) {
 	.sp-shaped-gallery-manage {
 		&__search {
@@ -411,4 +739,353 @@
 			}
 		}
 	}
+}
+
+/* ==== Albums (§26) — ShapedGallery Pro's Galleries & Albums pieces, less the Trash and
+ * page-gallery parts: Create Album, the kind tabs and Add New's menu (the selection
+ * bar's rules sit in the page block above). ==== */
+
+/*
+ * Create Album — both steps in one frame, after wp-admin's own dialogs: a left-aligned
+ * heading and one line under it, a single labelled field with help text below in
+ * core's BaseControl type (11px uppercase label, 12px help), and a footer ruled off
+ * with the next step on the right. The shell's 20px padding becomes 24px here, and
+ * the footer rule runs edge to edge through it.
+ */
+.sp-shaped-gallery-create-album {
+	max-width: 480px;
+	padding: 24px;
+
+	&__head {
+		margin: 0 32px 20px 0;
+	}
+
+	&__title {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0 0 4px;
+		color: var(--sp-shaped-gallery-dash-text);
+		font-size: 18px;
+		font-weight: 600;
+		line-height: 26px;
+	}
+
+	/*
+	 * "Album Created" takes focus from script when the step swaps in, and is never in
+	 * the tab order — so the dashboard's `[tabindex]:focus-visible` ring (0,3,0) would
+	 * only frame static text. Wrapper, class and attribute out-rank it outright.
+	 */
+	.sp-shaped-gallery-dash & &__title[tabindex]:focus,
+	.sp-shaped-gallery-dash & &__title[tabindex]:focus-visible {
+		outline: none;
+	}
+
+	/* A small filled tick before "Album Created" — the outcome, at a glance. */
+	&__tick {
+		display: inline-grid;
+		flex: none;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: var(--sp-shaped-gallery-dash-ok);
+		color: #fff;
+	}
+
+	&__lead {
+		margin: 0;
+		color: var(--sp-shaped-gallery-dash-body);
+		font-size: 13px;
+		line-height: 20px;
+		overflow-wrap: anywhere;
+
+		strong {
+			color: var(--sp-shaped-gallery-dash-text);
+			font-weight: 600;
+		}
+	}
+
+	/* Core's help text sits flush under its field; this one matches it. */
+	.components-base-control__help {
+		margin: 8px 0 0;
+		color: var(--sp-shaped-gallery-dash-muted);
+		font-size: 12px;
+		font-style: normal;
+		line-height: 18px;
+	}
+
+	&__field {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	/* Core's BaseControl label, for a field that is not a BaseControl. */
+	&__label {
+		color: var(--sp-shaped-gallery-dash-text);
+		font-size: 11px;
+		font-weight: 500;
+		line-height: 1.4;
+		text-transform: uppercase;
+	}
+
+	&__help {
+		color: var(--sp-shaped-gallery-dash-muted);
+		font-size: 12px;
+		line-height: 18px;
+	}
+
+	/*
+	 * The shared field hugs its value; here it spans the dialog like the name field
+	 * it replaces, 40px tall, copy icon at the far edge. Three classes on the input,
+	 * because the shared rule is two.
+	 */
+	&__field .sp-shaped-gallery-shortcode-field {
+		display: flex;
+
+		.sp-shaped-gallery-shortcode-field__box {
+			flex: 1;
+			align-items: center;
+			padding-right: 12px;
+			border-color: #949494;
+			border-radius: 2px;
+			background: var(--sp-shaped-gallery-dash-surface);
+		}
+
+		.sp-shaped-gallery-shortcode-field__input {
+			flex: 1;
+			padding: 9px 4px 9px 12px;
+			font-size: 13px;
+			line-height: 20px;
+		}
+	}
+
+	/* wp-admin's inline error notice: a red left rule on a tint. */
+	&__notice.is-error {
+		margin: 16px 0 0;
+		padding: 8px 12px;
+		border-left: 4px solid #d63638;
+		background: #fcf0f1;
+		color: #1e1e1e;
+		font-size: 13px;
+		line-height: 20px;
+	}
+
+	&__footer {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 12px;
+		margin: 24px -24px 0;
+		padding: 16px 24px 0;
+		border-top: 1px solid var(--sp-shaped-gallery-dash-border-soft);
+
+		.sp-shaped-gallery-manage-confirm__cancel,
+		.sp-shaped-gallery-manage-confirm__primary {
+			box-sizing: border-box;
+			display: inline-flex;
+			align-items: center;
+		}
+	}
+
+	/*
+	 * Edit Album — a ghost button: the accent as outline and text on no fill, the
+	 * same 38px as the naming step's buttons. A way on, not a step the dialog asks
+	 * for, so it never takes the solid primary. The pencil is stroked, so it
+	 * follows `color`. Two classes on the states, so wp-admin's `a:hover` /
+	 * `a:focus` (one element, one pseudo) cannot repaint it.
+	 */
+	&__edit {
+		box-sizing: border-box;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 38px;
+		padding: 0 16px;
+		border: 1px solid var(--sp-shaped-gallery-dash-accent-strong);
+		border-radius: var(--sp-shaped-gallery-dash-radius-xs);
+		background: transparent;
+		color: var(--sp-shaped-gallery-dash-accent-strong);
+		font-size: 14px;
+		font-weight: 500;
+		text-decoration: none;
+		transition: background-color 0.15s ease;
+	}
+
+	& &__edit:hover,
+	& &__edit:focus {
+		background: var(--sp-shaped-gallery-dash-accent-tint);
+		color: var(--sp-shaped-gallery-dash-accent-deep);
+	}
+
+	& &__edit:focus {
+		box-shadow: none;
+		outline: 0;
+	}
+
+	& &__edit:focus-visible {
+		box-shadow: 0 0 0 2px var(--sp-shaped-gallery-dash-surface), 0 0 0 4px var(--sp-shaped-gallery-dash-accent-strong);
+	}
+}
+
+/* ---- Galleries / Albums tabs — a segmented control in the toolbar ---- */
+.sp-shaped-gallery-manage__tabs {
+	display: inline-flex;
+	gap: 3px;
+	padding: 3px;
+	border: 1px solid var(--sp-shaped-gallery-dash-border);
+	border-radius: var(--sp-shaped-gallery-dash-radius-sm);
+	background: var(--sp-shaped-gallery-dash-surface);
+}
+
+.sp-shaped-gallery-manage__tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border: 1px solid transparent;
+	border-radius: var(--sp-shaped-gallery-dash-radius-xs);
+	background: none;
+	color: var(--sp-shaped-gallery-dash-body);
+	font-size: 14px;
+	line-height: 20px;
+	cursor: pointer;
+
+	&.is-active {
+		border-color: var(--sp-shaped-gallery-dash-accent);
+		background: var(--sp-shaped-gallery-dash-accent-tint);
+		color: var(--sp-shaped-gallery-dash-accent-strong);
+	}
+}
+
+.sp-shaped-gallery-manage__tab-count {
+	padding: 0 7px;
+	border-radius: var(--sp-shaped-gallery-dash-radius-pill);
+	background: #f0f0f0;
+	color: var(--sp-shaped-gallery-dash-muted);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+
+	.is-active > & {
+		background: var(--sp-shaped-gallery-dash-surface);
+		color: var(--sp-shaped-gallery-dash-accent-strong);
+	}
+}
+
+/*
+ * Add to Album's menu. Core's Popover mounts it outside `.sp-shaped-gallery-dash`,
+ * where the dashboard's custom properties are not declared, so it reads the brand
+ * ramp's SCSS values instead.
+ */
+.sp-shaped-gallery-manage__popover .components-popover__content {
+	min-width: 260px;
+	padding: 6px;
+	border: 1px solid #ddd;
+	border-radius: 8px;
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+	outline: 0;
+}
+
+/*
+ * Add New's menu takes its button's width: Toolbar.jsx sets it inline on the
+ * popover, and the content — `min-content` in core — fills the popover instead of
+ * holding the shared 260px floor.
+ */
+.sp-shaped-gallery-manage__popover--add-new .components-popover__content {
+	width: auto;
+	min-width: 0;
+}
+
+.sp-shaped-gallery-manage__menu {
+	display: grid;
+	max-height: 320px;
+	overflow-y: auto;
+}
+
+.sp-shaped-gallery-manage__menu-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: #1e1e1e;
+	font-size: 13px;
+	text-align: left;
+	/* Add New's items are links; they read as menu items, like Add to Album's buttons. */
+	text-decoration: none;
+	cursor: pointer;
+
+	/* Every glyph in the brand colour — some paint with `currentColor`, so set both. */
+	svg {
+		flex: none;
+		color: $sp-shaped-gallery-brand;
+		fill: $sp-shaped-gallery-brand;
+	}
+
+	&:hover {
+		background: $sp-shaped-gallery-brand-tint;
+		color: #1e1e1e;
+	}
+
+	/* An album open in the editor: listed, with who has it, but not a target. */
+	&[aria-disabled="true"],
+	&[aria-disabled="true"]:hover {
+		background: none;
+		color: #757575;
+		cursor: not-allowed;
+	}
+
+	/*
+	 * The menu focuses its first item as it opens. Opened by mouse that is no reason
+	 * to light it, so only keyboard focus is drawn — and the admin's own `a:focus`
+	 * ring and 2px radius are held off an item that is a link.
+	 */
+	&:focus {
+		outline: 0;
+		border-radius: 6px;
+		box-shadow: none;
+		color: #1e1e1e;
+	}
+
+	&:focus-visible {
+		background: $sp-shaped-gallery-brand-tint;
+		box-shadow: inset 0 0 0 2px $sp-shaped-gallery-brand;
+	}
+}
+
+/* Add New's caret, in the button's own colour. */
+.sp-shaped-gallery-manage__caret {
+	display: flex;
+	margin: 0 -4px 0 -2px;
+
+	svg {
+		fill: currentcolor;
+	}
+}
+
+.sp-shaped-gallery-manage__menu-label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sp-shaped-gallery-manage__menu-meta {
+	color: #757575;
+	font-size: 12px;
+}
+
+.sp-shaped-gallery-manage__menu-note {
+	display: flex;
+	justify-content: center;
+	max-width: 260px;
+	margin: 0;
+	padding: 10px;
+	color: #757575;
+	font-size: 13px;
 }

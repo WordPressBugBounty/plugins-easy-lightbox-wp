@@ -7,6 +7,9 @@
 
 namespace ShapedPlugin\ShapedGallery\Admin;
 
+use ShapedPlugin\ShapedGallery\Core\GalleryTrash;
+use ShapedPlugin\ShapedGallery\Includes\Functions;
+use ShapedPlugin\ShapedGallery\Modules\Albums;
 use ShapedPlugin\ShapedGallery\Modules\ReadyPatterns;
 
 // If this file is called directly, abort.
@@ -123,6 +126,22 @@ class DashboardConfig {
 	}
 
 	/**
+	 * The name of the screen that lists saved galleries — and albums, while the
+	 * Albums module is on.
+	 *
+	 * One answer for every place that names the screen (the SPA tab, its title and
+	 * the admin menu), so switching albums off never leaves one of them promising
+	 * albums the screen no longer lists.
+	 *
+	 * @return string
+	 */
+	public static function manage_label(): string {
+		return Albums::is_enabled()
+			? __( 'Galleries & Albums', 'easy-lightbox-wp' )
+			: __( 'Galleries', 'easy-lightbox-wp' );
+	}
+
+	/**
 	 * SPA nav. `leavesSpa` entries are plain links out of the dashboard.
 	 *
 	 * @return array<int,array<string,mixed>>
@@ -138,7 +157,7 @@ class DashboardConfig {
 				// The route KEY stays `manage` — it is in every stored bookmark and in
 				// the submenu redirect map. Only the label follows the design.
 				'key'   => Dashboard::MANAGE_ROUTE,
-				'label' => __( 'Saved Galleries', 'easy-lightbox-wp' ),
+				'label' => self::manage_label(),
 				'type'  => 'route',
 			),
 			array(
@@ -164,6 +183,9 @@ class DashboardConfig {
 			// The native block editor for the gallery CPT — there is no plugin-owned
 			// "add new" screen to link to any more.
 			'createGallery'  => GalleryEditor::new_url(),
+			// Add New Album (§26): the same new-post screen, opened as an album. Empty
+			// while the Albums module is off, which drops the screen's album entries.
+			'createAlbum'    => Albums::is_enabled() ? GalleryEditor::new_album_url() : '',
 			'manage'         => Dashboard::page_url( Dashboard::MANAGE_ROUTE ),
 			'dashboard'      => Dashboard::page_url(),
 			'settings'       => Dashboard::page_url( 'settings' ),
@@ -197,7 +219,7 @@ class DashboardConfig {
 	}
 
 	/**
-	 * Saved Galleries route: the first-run banner, table chrome and row actions.
+	 * Galleries & Albums route: the first-run banner, table chrome and row actions.
 	 *
 	 * Only copy and URLs — the galleries themselves come from
 	 * `GET shaped-gallery/v1/galleries`, so a white-label filter can rewrite every label
@@ -217,7 +239,7 @@ class DashboardConfig {
 	 */
 	private static function manage(): array {
 		return array(
-			'title'              => __( 'Saved Galleries', 'easy-lightbox-wp' ),
+			'title'              => self::manage_label(),
 			'banner'             => array(
 				'heading'     => __( 'Create Reusable Saved Galleries', 'easy-lightbox-wp' ),
 				'description' => __( 'Build a gallery once and reuse it anywhere with a shortcode — pages, posts, widgets, or page builders like Elementor and Divi.', 'easy-lightbox-wp' ),
@@ -229,10 +251,24 @@ class DashboardConfig {
 			'searchLabel'        => __( 'Search galleries', 'easy-lightbox-wp' ),
 			'bulkLabel'          => __( 'Bulk Action', 'easy-lightbox-wp' ),
 			'applyLabel'         => __( 'Apply', 'easy-lightbox-wp' ),
+
+			/*
+			 * `trash` is the list's Delete where the site has a Trash; `delete` is for
+			 * good — the Trash's own Delete Permanently, and the list's Delete where
+			 * the Trash is off (`trash.enabled`). ShapedGallery Pro's set.
+			 */
 			'bulkActions'        => array(
 				array(
+					'value' => 'trash',
+					'label' => __( 'Move to Trash', 'easy-lightbox-wp' ),
+				),
+				array(
+					'value' => 'restore',
+					'label' => __( 'Restore', 'easy-lightbox-wp' ),
+				),
+				array(
 					'value' => 'delete',
-					'label' => __( 'Delete', 'easy-lightbox-wp' ),
+					'label' => __( 'Delete Permanently', 'easy-lightbox-wp' ),
 				),
 				array(
 					'value' => 'duplicate',
@@ -250,6 +286,19 @@ class DashboardConfig {
 				'edit'      => __( 'Edit', 'easy-lightbox-wp' ),
 				'duplicate' => __( 'Duplicate', 'easy-lightbox-wp' ),
 				'delete'    => __( 'Delete', 'easy-lightbox-wp' ),
+				'trash'     => __( 'Move to Trash', 'easy-lightbox-wp' ),
+				'restore'   => __( 'Restore', 'easy-lightbox-wp' ),
+				'purge'     => __( 'Delete Permanently', 'easy-lightbox-wp' ),
+			),
+
+			/*
+			 * The site's Trash: whether a delete goes there (`EMPTY_TRASH_DAYS` above
+			 * 0), and for how many days before WordPress deletes it for good. Nested,
+			 * so `wp_localize_script()` keeps the bool and the int typed.
+			 */
+			'trash'              => array(
+				'enabled' => GalleryTrash::enabled(),
+				'days'    => GalleryTrash::days(),
 			),
 			'selectAllLabel'     => __( 'Select all galleries', 'easy-lightbox-wp' ),
 			'untitledLabel'      => __( '(no title)', 'easy-lightbox-wp' ),
@@ -260,10 +309,11 @@ class DashboardConfig {
 			'noResultsLabel'     => __( 'No galleries match your search.', 'easy-lightbox-wp' ),
 			'loadingLabel'       => __( 'Loading galleries…', 'easy-lightbox-wp' ),
 			'errorLabel'         => __( 'Could not load galleries. Please reload the page.', 'easy-lightbox-wp' ),
+
 			/*
-			 * Deletion is permanent — there is no Trash for this CPT (§ REST
-			 * `delete_gallery()`), so every string here says so plainly rather than
-			 * offering an "undo" the product does not have.
+			 * The confirmations for a delete that is for good: Delete Permanently in
+			 * the Trash, and every Delete on a site with the Trash off. They say so
+			 * plainly; a move to the Trash asks nothing and offers Undo instead.
 			 */
 			'confirmDeleteTitle' => __( 'Delete Gallery', 'easy-lightbox-wp' ),
 			'confirmDelete'      => __( 'Permanently delete this gallery? It will stop working everywhere its shortcode is used, and this cannot be undone.', 'easy-lightbox-wp' ),
@@ -344,8 +394,14 @@ class DashboardConfig {
 						'title'       => __( 'Retina Images', 'easy-lightbox-wp' ),
 						'description' => __( 'Deliver high-resolution images on Retina and HiDPI displays.', 'easy-lightbox-wp' ),
 					),
+					array(
+						'key'         => 'liveChatSupport',
+						'title'       => __( 'Live Chat Support', 'easy-lightbox-wp' ),
+						'description' => __( 'Show the live chat support widget on the plugin dashboard. When off, no chat script is loaded.', 'easy-lightbox-wp' ),
+					),
 				),
 				'resetLabel' => __( 'Reset to Default', 'easy-lightbox-wp' ),
+
 				/*
 				 * The one row on this screen that arms a destructive action, so it is the
 				 * one row that asks before it is switched ON. Copy lives here with the
@@ -410,9 +466,13 @@ class DashboardConfig {
 				__( 'Image Custom URL', 'easy-lightbox-wp' ),
 				__( 'Assign custom links to gallery images, directing visitors to products, pages, or external websites seamlessly.', 'easy-lightbox-wp' ),
 			),
+			'albums'           => array(
+				__( 'Albums', 'easy-lightbox-wp' ),
+				__( 'Group saved galleries into albums of cover tiles that open each gallery in place. Off hides albums from the editor, the dashboard and every page.', 'easy-lightbox-wp' ),
+			),
 			'ready-patterns'   => array(
 				__( 'Ready Patterns', 'easy-lightbox-wp' ),
-				__( 'Browse and insert ready-made gallery patterns straight from the block editor. Off means no pattern button and no outbound request.', 'easy-lightbox-wp' ),
+				__( 'Browse and insert ready-made gallery patterns straight from the block editor. Off removes the library button; patterns already inserted keep showing.', 'easy-lightbox-wp' ),
 			),
 		);
 
@@ -676,6 +736,13 @@ class DashboardConfig {
 	public const PRO_FROM_OFFER_BAR = 'offer_banner';
 
 	/**
+	 * `utm_content` of the "Upgrade to Pro" button in an album lock's note: the six
+	 * Pro capabilities a Free album shows locked (§26), in the block editor and on
+	 * Galleries & Albums alike.
+	 */
+	public const PRO_FROM_ALBUM = 'album_lock';
+
+	/**
 	 * Where an upgrade prompt sends the user, tagged with where it was clicked.
 	 *
 	 * The pricing page, the destination WP Carousel Free's "Upgrade to Pro"
@@ -688,7 +755,8 @@ class DashboardConfig {
 	 *
 	 * The ONE place the URL is spelled, campaign parameters included: the block
 	 * and dashboard bundles read it from their payloads (`upgradeUrl`,
-	 * `patternsUpgradeUrl`, `mediaUpgradeUrl`, `noticeUrl`, `offerUrl`) and PHP
+	 * `patternsUpgradeUrl`, `mediaUpgradeUrl`, `noticeUrl`, `offerUrl`,
+	 * `albumUpgradeUrl`) and PHP
 	 * calls this method. Only `utm_content` varies, and only through a
 	 * `PRO_FROM_*` constant, so a surface cannot invent a slug the campaign
 	 * reports do not know. The placement is required rather than defaulted: an
@@ -1238,6 +1306,13 @@ class DashboardConfig {
 	 * browser, because Crisp reads it from a `window` global and builds a script URL
 	 * from it.
 	 *
+	 * `enabled` is the Live Chat Support switch in Advanced Controls, and it is a
+	 * separate flag rather than a blanked `websiteId` for two reasons. Off means
+	 * NOTHING in the corner — not the fallback link an empty constant gives — so the
+	 * bubble has to tell "the admin hid it" apart from "no id configured". And the id
+	 * stays in the payload so switching the toggle back on can load the chat without a
+	 * page reload; handing the browser a public workspace id requests nothing by itself.
+	 *
 	 * @return array<string,mixed>
 	 */
 	private static function live_chat(): array {
@@ -1247,6 +1322,7 @@ class DashboardConfig {
 
 		return array(
 			'provider'    => 'crisp',
+			'enabled'     => (bool) rest_sanitize_boolean( Functions::get_setting( 'liveChatSupport', true ) ),
 			'websiteId'   => self::sanitize_chat_id( $website_id ),
 			'label'       => __( 'Support', 'easy-lightbox-wp' ),
 			'openLabel'   => __( 'Chat with support', 'easy-lightbox-wp' ),
@@ -1354,6 +1430,7 @@ class DashboardConfig {
 		// The chat id is handed to a third-party loader as a global, so it is
 		// re-validated even though it normally comes from a PHP constant.
 		if ( isset( $config['liveChat'] ) && is_array( $config['liveChat'] ) ) {
+			$config['liveChat']['enabled']     = (bool) rest_sanitize_boolean( $config['liveChat']['enabled'] ?? true );
 			$config['liveChat']['websiteId']   = self::sanitize_chat_id( (string) ( $config['liveChat']['websiteId'] ?? '' ) );
 			$config['liveChat']['fallbackUrl'] = esc_url_raw( (string) ( $config['liveChat']['fallbackUrl'] ?? '' ) );
 			$config['liveChat']['provider']    = sanitize_key( (string) ( $config['liveChat']['provider'] ?? '' ) );

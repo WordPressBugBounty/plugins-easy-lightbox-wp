@@ -61,7 +61,7 @@ import {
 	needsManualFocus,
 	openModal,
 } from './lightbox/overlay';
-import { buildMedia, isImage, preloadNeighbours, slidesFor } from './lightbox/slides';
+import { TRIGGER, buildMedia, isImage, preloadNeighbours, slidesFor } from './lightbox/slides';
 import { initLegacy } from '../deprecated/litebox';
 
 /**
@@ -585,7 +585,7 @@ export function bindLightbox( box ) {
 		if ( event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey ) {
 			return;
 		}
-		const link = event.target.closest( '.sp-shaped-gallery__link' );
+		const link = event.target.closest( TRIGGER );
 		if ( ! link || ! box.contains( link ) ) {
 			return;
 		}

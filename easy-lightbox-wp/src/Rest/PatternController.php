@@ -8,9 +8,9 @@
  * object is awkward to drive from a test, so nothing worth testing is allowed
  * to live in one.
  *
- * A separate controller rather than four more routes on
- * {@see GalleryController}: one controller per subsystem, sharing only the
- * namespace.
+ * A separate controller rather than eight more routes on
+ * {@see GalleryController} for the reason that class's own doc-block gives for
+ * the licence routes: one controller per subsystem, sharing only the namespace.
  *
  * @package ShapedPlugin\ShapedGallery
  */
@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace ShapedPlugin\ShapedGallery\Rest;
 
+use ShapedPlugin\ShapedGallery\Modules\Albums;
 use ShapedPlugin\ShapedGallery\Patterns\PatternLibrary;
 use WP_Error;
 use WP_REST_Request;
@@ -100,6 +101,60 @@ class PatternController {
 	}
 
 	/**
+	 * Permission gate for the Album Demo routes (`/patterns/showcases*`).
+	 *
+	 * Everything {@see self::can_use()} asks, plus the Albums module: an Album Demo
+	 * is an album, so with albums switched off there is nothing for one to become —
+	 * the library hides its Album tab, and these routes refuse rather than fetch a
+	 * list nobody can use. Gallery patterns are unaffected.
+	 *
+	 * @return bool|WP_Error
+	 */
+	public function can_use_showcases() {
+		$allowed = $this->can_use();
+		if ( true !== $allowed ) {
+			return $allowed;
+		}
+
+		if ( ! Albums::is_enabled() ) {
+			return new WP_Error(
+				'shaped_gallery_albums_disabled',
+				__( 'The Albums module is switched off.', 'easy-lightbox-wp' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		return true;
+	}
+
+	/**
+	 * Permission gate for inserting an Album Demo.
+	 *
+	 * Everything {@see self::can_use_showcases()} asks, plus `manage_options`: the insert
+	 * creates saved galleries and an album, which `POST /galleries` and
+	 * `POST /albums` allow administrators only. An author who may not gets the
+	 * demo's style instead (the editor reads `canImportAlbums`).
+	 *
+	 * @return bool|WP_Error
+	 */
+	public function can_import() {
+		$allowed = $this->can_use_showcases();
+		if ( true !== $allowed ) {
+			return $allowed;
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error(
+				'shaped_gallery_patterns_import_forbidden',
+				__( 'Only administrators can add an album and its galleries to this site.', 'easy-lightbox-wp' ),
+				array( 'status' => rest_authorization_required_code() )
+			);
+		}
+
+		return true;
+	}
+
+	/**
 	 * Register the routes.
 	 *
 	 * @return void
@@ -137,6 +192,73 @@ class PatternController {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'refresh_patterns' ),
 				'permission_callback' => $permission,
+			)
+		);
+
+		/*
+		 * Album Demos: demo pages whose galleries stay on the provider, so a list, its
+		 * refresh, and the album's STYLE ("Use style") — never its galleries. Under
+		 * `/patterns/` because they come from the same provider, behind the same
+		 * module switch and capability.
+		 */
+		register_rest_route(
+			self::NAMESPACE,
+			'/patterns/showcases',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'get_showcases' ),
+				'permission_callback' => array( $this, 'can_use_showcases' ),
+				'args'                => array(
+					'refresh' => array(
+						'type'              => 'boolean',
+						'default'           => false,
+						'sanitize_callback' => 'rest_sanitize_boolean',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/patterns/showcases/refresh',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'refresh_showcases' ),
+				'permission_callback' => array( $this, 'can_use_showcases' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/patterns/showcases/style',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'showcase_style' ),
+				'permission_callback' => array( $this, 'can_use_showcases' ),
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/patterns/showcases/insert',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'insert_showcase' ),
+				'permission_callback' => array( $this, 'can_import' ),
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
 			)
 		);
 
@@ -209,6 +331,72 @@ class PatternController {
 		$manifest = $this->library->manifest( true );
 
 		return is_wp_error( $manifest ) ? $manifest : rest_ensure_response( $manifest );
+	}
+
+	/**
+	 * GET /patterns/showcases.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_showcases( WP_REST_Request $request ) {
+		$list = $this->library->showcases( (bool) $request->get_param( 'refresh' ) );
+
+		return is_wp_error( $list ) ? $list : rest_ensure_response( $list );
+	}
+
+	/**
+	 * POST /patterns/showcases/refresh.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function refresh_showcases() {
+		$list = $this->library->showcases( true );
+
+		return is_wp_error( $list ) ? $list : rest_ensure_response( $list );
+	}
+
+	/**
+	 * POST /patterns/showcases/style.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function showcase_style( WP_REST_Request $request ) {
+		$style = $this->library->album_style( (int) $request->get_param( 'id' ) );
+
+		if ( is_wp_error( $style ) ) {
+			return $style;
+		}
+
+		return rest_ensure_response(
+			array(
+				'success'    => true,
+				'attributes' => $style,
+			)
+		);
+	}
+
+	/**
+	 * POST /patterns/showcases/insert.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function insert_showcase( WP_REST_Request $request ) {
+		$made = $this->library->insert_album( (int) $request->get_param( 'id' ) );
+
+		if ( is_wp_error( $made ) ) {
+			return $made;
+		}
+
+		return rest_ensure_response(
+			array(
+				'success'   => true,
+				'album'     => $made['album'],
+				'galleries' => count( $made['galleries'] ),
+			)
+		);
 	}
 
 	/**

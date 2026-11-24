@@ -1,5 +1,5 @@
 /**
- * Register the ShapedGallery block.
+ * Register the Gallery block (and its Album variation).
  *
  * `blockOptions` is the single source of truth for the block metadata — the
  * build step (generate-json.js) extracts it into dist/block/gallery/block.json
@@ -27,11 +27,15 @@ if ( typeof window !== 'undefined' ) {
 	}
 }
 
-import { registerBlockType, updateCategory } from '@wordpress/blocks';
+import { registerBlockType, registerBlockVariation, updateCategory } from '@wordpress/blocks';
+import { store as coreStore } from '@wordpress/core-data';
+import { select } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
+import { albumDefaults, albumsEnabled, galleryPostType, isAlbum, placedKind } from './album/kinds';
 import edit from './edit';
 import save from './save';
 import icon from './icon';
+import albumIcon from './album/icon';
 import categoryIcon from './category-icon';
 // Registers the "Gallery Information" panel in the Post tab (gallery CPT only).
 import './document-panel';
@@ -48,8 +52,13 @@ import './editor.scss';
 const blockOptions = {
 	apiVersion: 3,
 	name: 'shaped-gallery/gallery',
-	// The block's name is the brand name, spelled as one word.
-	title: __( 'ShapedGallery', 'easy-lightbox-wp' ),
+	/*
+	 * "Gallery", not the brand: the inserter already files it under the
+	 * "ShapedGallery" category beside Album, so a brand-named block read as the
+	 * whole product rather than one of its two blocks. Title only — `name` is a
+	 * fixed identity that stored galleries are keyed on.
+	 */
+	title: __( 'Gallery', 'easy-lightbox-wp' ),
 	category: 'shaped-gallery',
 	description: __(
 		'Showcase your Images, Videos beautifully and keep visitors engaged.',
@@ -97,6 +106,47 @@ registerBlockType( blockOptions.name, {
 	edit,
 	save,
 } );
+
+/*
+ * Album (§26) — the same block with the `galleries` provider: its tiles are saved
+ * galleries' covers, each opening its gallery. A variation, not a second block, so
+ * an album renders through the one render path. Its starting attributes are the
+ * server's (`AlbumDefaults::attributes()`), the same ones Create Album uses.
+ * ShapedGallery Pro's variation, name and all, so a page edited in either build
+ * names the block alike.
+ *
+ * A placement (`ref`) is an Album only when the post it places is one. A placement
+ * holds nothing but the id, so the answer is read from the saved post the
+ * placement's editor already loads ({@see placedKind}); until it has loaded — or for
+ * a user who may not read it — the placement is the block itself.
+ *
+ * Not registered at all while the Albums module is off (`Modules\Albums`): no
+ * inserter entry, and an album already in content is titled as the plain block
+ * while its editor shows that albums are switched off (`album/AlbumsOff`).
+ */
+const albumVariation = {
+	name: 'album',
+	title: __( 'Album', 'easy-lightbox-wp' ),
+	description: __( 'Show saved galleries as covers. Each cover opens its gallery on the same page.', 'easy-lightbox-wp' ),
+	keywords: [ 'album', 'galleries', 'collection', 'portfolio' ],
+	icon: albumIcon,
+	attributes: albumDefaults(),
+	scope: [ 'inserter' ],
+	isActive: ( attributes ) => {
+		if ( isAlbum( attributes ) ) {
+			return true;
+		}
+		const ref = Number( attributes.ref );
+		if ( ! ( ref > 0 ) ) {
+			return false;
+		}
+		return 'album' === placedKind( select( coreStore ).getEditedEntityRecord( 'postType', galleryPostType(), ref ) );
+	},
+};
+
+if ( albumsEnabled() ) {
+	registerBlockVariation( blockOptions.name, albumVariation );
+}
 
 /*
  * The inserter's "ShapedGallery" category heading carries the brand mark too, at

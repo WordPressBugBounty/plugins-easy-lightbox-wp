@@ -7,8 +7,10 @@
 
 namespace ShapedPlugin\ShapedGallery\Admin;
 
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumDefaults;
 use ShapedPlugin\ShapedGallery\Core\PostType;
 use ShapedPlugin\ShapedGallery\Frontend\Frontend;
+use ShapedPlugin\ShapedGallery\Modules\Albums;
 
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
@@ -29,9 +31,10 @@ if ( ! defined( 'WPINC' ) ) {
  * - the plugin's own top-level menu stays open and lit while the editor is on screen,
  * - the legacy `page=shaped-gallery-new` screen (the old headless React editor) 302s to
  *   the native editor so every stored link, bookmark and dashboard CTA keeps working,
- * - core's own `edit.php?post_type=shaped_gallery` list table 302s to Manage Galleries,
- *   because the editor's built-in "back" button links there and nowhere lets a site
- *   reach it any other way,
+ * - core's own `edit.php?post_type=shaped_gallery` list table 302s to Galleries &
+ *   Albums, because the editor's built-in "back" button links there and nowhere lets
+ *   a site reach it any other way — its Trash view to the screen's own Trash, and
+ *   core's "moved to the Trash" return to the screen's notice with Undo,
  * - "post updated" notices name the gallery's permanent shortcode.
  *
  * Scope is the admin screen only. The shortcode itself lives in {@see Frontend}; the
@@ -72,6 +75,24 @@ class GalleryEditor {
 	const INSERT_ARG = 'shapedblock';
 
 	/**
+	 * Query arg naming what a new `shaped_gallery` post starts as. Its one value is
+	 * {@see self::NEW_ALBUM}; without it a new post is a gallery. ShapedGallery Pro's
+	 * arg, name and value alike, so an "Add New Album" link works in either build.
+	 *
+	 * @since 1.2.4
+	 * @var string
+	 */
+	const NEW_ARG = 'sg_new';
+
+	/**
+	 * {@see self::NEW_ARG} value that opens a new post as an album.
+	 *
+	 * @since 1.2.4
+	 * @var string
+	 */
+	const NEW_ALBUM = 'album';
+
+	/**
 	 * Hook registration.
 	 *
 	 * @return void
@@ -80,6 +101,7 @@ class GalleryEditor {
 		add_action( 'admin_init', array( $this, 'redirect_legacy_screen' ), 1 );
 		add_action( 'admin_init', array( $this, 'redirect_list_table' ), 1 );
 		add_filter( 'default_content', array( $this, 'seed_block_content' ), 10, 2 );
+		add_action( 'load-post-new.php', array( $this, 'set_new_post_template' ) );
 		add_filter( 'parent_file', array( $this, 'highlight_parent_menu' ) );
 		add_filter( 'submenu_file', array( $this, 'highlight_submenu' ), 10, 2 );
 		add_filter( 'allowed_block_types_all', array( $this, 'allowed_blocks' ), 10, 2 );
@@ -97,6 +119,22 @@ class GalleryEditor {
 	 */
 	public static function new_url(): string {
 		return admin_url( 'post-new.php?post_type=' . PostType::POST_TYPE );
+	}
+
+	/**
+	 * URL of "Add New Album": the native new-post screen, opened as an album.
+	 *
+	 * Like Add New Gallery, nothing is saved by following it. Core makes an
+	 * auto-draft, which the list does not show and core removes if it is never
+	 * saved, so an album the user backs out of leaves no row behind.
+	 * {@see self::set_new_post_template()} is what makes the new post an album.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return string
+	 */
+	public static function new_album_url(): string {
+		return add_query_arg( self::NEW_ARG, self::NEW_ALBUM, self::new_url() );
 	}
 
 	/**
@@ -141,8 +179,8 @@ class GalleryEditor {
 
 		return add_query_arg(
 			array(
-				'post_type'        => $post_type,
-				self::INSERT_ARG   => 'true',
+				'post_type'      => $post_type,
+				self::INSERT_ARG => 'true',
 			),
 			admin_url( 'post-new.php' )
 		);
@@ -230,6 +268,46 @@ class GalleryEditor {
 	}
 
 	/**
+	 * Open a new `shaped_gallery` post as an album when Add New Album asked for one,
+	 * through the post type's `template`: one album block with its own `uniqueId`.
+	 *
+	 * The template, not `default_content`, on purpose. Core hands a new post's
+	 * default content to the editor as an initial EDIT (`initial_edits` in
+	 * edit-form-blocks.php), so a post seeded that way is "changed" before the user
+	 * touches it and autosave saves it as an empty draft that shows up in the list.
+	 * Blocks inserted from the template are not an edit. And the `uniqueId` comes
+	 * with the block because the editor would otherwise write one as the block
+	 * mounts — an edit too, with the same result.
+	 *
+	 * A new GALLERY keeps {@see PostType::register()}'s own template. Runs on
+	 * `load-post-new.php`, before the editor's settings read the template, and only
+	 * changes this request's copy of the post type object. ShapedGallery Pro's hook,
+	 * less the gallery half (§26).
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return void
+	 */
+	public function set_new_post_template(): void {
+		if ( PostType::POST_TYPE !== ( $GLOBALS['typenow'] ?? '' ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only editor setup; nothing is written until the user saves.
+		$asked = isset( $_GET[ self::NEW_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ self::NEW_ARG ] ) ) : '';
+		// With the Albums module off a stale Add New Album link opens an empty
+		// gallery rather than an album editor the module has switched off.
+		if ( self::NEW_ALBUM !== $asked || ! Albums::is_enabled() ) {
+			return;
+		}
+
+		$type = get_post_type_object( PostType::POST_TYPE );
+		if ( $type instanceof \WP_Post_Type ) {
+			$type->template = array( array( self::BLOCK, AlbumDefaults::block_attributes( array() ) ) );
+		}
+	}
+
+	/**
 	 * Whether the current admin screen is the gallery editor.
 	 *
 	 * @return bool
@@ -285,7 +363,8 @@ class GalleryEditor {
 	}
 
 	/**
-	 * 302 core's own `edit.php?post_type=shaped_gallery` list table to Manage Galleries.
+	 * 302 core's own `edit.php?post_type=shaped_gallery` list table to Galleries &
+	 * Albums.
 	 *
 	 * That URL renders — `show_ui` is true, which the native editor needs — even
 	 * though `show_in_menu` is false and nothing in this plugin links to it, because
@@ -296,10 +375,15 @@ class GalleryEditor {
 	 * plugin, so the URL itself is the only seam available — the same fix
 	 * {@see self::redirect_legacy_screen()} already applies to the old Add New Gallery
 	 * screen. Without it, the editor's own back arrow was the one path back to "my
-	 * galleries" that did NOT reach this plugin's Manage Galleries screen — the
+	 * galleries" that did NOT reach this plugin's Galleries & Albums screen — the
 	 * browser's Back button (real history) and every link this plugin prints already
 	 * did — landing instead on core's bare, unstyled list table for a post type this
 	 * plugin otherwise never surfaces one for.
+	 *
+	 * The list's own arguments are carried over where they mean something here: its
+	 * Trash view opens the screen's Trash, and the `trashed` + `ids` pair core's
+	 * editor sends after Move to Trash names the posts the screen should say were
+	 * trashed, with Undo ({@see self::list_target()}). ShapedGallery Pro's routing.
 	 *
 	 * @return void
 	 */
@@ -319,8 +403,45 @@ class GalleryEditor {
 			return;
 		}
 
-		wp_safe_redirect( Dashboard::page_url( Dashboard::MANAGE_ROUTE ) );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only routing; list_target() reads each value through sanitize_key() or intval().
+		$query = wp_unslash( $_GET );
+		wp_safe_redirect( self::list_target( is_array( $query ) ? $query : array() ) );
 		exit;
+	}
+
+	/**
+	 * Where a request for core's list of this post type goes instead.
+	 *
+	 * - Its Trash view (`post_status=trash`) → the screen's Trash.
+	 * - Anything else → Galleries & Albums.
+	 * - With `trashed` and `ids` — core's editor after Move to Trash — the ids ride
+	 *   along ({@see Dashboard::TRASHED_ARG}), so the screen can say they were moved
+	 *   to the Trash and offer Undo. Only positive integers survive, at most 100.
+	 *
+	 * @param array<string,mixed> $query The list request's query args, unslashed.
+	 * @return string URL.
+	 */
+	public static function list_target( array $query ): string {
+		$status = $query['post_status'] ?? '';
+		if ( is_scalar( $status ) && Dashboard::STATUS_TRASH === sanitize_key( (string) $status ) ) {
+			return Dashboard::trash_url();
+		}
+
+		$target = Dashboard::page_url( Dashboard::MANAGE_ROUTE );
+
+		if ( empty( $query['trashed'] ) || ! is_scalar( $query['ids'] ?? null ) ) {
+			return $target;
+		}
+
+		$ids = array_filter(
+			array_map( 'intval', explode( ',', (string) $query['ids'] ) ),
+			static function ( int $id ): bool {
+				return $id > 0;
+			}
+		);
+		$ids = array_slice( array_values( array_unique( $ids ) ), 0, 100 );
+
+		return $ids ? add_query_arg( Dashboard::TRASHED_ARG, implode( ',', $ids ), $target ) : $target;
 	}
 
 	/**

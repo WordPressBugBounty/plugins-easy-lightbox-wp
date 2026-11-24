@@ -19,10 +19,17 @@
  * still reports the plugin registered and the console is clean. That is the
  * failure every decision below is written against.
  *
+ * **Phones get a menu item instead.** Below core's small breakpoint (600px) the
+ * header has no room left: the editor's own Save / Preview / Publish group sits on
+ * top of anything after Document Overview, even a bare icon, and takes the tap.
+ * There the button is hidden (editor.scss) and the same action is offered in the
+ * editor's ⋮ Options menu through core's `PluginMoreMenuItem` — a real Slot, so
+ * none of the DOM care below applies to it. See {@see ReadyPatternsPlugin}.
+ *
  * The dashboard's deep link is the one path that does not go through the button:
  * {@see maybeAutoOpen} polls for the editor chrome and opens the modal itself.
  */
-import { debounce } from '@wordpress/compose';
+import { debounce, useViewportMatch } from '@wordpress/compose';
 import { createRoot, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { registerPlugin } from '@wordpress/plugins';
@@ -202,12 +209,20 @@ function teardownHeaderButton() {
 /**
  * The `registerPlugin` render: keeps the header button present, then auto-opens.
  *
- * Returns null — it draws nothing in React's tree; the button is appended to the
- * editor's own toolbar node (see this file's header).
+ * The button is appended to the editor's own toolbar node (see this file's
+ * header), so on a wide screen this draws nothing in React's tree. On a phone it
+ * draws the ⋮ Options menu entry that stands in for the hidden button.
  *
- * @return {null} Nothing.
+ * `PluginMoreMenuItem` is read off `window.wp.editor` rather than imported: an
+ * import would make this whole block bundle depend on `wp-editor`, which then
+ * loads in the widgets editor too, where core warns against it. Every screen
+ * that has the header this replaces has `wp.editor` loaded.
+ *
+ * @return {JSX.Element|null} The phone menu item, or nothing.
  */
 function ReadyPatternsPlugin() {
+	const isPhone = useViewportMatch( 'small', '<' );
+
 	useEffect( () => {
 		if ( ! isEnabled() ) {
 			return undefined;
@@ -281,7 +296,16 @@ function ReadyPatternsPlugin() {
 		};
 	}, [] );
 
-	return null;
+	const MoreMenuItem = window.wp?.editor?.PluginMoreMenuItem;
+	if ( ! isPhone || ! MoreMenuItem || ! isEnabled() ) {
+		return null;
+	}
+
+	return (
+		<MoreMenuItem icon={ <ShapedMarkMono /> } onClick={ () => openLibrary() }>
+			{ __( 'Ready Patterns Library', 'easy-lightbox-wp' ) }
+		</MoreMenuItem>
+	);
 }
 
 registerPlugin( 'shaped-gallery-ready-patterns', { render: ReadyPatternsPlugin } );

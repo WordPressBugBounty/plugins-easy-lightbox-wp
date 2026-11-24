@@ -57,6 +57,18 @@ class GalleryCache {
 	const CTX_PREFIX = 'shaped_gallery_ctx_';
 
 	/**
+	 * Transient-name prefix for a saved gallery's index of its render contexts.
+	 *
+	 * Under {@see self::CTX_PREFIX} on purpose: the same prefix purge that clears the
+	 * contexts (Clear Cache) clears their index, so the two can never disagree about
+	 * what is stored. A context name ends in a 32-character hash and an index name in
+	 * a post id, so one can never be mistaken for the other.
+	 *
+	 * @var string
+	 */
+	const CTX_INDEX_PREFIX = self::CTX_PREFIX . 'idx_';
+
+	/**
 	 * The configured cache lifetime, in seconds.
 	 *
 	 * Reads the raw option through {@see Functions::get_setting()} rather than
@@ -96,9 +108,176 @@ class GalleryCache {
 	}
 
 	/**
+	 * Transient name of one saved gallery's index of render contexts.
+	 *
+	 * @param int $gallery_id Saved gallery (or album) post id.
+	 * @return string
+	 */
+	public static function ctx_index_name( int $gallery_id ): string {
+		return self::CTX_INDEX_PREFIX . $gallery_id;
+	}
+
+	/**
+	 * Store an Ajax render context, writing to the database only when it has to.
+	 *
+	 * The renderer used to call `set_transient()` on every view of a paginated
+	 * gallery. Without an object cache that is one UPDATE of the timeout row per
+	 * view, and its value (`time() + ttl`) differs every second — a row lock and a
+	 * binlog entry per page view, on a request that otherwise writes nothing. The
+	 * lifetime is the Clear Cache Timeout (a day by default, up to 30), so refreshing
+	 * it that often bought nothing.
+	 *
+	 * The name IS the hash of the content, so an entry that exists already holds the
+	 * right attributes; only its lifetime is worth touching. It is left alone while
+	 * more than half of it remains, which keeps the goal the per-view write served —
+	 * a context outlives the page that prints it as long as the page is being
+	 * rendered — at one write per half-lifetime instead of one per view.
+	 *
+	 * Four cases still write, none of them on the steady state:
+	 * - no entry (the first view, or after Clear Cache);
+	 * - a timeout row with no value row behind it, which `get_transient()` reads as
+	 *   "gone" — trusting the timeout alone would leave `/gallery-page` answering 410
+	 *   for a context the next reload would not recreate;
+	 * - less than half of the lifetime left;
+	 * - MORE than the lifetime left, which is an entry written under a longer timeout
+	 *   than the one now configured (or pinned by the filter). One rewrite brings it
+	 *   under the new bound, so lowering the setting still takes effect.
+	 *
+	 * With a persistent object cache the transient never reaches `wp_options` and
+	 * there is no timeout row to read, so it is simply set, as before. A lifetime of 0
+	 * (an integration pinning one gallery) has no timeout either; `update_option()`
+	 * skips an identical value, so setting it again costs a read, not a write.
+	 *
+	 * @since 1.2.5
+	 *
+	 * @param string              $hash  Content hash of the normalized attributes.
+	 * @param array<string,mixed> $attrs Normalized block attributes.
+	 * @param int                 $ttl   Lifetime in seconds.
+	 * @return void
+	 */
+	public static function store_ctx( string $hash, array $attrs, int $ttl ): void {
+		$name = self::ctx_name( $hash );
+
+		if ( $ttl > 0 && ! wp_using_ext_object_cache() ) {
+			$remaining = (int) get_option( '_transient_timeout_' . $name, 0 ) - time();
+
+			if ( $remaining > (int) ( $ttl / 2 ) && $remaining <= $ttl && false !== get_transient( $name ) ) {
+				return;
+			}
+		}
+
+		set_transient( $name, $attrs, $ttl );
+
+		$gallery_id = isset( $attrs['galleryId'] ) && is_numeric( $attrs['galleryId'] ) ? (int) $attrs['galleryId'] : 0;
+		if ( $gallery_id > 0 ) {
+			self::index_ctx( $gallery_id, $hash, $ttl );
+		}
+	}
+
+	/**
+	 * Record that a saved gallery has this context, so deleting the gallery can remove it.
+	 *
+	 * A context is named for the hash of its attributes and says nothing of the gallery
+	 * it came from, and its hash is printed on every page that showed the gallery. So when
+	 * the gallery is deleted for good, nothing can be asked who owned the context — the
+	 * route's visibility gate needs the post — and it went on serving the item list until
+	 * the lifetime ran out. Finding a gallery's contexts afterwards would take a `LIKE`
+	 * scan of `wp_options` and a decode of every row; writing down the hash while it is
+	 * being written costs one small transient, and only on the writes
+	 * {@see self::store_ctx()} already makes (the first view, a refresh), never in the
+	 * steady state.
+	 *
+	 * The index is `hash => expiry` and prunes itself: an edited gallery writes a new key
+	 * every time, so an index that kept the old ones would grow for as long as the gallery
+	 * lives. It expires with the longest-lived context it lists (never, if one is pinned),
+	 * so there is no row left behind to clean up at uninstall — it is a transient under the
+	 * context prefix, which the uninstall and Clear Cache purges already cover.
+	 *
+	 * Contexts stored before this index existed are not in it, and fall to their own
+	 * lifetime as they always did; nothing new is written for them.
+	 *
+	 * @since 1.2.5
+	 *
+	 * @param int    $gallery_id Saved gallery (or album) post id.
+	 * @param string $hash       Context hash.
+	 * @param int    $ttl        The context's lifetime in seconds; 0 never expires.
+	 * @return void
+	 */
+	private static function index_ctx( int $gallery_id, string $hash, int $ttl ): void {
+		$name  = self::ctx_index_name( $gallery_id );
+		$index = get_transient( $name );
+		$index = is_array( $index ) ? $index : array();
+		$now   = time();
+		$until = $ttl > 0 ? $now + $ttl : 0;
+
+		$pruned = false;
+		foreach ( $index as $known => $expires ) {
+			if ( (int) $expires > 0 && (int) $expires <= $now ) {
+				unset( $index[ $known ] );
+				$pruned = true;
+			}
+		}
+
+		// Already listed with most of its life ahead of it: nothing to write.
+		if ( ! $pruned && isset( $index[ $hash ] ) ) {
+			$listed = (int) $index[ $hash ];
+			if ( ( 0 === $listed && 0 === $until ) || ( $listed > 0 && $until > 0 && $listed - $now > (int) ( $ttl / 2 ) ) ) {
+				return;
+			}
+		}
+
+		$index[ $hash ] = $until;
+
+		// Lives as long as the longest context it lists; one pinned context pins it.
+		$life = 0;
+		if ( ! in_array( 0, array_map( 'intval', $index ), true ) ) {
+			$life = max( 1, max( array_map( 'intval', $index ) ) - $now );
+		}
+		set_transient( $name, $index, $life );
+	}
+
+	/**
+	 * A saved gallery is being deleted for good: remove the render contexts it left behind.
+	 *
+	 * `before_delete_post` runs for every permanent delete — Empty Trash, a delete with
+	 * `force`, and WordPress's own purge of an old trashed post — and not for a move to the
+	 * Trash, which the route's visibility gate already answers (a trashed gallery is
+	 * refused, and comes back with its contexts if it is restored). Reads the index
+	 * {@see self::index_ctx()} keeps, so the cost is a lookup per deleted gallery and
+	 * nothing per page view.
+	 *
+	 * @since 1.2.5
+	 *
+	 * @param int|string    $post_id Post id.
+	 * @param \WP_Post|null $post    The post, when the hook passes it.
+	 * @return void
+	 */
+	public function on_gallery_delete( $post_id, $post = null ): void {
+		$post_id = (int) $post_id;
+		$post    = is_object( $post ) ? $post : get_post( $post_id );
+		if ( ! is_object( $post ) || PostType::POST_TYPE !== ( $post->post_type ?? '' ) ) {
+			return;
+		}
+
+		$name  = self::ctx_index_name( $post_id );
+		$index = get_transient( $name );
+		if ( is_array( $index ) ) {
+			foreach ( array_keys( $index ) as $hash ) {
+				// The index is this class's own, but a name is only ever built from a plain
+				// token: nothing read from storage becomes part of a key unchecked.
+				if ( is_string( $hash ) && 1 === preg_match( '/^[A-Za-z0-9]+$/', $hash ) ) {
+					delete_transient( self::ctx_name( $hash ) );
+				}
+			}
+		}
+		delete_transient( $name );
+	}
+
+	/**
 	 * Hook registration.
 	 *
-	 * Both halves of a settings write: `update_option_*` is the ordinary save,
+	 * A permanent delete of a gallery ({@see self::on_gallery_delete()}), and both halves of
+	 * a settings write: `update_option_*` is the ordinary save,
 	 * `add_option_*` the first-ever one on a site that has never stored the option
 	 * (update_option() takes the add branch there and fires neither of the update
 	 * hooks).
@@ -108,6 +287,7 @@ class GalleryCache {
 	public function hooks(): void {
 		add_action( 'update_option_' . Settings::OPTION, array( $this, 'on_settings_save' ), 10, 2 );
 		add_action( 'add_option_' . Settings::OPTION, array( $this, 'on_settings_add' ), 10, 0 );
+		add_action( 'before_delete_post', array( $this, 'on_gallery_delete' ), 10, 2 );
 	}
 
 	/**
@@ -120,9 +300,10 @@ class GalleryCache {
 	 * from a setting that does nothing.
 	 *
 	 * The Ajax render contexts are deliberately NOT touched. `LayoutRenderer::render()`
-	 * re-writes its context on every render of a paginated gallery, so `set_transient()`
-	 * refreshes the timeout on the next page view by itself; enumerating them would mean
-	 * a `LIKE` scan of `wp_options` to delete rows that are about to be rewritten anyway.
+	 * stores its context through {@see self::store_ctx()}, which rewrites an entry
+	 * whose remaining lifetime no longer fits the configured one, so a changed timeout
+	 * applies on the next page view by itself; enumerating them would mean a `LIKE`
+	 * scan of `wp_options` to delete rows that are about to be rewritten anyway.
 	 *
 	 * `delete_transient()` also clears an ORPHANED value row — one whose timeout row was
 	 * removed by an external cleanup tool or a partial import, which WordPress reads as
@@ -195,6 +376,7 @@ class GalleryCache {
 			// Browse pages and the date-filter month buckets — `shaped_gallery_media_…`
 			// and `shaped_gallery_media_months` alike.
 			MediaCache::GROUP . '_',
+
 			/*
 			 * The Ready Patterns manifest and its negative-cache twin. Both are
 			 * derived from a remote catalogue and refetch on demand, so they are
@@ -286,6 +468,7 @@ class GalleryCache {
 			 * not claim work it does not have and send the panel round again. Answering
 			 * "probably" there was the first version's bug.
 			 */
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lists the rows about to be deleted, so it must read the live table; a cached answer would delete nothing or the wrong rows.
 			$names = $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s LIMIT %d",

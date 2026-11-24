@@ -12,6 +12,9 @@
 
 $sp-shaped-gallery-pro-text: #1e1e1e;
 $sp-shaped-gallery-pro-muted: #4a5257;
+/* A locked control's dashed outline (`ProLock`): 3.2:1 on its #fafafa ground, so
+ * the control's edge clears WCAG 1.4.11 while staying quieter than a live one. */
+$sp-shaped-gallery-pro-line: #8c8f94;
 /* How far a locked control is dimmed — WP Carousel's resting value. */
 $sp-shaped-gallery-pro-dim: 0.6;
 
@@ -109,7 +112,10 @@ $sp-shaped-gallery-pro-crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 	}
 }
 
-.sp-shaped-gallery-pro-locked:is(:hover, :focus-visible) .sp-shaped-gallery-pro-badge.has-hover-label {
+/* A lock (`ProLock`, `data-sp-pro-lock`) rolls its pill while its card is out:
+ * hovered, keyboard-focused or pinned open. */
+.sp-shaped-gallery-pro-locked:is(:hover, :focus-visible) .sp-shaped-gallery-pro-badge.has-hover-label,
+[data-sp-pro-lock]:is(:hover, :focus-visible, [aria-expanded="true"]) .sp-shaped-gallery-pro-badge.has-hover-label {
 	.sp-shaped-gallery-pro-badge__label {
 		opacity: 0;
 		transform: translateY(-100%);
@@ -125,7 +131,8 @@ $sp-shaped-gallery-pro-crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 @media (prefers-reduced-motion: reduce) {
 	.sp-shaped-gallery-pro-badge__label,
 	.sp-shaped-gallery-pro-badge__hover-label,
-	.sp-shaped-gallery-pro-locked:is(:hover, :focus-visible) .sp-shaped-gallery-pro-badge.has-hover-label .sp-shaped-gallery-pro-badge__label {
+	.sp-shaped-gallery-pro-locked:is(:hover, :focus-visible) .sp-shaped-gallery-pro-badge.has-hover-label .sp-shaped-gallery-pro-badge__label,
+	[data-sp-pro-lock]:is(:hover, :focus-visible, [aria-expanded="true"]) .sp-shaped-gallery-pro-badge.has-hover-label .sp-shaped-gallery-pro-badge__label {
 		transform: none;
 	}
 }
@@ -449,6 +456,264 @@ $sp-shaped-gallery-pro-crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 		font-weight: 600;
 		line-height: 16px;
 		white-space: nowrap;
+	}
+}
+
+/* A locked control's card (`ProNotice` `upsell`, floated by `ProLock`): the
+ * feature, one sentence, then Upgrade to Pro. Near-white, warming to a whisper of
+ * the brand tint at its foot, so the card reads as a lifted surface rather than a
+ * coloured box. It draws no edge of its own: the popover around it (below) owns
+ * the one hairline and the drop shadow — a ring here as well read as a double
+ * border. Text stays at full contrast on either end of the wash. */
+.sp-shaped-gallery-pro-notice.is-upsell {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 14px 16px 16px;
+	border-radius: inherit;
+	background: linear-gradient(180deg, rgba($sp-shaped-gallery-brand-tint, 0) 0%, rgba($sp-shaped-gallery-brand-tint, 0.6) 100%), #fff;
+	box-shadow: inset 0 -12px 24px -20px rgba($sp-shaped-gallery-brand, 0.22);
+	color: $sp-shaped-gallery-pro-text;
+	font-size: 12.5px;
+	line-height: 1.45;
+	text-align: left;
+	white-space: normal;
+
+	.sp-shaped-gallery-pro-notice__title {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	.sp-shaped-gallery-pro-notice__subtitle {
+		margin: 0;
+		color: $sp-shaped-gallery-pro-muted;
+	}
+
+	.sp-shaped-gallery-pro-notice__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 14px;
+		margin-top: 4px;
+	}
+
+	/* Flat: the lift belongs to the card, not to its button. `box-shadow: none` on
+	 * every state, because wp-admin's `a:focus` draws a blue glow — and pinning the
+	 * card by click moves focus here, which is focus but not focus-visible. The
+	 * keyboard's focus ring is the outline below. */
+	.sp-shaped-gallery-pro-notice__upgrade {
+		display: inline-flex;
+		align-items: center;
+		padding: 6px 12px;
+		border: 1px solid $sp-shaped-gallery-brand-strong;
+		border-radius: 4px;
+		background: $sp-shaped-gallery-brand-strong;
+		box-shadow: none;
+		color: #fff;
+		font-size: 13px;
+		font-weight: 500;
+		text-decoration: none;
+
+		&:is(a):hover,
+		&:is(a):focus,
+		&:is(a):active {
+			border-color: $sp-shaped-gallery-brand-deep;
+			background: $sp-shaped-gallery-brand-deep;
+			box-shadow: none;
+			color: #fff;
+		}
+	}
+
+	:is(a):focus-visible {
+		outline: 2px solid $sp-shaped-gallery-brand-deep;
+		outline-offset: 2px;
+		box-shadow: none;
+	}
+}
+
+/* ── Locked control (`ProLock`) ────────────────────────────────────────── */
+
+/* Disabled at a glance: the label and its glyph take the disabled grey
+ * (`$sp-shaped-gallery-pro-disabled`, `_brand.scss`) at rest AND under the pointer,
+ * so nothing about a lock's face says "this works"; the green PRO pill beside it is
+ * what says why. A lock that draws a box keeps its dashed outline; hover, focus and
+ * an open card turn the outline solid brand — the same moment the pill rolls to
+ * "Upgrade" and the card appears — which is the cue that pointing at it explains
+ * something, not that it switched on. */
+.sp-shaped-gallery-pro-lock {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border: 1px dashed $sp-shaped-gallery-pro-line;
+	border-radius: 4px;
+	background: #fafafa;
+	color: $sp-shaped-gallery-pro-disabled;
+	font: inherit;
+	font-size: 13px;
+	line-height: 1.4;
+	text-align: left;
+	cursor: pointer;
+	transition:
+		border-color 0.15s ease,
+		background-color 0.15s ease;
+
+	&:hover,
+	&[aria-expanded="true"] {
+		border-style: solid;
+		border-color: $sp-shaped-gallery-brand-strong;
+		background: $sp-shaped-gallery-brand-tint;
+		color: $sp-shaped-gallery-pro-disabled;
+	}
+
+	&:focus-visible {
+		outline: 2px solid $sp-shaped-gallery-brand-strong;
+		outline-offset: 1px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+}
+
+.sp-shaped-gallery-pro-lock__pill {
+	display: inline-flex;
+	flex: none;
+
+	.sp-shaped-gallery-pro-badge.is-inline {
+		position: static;
+	}
+}
+
+/* The card's popover: one width wherever it opens (sidebar, modal, the dashboard's
+ * bar), never wider than the viewport, its corners matching the card's. Its content
+ * box adds no padding, so the card's wash reaches the edge. Core's grey ring and
+ * stepped shadow give way to ONE thin brand hairline — the edge the inspector's
+ * other Pro notes draw (`brand-22`) — and a soft, wide shadow: the card floats over
+ * busy editor chrome, and a light edge with more lift reads as one surface above
+ * it. The card inside draws no ring of its own, so the edge is never doubled. */
+.sp-shaped-gallery-pro-lock__popover .components-popover__content {
+	width: 280px;
+	max-width: calc(100vw - 32px);
+	padding: 0;
+	overflow: hidden;
+	border-radius: 8px;
+	box-shadow:
+		0 0 0 1px $sp-shaped-gallery-brand-22,
+		0 4px 10px -4px rgba(15, 23, 42, 0.1),
+		0 14px 32px -10px rgba(15, 23, 42, 0.2);
+}
+
+/* ── Select with locked choices (`ProSelect`) ──────────────────────────── */
+
+/* The field's face is the kit's select's (`SelectField` over core's SelectControl),
+ * measured: 40px, white, core's #8d8d8d hairline, the value 12px in and a chevron at
+ * the right. */
+.sp-shaped-gallery-pro-select__dropdown {
+	display: block;
+}
+
+.sp-shaped-gallery-pro-select__toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 40px;
+	padding: 0 8px 0 12px;
+	border: 1px solid #8d8d8d;
+	border-radius: 2px;
+	background: #fff;
+	color: $sp-shaped-gallery-pro-text;
+	font: inherit;
+	font-size: 13px;
+	line-height: 1.4;
+	text-align: left;
+	cursor: pointer;
+
+	svg {
+		flex: none;
+		fill: currentcolor;
+	}
+
+	&:focus-visible,
+	&[aria-expanded="true"] {
+		border-color: $sp-shaped-gallery-brand;
+		outline: none;
+		box-shadow: 0 0 0 0.5px $sp-shaped-gallery-brand;
+	}
+}
+
+.sp-shaped-gallery-pro-select__text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The list is at least the field's width (`ProSelect` sizes it), its padding
+ * inside that width, so the two edges line up. */
+.sp-shaped-gallery-pro-select__popover .components-popover__content {
+	padding: 0;
+}
+
+.sp-shaped-gallery-pro-select__menu {
+	display: grid;
+	gap: 2px;
+	box-sizing: border-box;
+	padding: 4px;
+}
+
+/* One row per choice; the chosen one carries a check, as core's menus do. */
+.sp-shaped-gallery-pro-select__option {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 36px;
+	padding: 0 8px 0 10px;
+	border: 0;
+	border-radius: 2px;
+	background: none;
+	color: $sp-shaped-gallery-pro-text;
+	font: inherit;
+	font-size: 13px;
+	text-align: left;
+	cursor: pointer;
+
+	> svg {
+		flex: none;
+		margin-left: auto;
+		fill: $sp-shaped-gallery-brand-strong;
+	}
+
+	&:hover,
+	&:focus-visible {
+		background: $sp-shaped-gallery-brand-tint;
+		outline: none;
+	}
+
+	&:focus-visible {
+		box-shadow: inset 0 0 0 1.5px $sp-shaped-gallery-brand-strong;
+	}
+
+	&[aria-checked="true"] {
+		color: $sp-shaped-gallery-brand-strong;
+		font-weight: 500;
+	}
+}
+
+/* The locked choice: a row like the others — not the kit's dashed box, which would
+ * read as a different control inside the list — in the kit's disabled grey, its PRO
+ * pill beside the label saying why. It takes the hover tint too, and the pill rolls
+ * to "Upgrade" as the card peeks. */
+.sp-shaped-gallery-pro-select__option.is-locked {
+	color: $sp-shaped-gallery-pro-disabled;
+
+	&[aria-expanded="true"] {
+		background: $sp-shaped-gallery-brand-tint;
 	}
 }
 

@@ -8,9 +8,8 @@
  * the reflow glue lives in one place (§18: no duplicated editor logic).
  */
 import { useEffect, useCallback } from '@wordpress/element';
-import { computeJustified, computeMasonry } from '@shaped-gallery/lib/layout-math';
+import { computeJustified, computeMasonry, justifiedTarget } from '@shaped-gallery/lib/layout-math';
 import { contentHeight, contentWidth, itemFrame, itemInsetY, itemMargin } from '@shaped-gallery/lib/measure';
-import { effectiveRowHeight } from '@shaped-gallery/lib/style';
 
 /**
  * @param {Object} containerRef          React ref to the `.sp-shaped-gallery` element.
@@ -156,9 +155,10 @@ export function useMeasuredLayout(
 			// recalc, and a CSS-Grid layout reaches neither branch and needs neither.
 			const m = itemMargin( figs[ 0 ] );
 			const insetY = itemInsetY( figs[ 0 ] );
-			// Match GeometryVars::effective_row_height(): auto pins to the default
-			// target, custom uses the configured height — so preview ⇄ SSR agree.
-			const target = effectiveRowHeight( rowHeightMode, maxRowHeight );
+			// The same resolver the frontend runtime calls: auto follows the container and tiles
+			// (so a narrow preview gets shorter rows, as a phone does), custom uses the
+			// configured height — so preview ⇄ page agree.
+			const target = justifiedTarget( rowHeightMode, maxRowHeight, width, dims );
 			// Pin the flex gaps to the exact values fed to the geometry, as the frontend
 			// runtime does — the row maths and the rendered gap must be one number, or a
 			// unit the CSS var resolves differently (or a stale breakpoint var) makes the

@@ -9,6 +9,10 @@ declare(strict_types=1);
 
 namespace ShapedPlugin\ShapedGallery\Frontend;
 
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions;
+use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
+use ShapedPlugin\ShapedGallery\Core\ProFeatures;
+
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
 	die;
@@ -80,6 +84,21 @@ final class GalleryVisibility {
 	public const PASSWORD_MODE = 'password';
 
 	/**
+	 * Refused: the block holds a ShapedGallery Pro value this build must not stand
+	 * in for — the capability map's `deny` (a password-protected album, §26).
+	 *
+	 * Neither hidden like Private nor locked like Password: no password opens it,
+	 * because this build has no album password, and drawing the album without one
+	 * would publish what its author locked. Checked FIRST, so no other gate can turn
+	 * it into a form a visitor could get past.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @var string
+	 */
+	public const DENIED = 'denied';
+
+	/**
 	 * Which gate closes for this request, if any.
 	 *
 	 * Reads the mode off ALREADY-NORMALIZED attributes: `GalleryOptions::normalize()`
@@ -90,9 +109,13 @@ final class GalleryVisibility {
 	 * fail to switch one on.
 	 *
 	 * @param array<string,mixed> $attrs Normalized block attributes.
-	 * @return string One of self::OPEN, self::PRIVATE_MODE, self::PASSWORD_MODE.
+	 * @return string One of self::OPEN, self::DENIED, self::PRIVATE_MODE, self::PASSWORD_MODE.
 	 */
 	public static function blocked_by( array $attrs ): string {
+		if ( '' !== ProFeatures::denied_by( $attrs ) ) {
+			return self::DENIED;
+		}
+
 		$mode = (string) ( $attrs['advanced']['visibility']['mode'] ?? 'public' );
 
 		if ( self::PRIVATE_MODE === $mode && ! current_user_can( 'read_private_posts' ) ) {
@@ -118,5 +141,60 @@ final class GalleryVisibility {
 	 */
 	public static function is_viewable( array $attrs ): bool {
 		return self::OPEN === self::blocked_by( $attrs );
+	}
+
+	/**
+	 * Whether a saved gallery or album post is behind a WordPress post password
+	 * this request has not given.
+	 *
+	 * The second, independent lock a saved post can carry. Core's editor offers
+	 * Status → Password protected on the `shaped_gallery` post type like on any
+	 * other, and until this existed every render path ignored it, so a post its
+	 * author had locked rendered for everyone — through the shortcode, a placement,
+	 * every page-builder widget and the public `/gallery-page` window. It is read
+	 * off the POST rather than off attributes, which is why it is not folded into
+	 * {@see blocked_by()}: an inline block can carry a stale `galleryId`, and a lock
+	 * on a post must never close a block that is not that post's.
+	 *
+	 * Core's own `post_password_required()` decides, so the answer is the one core
+	 * gives the same visitor for a post: the `wp-postpass_*` cookie its form sets
+	 * unlocks it, and an empty `post_password` costs nothing. ShapedGallery Pro's
+	 * method, line for line.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param \WP_Post $post Gallery or album post.
+	 * @return bool
+	 */
+	public static function post_locked( \WP_Post $post ): bool {
+		return '' !== (string) ( $post->post_password ?? '' ) && post_password_required( $post );
+	}
+
+	/**
+	 * Whether visitors meet a password before a saved gallery's content — the
+	 * block's Password mode or a WordPress post password — whoever is asking.
+	 *
+	 * For editor screens, which show what a visitor gets; the render paths ask
+	 * {@see blocked_by()} and {@see post_locked()}, which answer for this request.
+	 * Password mode is spelled `"password"` in the serialized block, so content
+	 * without that word skips the parse. ShapedGallery Pro's method, line for line:
+	 * the album editor marks such a gallery's cover "Protected", as the page does.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param \WP_Post $post Gallery or album post.
+	 * @return bool
+	 */
+	public static function has_password( \WP_Post $post ): bool {
+		if ( '' !== (string) ( $post->post_password ?? '' ) ) {
+			return true;
+		}
+
+		$content = (string) $post->post_content;
+		if ( false === strpos( $content, '"password"' ) ) {
+			return false;
+		}
+
+		return GalleryPassword::is_protected( GalleryOptions::normalize( GalleryMeta::gallery_attributes( $content ) ) );
 	}
 }

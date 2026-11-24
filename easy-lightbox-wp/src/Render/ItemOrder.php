@@ -83,9 +83,9 @@ final class ItemOrder {
 			$state = self::next( $state );
 			$j     = $state % ( $i + 1 );
 
-			$swap         = $items[ $i ];
-			$items[ $i ]  = $items[ $j ];
-			$items[ $j ]  = $swap;
+			$swap        = $items[ $i ];
+			$items[ $i ] = $items[ $j ];
+			$items[ $j ] = $swap;
 		}
 
 		return $items;

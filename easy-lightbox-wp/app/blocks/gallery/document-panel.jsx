@@ -15,10 +15,13 @@
  * supports 5.8+ — reading whichever exists keeps one code path and avoids declaring a
  * hard dependency on the post editor for a bundle that also loads in the site editor.
  */
+import { store as blockEditorStore } from '@wordpress/block-editor';
+import { useSelect } from '@wordpress/data';
 import { registerPlugin } from '@wordpress/plugins';
 import { __, sprintf } from '@wordpress/i18n';
 import { ShortcodeField } from '@shaped-gallery/components';
 import { useCurrentPost, shortcodeFor, isGalleryPostType } from './panels/GalleryInfo';
+import { albumsEnabled, isAlbum } from './album/kinds';
 
 const PLUGIN_NAME = 'shaped-gallery-gallery-info';
 
@@ -39,20 +42,36 @@ function panelSlot() {
 function GalleryDocumentPanel() {
 	const { postId, postType } = useCurrentPost();
 	const Panel = panelSlot();
+	// An album is the same post type holding an Album block.
+	const album = useSelect(
+		( select ) =>
+			select( blockEditorStore )
+				.getBlocks()
+				.some( ( block ) => 'shaped-gallery/gallery' === block.name && isAlbum( block.attributes ) ),
+		[]
+	);
 
 	if ( ! Panel || ! postId || ! isGalleryPostType( postType ) ) {
+		return null;
+	}
+
+	// Albums module off: an album's shortcode renders nothing, so its id and
+	// shortcode are not offered (the block itself says albums are off), and a
+	// gallery's note about album covers describes a feature that is not there.
+	const albumsOn = albumsEnabled();
+	if ( album && ! albumsOn ) {
 		return null;
 	}
 
 	return (
 		<Panel
 			name="shaped-gallery-info"
-			title={ __( 'Gallery Information', 'easy-lightbox-wp' ) }
+			title={ album ? __( 'Album Information', 'easy-lightbox-wp' ) : __( 'Gallery Information', 'easy-lightbox-wp' ) }
 			className="sp-shaped-gallery-doc-panel"
 		>
 			<div className="sp-shaped-gallery-doc-panel__row">
 				<span className="sp-shaped-gallery-doc-panel__label">
-					{ __( 'Gallery ID', 'easy-lightbox-wp' ) }
+					{ album ? __( 'Album ID', 'easy-lightbox-wp' ) : __( 'Gallery ID', 'easy-lightbox-wp' ) }
 				</span>
 				<span className="sp-shaped-gallery-doc-panel__value">{ postId }</span>
 			</div>
@@ -74,11 +93,24 @@ function GalleryDocumentPanel() {
 			</div>
 
 			<p className="sp-shaped-gallery-doc-panel__hint">
-				{ __(
-					'Paste this shortcode into any page, post or page-builder widget. Editing this gallery updates every place it appears.',
-					'easy-lightbox-wp'
-				) }
+				{ album
+					? __(
+						'Paste this shortcode into any page, post or page-builder widget, or add the Album block and choose this album. Editing this album updates every place it appears.',
+						'easy-lightbox-wp'
+					)
+					: __(
+						'Paste this shortcode into any page, post or page-builder widget. Editing this gallery updates every place it appears.',
+						'easy-lightbox-wp'
+					) }
 			</p>
+			{ ! album && albumsOn && (
+				<p className="sp-shaped-gallery-doc-panel__hint">
+					{ __(
+						'The Excerpt is this gallery’s description: albums show it under the gallery’s cover unless the album gives it a description of its own.',
+						'easy-lightbox-wp'
+					) }
+				</p>
+			) }
 		</Panel>
 	);
 }

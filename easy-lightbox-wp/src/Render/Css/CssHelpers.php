@@ -195,19 +195,118 @@ final class CssHelpers {
 			 * app/lib/box-shadow.js — the two must resolve identically (§18).
 			 */
 			$presets = array(
-				'preset-xs'       => array( 'value' => array( 'top' => '0', 'right' => '1', 'bottom' => '2', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.12)' ),
-				'preset-s'        => array( 'value' => array( 'top' => '0', 'right' => '2', 'bottom' => '4', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.14)' ),
-				'preset-m'        => array( 'value' => array( 'top' => '0', 'right' => '4', 'bottom' => '6', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.16)' ),
-				'preset-l'        => array( 'value' => array( 'top' => '0', 'right' => '8', 'bottom' => '10', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.18)' ),
-				'preset-xl'       => array( 'value' => array( 'top' => '0', 'right' => '12', 'bottom' => '17', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.2)' ),
-				'preset-sharp'    => array( 'value' => array( 'top' => '6', 'right' => '6', 'bottom' => '0', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.25)' ),
+				'preset-xs'       => array(
+					'value' => array(
+						'top'    => '0',
+						'right'  => '1',
+						'bottom' => '2',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.12)',
+				),
+				'preset-s'        => array(
+					'value' => array(
+						'top'    => '0',
+						'right'  => '2',
+						'bottom' => '4',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.14)',
+				),
+				'preset-m'        => array(
+					'value' => array(
+						'top'    => '0',
+						'right'  => '4',
+						'bottom' => '6',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.16)',
+				),
+				'preset-l'        => array(
+					'value' => array(
+						'top'    => '0',
+						'right'  => '8',
+						'bottom' => '10',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.18)',
+				),
+				'preset-xl'       => array(
+					'value' => array(
+						'top'    => '0',
+						'right'  => '12',
+						'bottom' => '17',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.2)',
+				),
+				'preset-sharp'    => array(
+					'value' => array(
+						'top'    => '6',
+						'right'  => '6',
+						'bottom' => '0',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.25)',
+				),
 
 				// Retired — resolvable for stored content, no longer offered.
-				'preset-soft'     => array( 'value' => array( 'top' => '0', 'right' => '1', 'bottom' => '3', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.12)' ),
-				'preset-medium'   => array( 'value' => array( 'top' => '0', 'right' => '3', 'bottom' => '6', 'left' => '0' ), 'unit' => 'outset', 'color' => '#949494' ),
-				'preset-large'    => array( 'value' => array( 'top' => '0', 'right' => '6', 'bottom' => '12', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.18)' ),
-				'preset-floating' => array( 'value' => array( 'top' => '0', 'right' => '12', 'bottom' => '20', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.22)' ),
-				'preset-outset'   => array( 'value' => array( 'top' => '4', 'right' => '4', 'bottom' => '0', 'left' => '0' ), 'unit' => 'outset', 'color' => 'rgba(0, 0, 0, 0.25)' ),
+				'preset-soft'     => array(
+					'value' => array(
+						'top'    => '0',
+						'right'  => '1',
+						'bottom' => '3',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.12)',
+				),
+				'preset-medium'   => array(
+					'value' => array(
+						'top'    => '0',
+						'right'  => '3',
+						'bottom' => '6',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => '#949494',
+				),
+				'preset-large'    => array(
+					'value' => array(
+						'top'    => '0',
+						'right'  => '6',
+						'bottom' => '12',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.18)',
+				),
+				'preset-floating' => array(
+					'value' => array(
+						'top'    => '0',
+						'right'  => '12',
+						'bottom' => '20',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.22)',
+				),
+				'preset-outset'   => array(
+					'value' => array(
+						'top'    => '4',
+						'right'  => '4',
+						'bottom' => '0',
+						'left'   => '0',
+					),
+					'unit'  => 'outset',
+					'color' => 'rgba(0, 0, 0, 0.25)',
+				),
 			);
 
 			if ( isset( $presets[ $select_default ] ) ) {
@@ -263,7 +362,7 @@ final class CssHelpers {
 	 * PHP emits the FULL responsive set (base + `-t` + `-m`) and lets the
 	 * stylesheet's media queries choose; the editor mirrors (app/lib/style/*)
 	 * resolve one device and write it into every slot. Only the base var is
-	 * suffix-less, so `$var` is always the complete desktop custom-property name.
+	 * suffix-less, so `$property` is always the complete desktop custom-property name.
 	 */
 
 	/**
@@ -282,17 +381,17 @@ final class CssHelpers {
 	/**
 	 * Emit a responsive scalar across the three device slots.
 	 *
-	 * @param string              $var    Base custom property (e.g. `--sp-shaped-gallery-fl-fs`).
+	 * @param string              $property Base custom property (e.g. `--sp-shaped-gallery-fl-fs`).
 	 * @param array<string,mixed> $bundle Responsive scalar bundle.
 	 * @param string              $unit   Unit to append; '' for unitless.
 	 * @return array<string,string> Custom-property => value map (unset slots omitted).
 	 */
-	public static function length_vars( string $var, array $bundle, string $unit = 'px' ): array {
+	public static function length_vars( string $property, array $bundle, string $unit = 'px' ): array {
 		$vars = array();
 		foreach ( self::device_suffixes() as $device => $suffix ) {
 			$value = self::responsive_length( $bundle, $device, $unit );
 			if ( '' !== $value ) {
-				$vars[ $var . $suffix ] = $value;
+				$vars[ $property . $suffix ] = $value;
 			}
 		}
 		return $vars;
@@ -301,16 +400,16 @@ final class CssHelpers {
 	/**
 	 * Emit a responsive four-side box model across the three device slots.
 	 *
-	 * @param string              $var    Base custom property (e.g. `--sp-shaped-gallery-fl-pad`).
+	 * @param string              $property Base custom property (e.g. `--sp-shaped-gallery-fl-pad`).
 	 * @param array<string,mixed> $bundle Spacing bundle.
 	 * @return array<string,string> Custom-property => value map (unset slots omitted).
 	 */
-	public static function spacing_vars( string $var, array $bundle ): array {
+	public static function spacing_vars( string $property, array $bundle ): array {
 		$vars = array();
 		foreach ( self::device_suffixes() as $device => $suffix ) {
 			$value = self::spacing_value( $bundle, $device );
 			if ( '' !== $value ) {
-				$vars[ $var . $suffix ] = $value;
+				$vars[ $property . $suffix ] = $value;
 			}
 		}
 		return $vars;

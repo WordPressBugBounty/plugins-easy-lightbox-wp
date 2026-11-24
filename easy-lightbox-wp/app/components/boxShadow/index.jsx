@@ -35,9 +35,11 @@ import { useState } from '@wordpress/element';
 import { Tooltip } from '@wordpress/components';
 import {
 	BOX_SHADOW_DEFAULT,
+	BOX_SHADOW_DEFAULT_PRESET,
 	BOX_SHADOW_PRESETS,
 	boxShadowValue,
 	withBoxShadowDefaults,
+	withDefaultPresetSelected,
 } from '@shaped-gallery/lib/box-shadow';
 import { CheckCircleIcon, ShadowSlidersIcon } from '@shaped-gallery/icons';
 import Toggle from '../toggle';
@@ -75,7 +77,7 @@ function BoxShadow( {
 	const setEnabled = ( on ) =>
 		setAttributes(
 			on
-				? { [ enableAttributeKey ]: true, [ attributesKey ]: shadow }
+				? { [ enableAttributeKey ]: true, [ attributesKey ]: withDefaultPresetSelected( shadow ) }
 				: { [ enableAttributeKey ]: false }
 		);
 
@@ -85,15 +87,14 @@ function BoxShadow( {
 
 	/*
 	 * The switch is a two-way door: leaving Custom drops back to the tiles with
-	 * nothing selected, which is the shipped default (`AttributeGenerators::box_shadow()`
-	 * ships no `selectDefault` at all) rather than an arbitrary tile picked for
-	 * the user.
+	 * nothing selected rather than an arbitrary tile picked for the user. (Enabling
+	 * the shadow or resetting it is what selects the default tile.)
 	 */
 	const handleToggleCustom = () => writeShadow( { selectDefault: isCustom ? '' : 'custom' } );
 
 	/*
 	 * Reset means "back to the shipped default", which is a different thing in
-	 * each mode: in Presets it is no tile selected; in Custom it is the default
+	 * each mode: in Presets it is the default tile; in Custom it is the default
 	 * offsets, keyword and colour, with Custom itself still selected (the reset
 	 * restores a value, it does not change which control you are looking at).
 	 */
@@ -101,7 +102,7 @@ function BoxShadow( {
 		writeShadow(
 			isCustom
 				? { ...BOX_SHADOW_DEFAULT, selectDefault: 'custom' }
-				: { selectDefault: '' }
+				: { selectDefault: BOX_SHADOW_DEFAULT_PRESET }
 		);
 
 	return (

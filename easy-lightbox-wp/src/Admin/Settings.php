@@ -77,6 +77,11 @@ class Settings {
 			'browserCaching'    => true,
 			'debugPerformance'  => false,
 			'retinaImages'      => true,
+			// The Crisp support chat on the plugin's own dashboard — admin UI only, no
+			// front-end effect. Ships ON so a site that never visits this screen keeps
+			// the chat it had before the switch existed. Read by
+			// DashboardConfig::live_chat().
+			'liveChatSupport'   => true,
 			// Modules — the grid's on/off switches, and each module panel's own
 			// options. All are nested branches rather than flattened keys so a
 			// module owns one key here and one sanitizer of its own (§3).
@@ -140,6 +145,7 @@ class Settings {
 	 */
 	public static function sanitize( $value, bool $is_request = true ): array {
 		$defaults = self::defaults();
+		$stored   = array();
 
 		if ( $is_request ) {
 			// Held from here until the row is written; released on
@@ -148,13 +154,14 @@ class Settings {
 			SettingsLock::acquire();
 
 			$stored = get_option( self::OPTION, array() );
-			$base   = array_merge( $defaults, is_array( $stored ) ? $stored : array() );
+			$stored = is_array( $stored ) ? $stored : array();
+			$base   = array_merge( $defaults, $stored );
 		} else {
 			$base = $defaults;
 		}
 
 		if ( ! is_array( $value ) ) {
-			return array_intersect_key( $base, $defaults );
+			return self::keep_foreign( array_intersect_key( $base, $defaults ), $stored, $defaults );
 		}
 
 		$clean = array();
@@ -192,6 +199,52 @@ class Settings {
 				default:
 					$clean[ $key ] = (bool) rest_sanitize_boolean( $raw );
 					break;
+			}
+		}
+
+		return self::keep_foreign( $clean, $stored, $defaults );
+	}
+
+	/**
+	 * Put back what ShapedGallery Pro stored that this build does not own.
+	 *
+	 * The option is ONE row shared by both builds (§1b), and only one of them boots.
+	 * Everything above rebuilds the row from this build's own keys — which is right
+	 * for what a request may write, and was wrong for what the row already held: a
+	 * single save here (any panel, any module switch) deleted Pro's `watermark`
+	 * branch, its Watermark / Image Protection / Lazy Load switches and its
+	 * Pro-only Lightbox options. Back on Pro, a watermark had silently lost its
+	 * image and a module switched off had silently switched on again.
+	 *
+	 * So every key the STORED row holds that this build's defaults do not name is
+	 * carried through untouched — at the top level, and one level down inside the
+	 * keyed branches both builds share. Never from the request: what Free may write
+	 * is still exactly its own allow-list, so a crafted body cannot store a Pro key
+	 * here; only a value Pro itself already wrote (and sanitized) survives. Reads
+	 * pass an empty `$stored`, so what this build shows is unchanged.
+	 *
+	 * @param array<string,mixed> $clean    This build's sanitized row.
+	 * @param array<string,mixed> $stored   The stored row ({@see self::OPTION}); empty on a read.
+	 * @param array<string,mixed> $defaults This build's defaults.
+	 * @return array<string,mixed>
+	 */
+	private static function keep_foreign( array $clean, array $stored, array $defaults ): array {
+		foreach ( $stored as $key => $value ) {
+			if ( ! array_key_exists( $key, $defaults ) ) {
+				$clean[ $key ] = $value;
+				continue;
+			}
+
+			// Only a keyed branch merges by key; a list value is one value, kept or
+			// replaced whole by this build's own sanitizer.
+			if ( ! is_array( $value ) || ! is_array( $defaults[ $key ] ) || array_is_list( $defaults[ $key ] ) || ! is_array( $clean[ $key ] ?? null ) ) {
+				continue;
+			}
+
+			foreach ( $value as $sub_key => $sub_value ) {
+				if ( ! array_key_exists( $sub_key, $defaults[ $key ] ) ) {
+					$clean[ $key ][ $sub_key ] = $sub_value;
+				}
 			}
 		}
 

@@ -10,6 +10,7 @@
  */
 
 @import "../styles/brand";
+@import "../styles/info-tip";
 
 /* Brand ramp: declared once in styles/_brand.scss (§18), re-exported here under
  * the names this control library has always used. */
@@ -69,6 +70,23 @@ $sp-shaped-gallery-field-border: #ddd;
 
 	&::after {
 		border: 0;
+	}
+
+	/*
+	 * Core paints its focus ring on `:focus`, offset 2px, so a mouse click left a
+	 * 30px ring on a 24px button that crowded the unit chip beside it — and a later
+	 * core rule (`.components-button:focus:not(:disabled)`) turns that outline
+	 * transparent on some WordPress builds, leaving keyboard focus invisible. So the
+	 * ring is ours: keyboard focus only, flush to the button so it fits the 8px gap,
+	 * in the contrast-safe accent (§14). `:not(:disabled)` outranks that core rule.
+	 */
+	&:focus:not(:focus-visible) {
+		outline: none;
+	}
+
+	&:focus-visible:not(:disabled) {
+		outline: 2px solid $sp-shaped-gallery-accent-strong;
+		outline-offset: 0;
 	}
 }
 
@@ -801,4 +819,54 @@ $sp-shaped-gallery-field-border: #ddd;
 			box-shadow: none !important;
 		}
 	}
+}
+
+/* InfoTip — the "i" beside a control label that carries its help text, drawn from
+ * the same tokens as the dashboard's option-row help (styles/_info-tip.scss). It
+ * carries no margin of its own: the 6px gap to the label comes from the flex row
+ * that holds both (`control-head__left`, `toggle__label`), as in the dashboard's
+ * option rows, so the gap is the same wherever it sits. The
+ * bubble is core's Tooltip, portaled out of the control, so it is reached through
+ * the `className` the component passes; the text span only keeps long help text
+ * wrapping at the bubble's width. */
+.sp-shaped-gallery-info-tip {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	color: $sp-shaped-gallery-info-icon-color;
+	background: none;
+	border: 0;
+	cursor: pointer;
+
+	svg {
+		display: block;
+		width: $sp-shaped-gallery-info-icon-size;
+		height: $sp-shaped-gallery-info-icon-size;
+	}
+
+	&:hover,
+	&:focus-visible {
+		color: $sp-shaped-gallery-accent-strong;
+	}
+}
+
+.components-tooltip.sp-shaped-gallery-info-tip__bubble {
+	max-width: $sp-shaped-gallery-tip-max-width;
+	padding: $sp-shaped-gallery-tip-padding;
+	background: $sp-shaped-gallery-tip-bg;
+	border-radius: $sp-shaped-gallery-tip-radius;
+	color: $sp-shaped-gallery-tip-color;
+	font-size: $sp-shaped-gallery-tip-font-size;
+	font-weight: $sp-shaped-gallery-tip-font-weight;
+	line-height: $sp-shaped-gallery-tip-line-height;
+}
+
+.sp-shaped-gallery-info-tip__text {
+	display: block;
+	width: max-content;
+	max-width: $sp-shaped-gallery-tip-max-width;
+	white-space: normal;
+	text-align: left;
 }

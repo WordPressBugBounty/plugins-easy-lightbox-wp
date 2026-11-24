@@ -68,7 +68,7 @@ class Functions {
 		// Identifiers are static; the two values are bound via prepare(). A direct
 		// query because core exposes no API for "which months have an attachment",
 		// and the result is cached in the transient read above.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in the transient read above.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month
@@ -105,13 +105,13 @@ class Functions {
 	/**
 	 * Get a plugin option (settings array) value.
 	 *
-	 * @param string $key     Setting key.
-	 * @param mixed  $default Default value.
+	 * @param string $key      Setting key.
+	 * @param mixed  $fallback Value when the key is not stored.
 	 * @return mixed
 	 */
-	public static function get_setting( string $key, $default = '' ) {
+	public static function get_setting( string $key, $fallback = '' ) {
 		$settings = get_option( 'shaped_gallery_settings', array() );
-		return $settings[ $key ] ?? $default;
+		return $settings[ $key ] ?? $fallback;
 	}
 
 	/**

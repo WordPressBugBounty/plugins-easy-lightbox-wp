@@ -41,6 +41,23 @@ export function limitDescription( text, limit = {} ) {
 }
 
 /**
+ * The secondary line this item shows (an album's "7 photos"), or '' when the element
+ * is off or the item carries none. Mirrors content_markup()'s `meta` branch — only a
+ * provider fills `meta` (the galleries one, §26), so a gallery never shows one.
+ *
+ * @param {Object} item    MediaItem (or a partial stand-in carrying the text fields).
+ * @param {Object} content The grouped content attribute.
+ * @return {string} Meta text.
+ */
+export function metaFor( item = {}, content = {} ) {
+	if ( ! content.imageMeta ) {
+		return '';
+	}
+	const value = String( item.meta ?? '' );
+	return value.trim() ? value : '';
+}
+
+/**
  * The title this item shows, or '' when the element is off or the source is empty.
  *
  * @param {Object} item    MediaItem (or a partial stand-in carrying the text fields).
@@ -116,8 +133,8 @@ export function titleTag( content = {} ) {
  * @return {boolean} Whether anything renders.
  */
 export function hasItemContent( item = {}, content = {} ) {
-	if ( ! content.imageTitle && ! content.imageDescription ) {
+	if ( ! content.imageTitle && ! content.imageDescription && ! content.imageMeta ) {
 		return false;
 	}
-	return '' !== titleFor( item, content ) || '' !== descriptionFor( item, content );
+	return '' !== titleFor( item, content ) || '' !== metaFor( item, content ) || '' !== descriptionFor( item, content );
 }

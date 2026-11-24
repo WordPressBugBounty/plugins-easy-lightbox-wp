@@ -13,6 +13,21 @@ export const ENDPOINTS = {
 	REFRESH: '/shaped-gallery/v1/patterns/refresh',
 	IMPORT: '/shaped-gallery/v1/patterns/import',
 	FAVORITES: '/shaped-gallery/v1/patterns/favorites',
+	SHOWCASES: '/shaped-gallery/v1/patterns/showcases',
+	SHOWCASES_REFRESH: '/shaped-gallery/v1/patterns/showcases/refresh',
+	SHOWCASE_STYLE: '/shaped-gallery/v1/patterns/showcases/style',
+	SHOWCASE_INSERT: '/shaped-gallery/v1/patterns/showcases/insert',
+};
+
+/**
+ * What the library is showing: patterns, or Album Demos — inserted as a new album
+ * with its galleries saved on this site, or, for a user who may not create those,
+ * as an empty album in the demo's design ("Use style"). One modal, two lists — the
+ * switch sits in its header.
+ */
+export const KIND = {
+	PATTERNS: 'patterns',
+	SHOWCASES: 'showcases',
 };
 
 /** Root class names the toolbar button and the mounted modal use. */

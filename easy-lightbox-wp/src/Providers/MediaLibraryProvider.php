@@ -84,6 +84,18 @@ class MediaLibraryProvider extends Abstract_Media_Provider {
 
 		// Fast path: explicit ids (the common case — the block stores ids).
 		if ( ! empty( $args['ids'] ) && is_array( $args['ids'] ) ) {
+			// Fill the post and meta caches for the whole list in two queries.
+			// map_attachment() reads each attachment's post and its meta (image sizes,
+			// alt text, poster id); resolving them one by one without this is a post
+			// query AND a meta query per image, so a gallery's cost grew with its size
+			// whenever no persistent object cache was there to absorb it. Terms are not
+			// read, hence `false`. The ids are cleaned first because the block stores
+			// whatever it was given, and a stray 0 or a repeat would only add noise.
+			$prime = array_values( array_unique( array_filter( array_map( 'intval', $args['ids'] ), static fn( $id ) => $id > 0 ) ) );
+			if ( $prime ) {
+				_prime_post_caches( $prime, false, true );
+			}
+
 			$items = array();
 			foreach ( $args['ids'] as $id ) {
 				$item = $this->map_attachment( (int) $id, $size, $srcset );
@@ -170,6 +182,17 @@ class MediaLibraryProvider extends Abstract_Media_Provider {
 			return null;
 		}
 
+		// Only a still image or a video is a gallery item. The browse query already
+		// filters to those two, but the explicit-ids path does not, and the ids come
+		// from block attributes anyone who can edit a post can write: without this a
+		// PDF or any other upload could be named by id and its title, caption and
+		// description (`post_content`) printed on the page. A trashed attachment is
+		// not content either, whatever still points at it.
+		$mime = (string) $post->post_mime_type;
+		if ( 'trash' === $post->post_status || ! ( str_starts_with( $mime, 'image/' ) || str_starts_with( $mime, 'video/' ) ) ) {
+			return null;
+		}
+
 		$id = (int) $post->ID;
 
 		// Mime-based type check: we already filtered to image/video and hold the
@@ -216,7 +239,7 @@ class MediaLibraryProvider extends Abstract_Media_Provider {
 			'height'      => $height,
 			'alt'         => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
 			'title'       => get_the_title( $id ),
-			'caption'     => wp_get_attachment_caption( $id ) ?: '',
+			'caption'     => (string) wp_get_attachment_caption( $id ),
 			'description' => $post->post_content,
 			'link'        => '',
 			'provider'    => $this->get_id(),

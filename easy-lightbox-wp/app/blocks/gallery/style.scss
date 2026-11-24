@@ -167,6 +167,52 @@
 			outline: 2px solid #fff;
 			outline-offset: -4px;
 		}
+
+		/* While the clicked video loads (media.js#playInline) the poster stays and a
+		 * spinner sits over it, instead of the tile going blank, then black. The
+		 * play badge gives way to it: one sign at a time. */
+		&.is-loading {
+			position: relative;
+			cursor: progress;
+
+			.sp-shaped-gallery__playicon {
+				display: none;
+			}
+
+			&::after {
+				content: "";
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				width: 40px;
+				height: 40px;
+				margin: -20px 0 0 -20px;
+				border: 3px solid rgb(255 255 255 / 35%);
+				border-top-color: #fff;
+				border-radius: 50%;
+				box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
+				animation: sp-shaped-gallery-spin 0.7s linear infinite;
+			}
+		}
+	}
+
+	/* The inline player while it loads (media.js#playInline): laid over the poster's
+	 * box, invisible and out of the way, so it can buffer and start without moving
+	 * anything. Only once it plays does the poster go and this class come off.
+	 *
+	 * `visibility` plus an `!important` opacity, because the tile's own image styles
+	 * (per-item opacity, the hover state) set `opacity` on `.sp-shaped-gallery__img`
+	 * with more specificity — under the pointer the "hidden" player showed its
+	 * controls over the spinner. A visibility-hidden video still buffers and plays:
+	 * the click that started it is the user's. */
+	.sp-shaped-gallery__img.is-pending {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		visibility: hidden;
+		opacity: 0 !important;
+		pointer-events: none;
 	}
 
 	.sp-shaped-gallery__caption {
@@ -198,6 +244,15 @@
 			position: absolute;
 			inset: auto 0 0 0;
 			z-index: 3;
+			/*
+			 * The caption sits OVER the media, but the click target (the lightbox or
+			 * Custom URL anchor) is inside the media frame underneath it. Left as is,
+			 * a click on the caption strip lands on the figcaption, not the anchor,
+			 * and the Click Action silently does nothing there. The overlay is
+			 * display-only, so it lets the click through; hover is unaffected (it
+			 * reads `:hover` on the tile, not on the caption).
+			 */
+			pointer-events: none;
 			color: #fff;
 			padding: var(--sp-shaped-gallery-ct-pad, 24px 16px 14px 16px);
 			background: var(
@@ -323,6 +378,44 @@
 				calc(var(--sp-shaped-gallery-iv-play, 48px) / 3.6);
 			border-color: transparent transparent transparent #fff;
 		}
+	}
+
+	/* ---- Lock badge ----
+	 * A tile whose content is behind a password (an album's locked gallery). Bottom
+	 * left, over the picture: a lock and "Protected" on a translucent dark pill —
+	 * white on it stays above 4.5:1 over any picture, light or dark, because the
+	 * pill is never less than 72% black. Over the overlay scrim (z-1), under a
+	 * hover caption (z-3 comes later in source, so it wins a tie). */
+	.sp-shaped-gallery__lock {
+		position: absolute;
+		bottom: 10px;
+		left: 10px;
+		z-index: 3;
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		max-width: calc(100% - 20px);
+		padding: 4px 10px 4px 8px;
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 16px;
+		color: #fff;
+		white-space: nowrap;
+		pointer-events: none;
+		background: rgba(0, 0, 0, 0.72);
+		border-radius: 999px;
+		-webkit-backdrop-filter: blur(4px);
+		backdrop-filter: blur(4px);
+
+		svg {
+			flex: 0 0 auto;
+			fill: currentcolor;
+		}
+	}
+
+	.sp-shaped-gallery__lock-text {
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	/* Shape/Style variations picked from the native core/image toolbar. Core only
@@ -633,7 +726,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.sp-shaped-gallery__load-more .sp-shaped-gallery__spinner {
+	.sp-shaped-gallery__load-more .sp-shaped-gallery__spinner,
+	.sp-shaped-gallery__play.is-loading::after {
 		animation-duration: 1.6s;
 	}
 
@@ -694,6 +788,40 @@
 
 	&:not(.is-measured) .sp-shaped-gallery__frame {
 		height: var(--sp-shaped-gallery-row);
+	}
+}
+
+/* Held back until the runtime has placed it — frontend markup only.
+ *
+ * The fallback above is not an approximation of the measured layout, it is a
+ * different one: flex distributes the row, where the runtime scales every row to
+ * fill the container at the target height. A desktop gallery therefore painted 4
+ * tiles a row and then, when the script landed, 5 — every tile moving (CLS 0.30).
+ * The two cannot be made to agree in CSS, because which tiles share a row depends
+ * on the container's width, which only a browser knows.
+ *
+ * So the unmeasured gallery keeps its box and paints nothing. `visibility`, not
+ * `display`: the runtime has to measure it, and it still has to occupy space.
+ * `scripting: enabled` leaves a visitor without JavaScript the fallback it has
+ * always had. The animation is the way out if the runtime never arrives (blocked,
+ * errored, or delayed by an optimiser): it flips the gallery back to the fallback
+ * after a beat, which is exactly what it showed before. 1.2s is long enough for the
+ * script to win on any ordinary connection and short enough that a stalled one is
+ * not a blank page.
+ *
+ * `--await-layout` is set by `LayoutRenderer` only. The editor canvas draws the same
+ * `--justified` class from React, toggles `is-measured` itself and has no such
+ * promise to keep. */
+@media (scripting: enabled) {
+	.sp-shaped-gallery--justified.sp-shaped-gallery--await-layout:not(.is-measured) {
+		visibility: hidden;
+		animation: sp-shaped-gallery-reveal 0s linear 1.2s forwards;
+	}
+}
+
+@keyframes sp-shaped-gallery-reveal {
+	to {
+		visibility: visible;
 	}
 }
 
@@ -941,4 +1069,94 @@
 	.sp-shaped-gallery-hide-mobile-landscape {
 		display: none !important;
 	}
+}
+
+/* ---- ShapedGallery Pro content (Blocks\ProOnlyBlocks) ----
+ * The notice an editor sees where a Pro album would render. Neutral and quiet on
+ * purpose: it sits on a live page, and only people who can edit the site see it. */
+.shaped-gallery-pro-only {
+	box-sizing: border-box;
+	margin: 0 0 1em;
+	padding: 16px 20px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 6px;
+	background: #f6f7f7;
+	color: #1e1e1e;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.shaped-gallery-pro-only__title {
+	margin: 0 0 4px;
+	font-weight: 600;
+}
+
+.shaped-gallery-pro-only__text {
+	margin: 0;
+	color: #50575e;
+}
+
+/* ==========================================================================
+ * Albums (§26) — ShapedGallery Pro's rules for the parts a Free album draws.
+ * Stacked covers are not here: the capability map always draws them flat.
+ * ======================================================================== */
+
+/* ---- Secondary line (an album's "7 photos") ----
+ * Only a provider fills `meta`, so a gallery never draws one. It takes the
+ * description's typography one step quieter, and the description's colour in each
+ * display style, so the two read as one family under the title. */
+.sp-shaped-gallery__meta {
+	margin: 2px 0 0;
+	font-family: var(--sp-shaped-gallery-ct-desc-ff, inherit);
+	font-size: calc(var(--sp-shaped-gallery-ct-desc-fs, 13px) * 0.92);
+	line-height: 1.35;
+	color: var(--sp-shaped-gallery-ct-desc-color, #fff);
+	opacity: 0.85;
+}
+
+.sp-shaped-gallery__content.is-classic .sp-shaped-gallery__meta {
+	color: var(--sp-shaped-gallery-ct-desc-color, #50575e);
+}
+
+/* ---- An album's open gallery ----
+ * The back link and heading above a gallery opened from an album's cover
+ * (Frontend\AlbumView). Typography is the theme's: this sits in the page's own flow,
+ * not inside a gallery. */
+.sp-shaped-album-view {
+	box-sizing: border-box;
+}
+
+.sp-shaped-album-view__nav {
+	margin: 0 0 12px;
+}
+
+.sp-shaped-album-view__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.95em;
+	text-decoration: none;
+
+	&:hover,
+	&:focus {
+		text-decoration: underline;
+	}
+}
+
+.sp-shaped-album-view__header {
+	margin: 0 0 20px;
+}
+
+.sp-shaped-album-view__title {
+	margin: 0;
+}
+
+.sp-shaped-album-view__meta {
+	margin: 4px 0 0;
+	font-size: 0.9em;
+	opacity: 0.75;
+}
+
+.sp-shaped-album-view__desc {
+	margin: 8px 0 0;
 }

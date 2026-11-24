@@ -11,8 +11,10 @@ use ShapedPlugin\ShapedGallery\Admin\Dashboard;
 use ShapedPlugin\ShapedGallery\Admin\DashboardConfig;
 use ShapedPlugin\ShapedGallery\Admin\GalleryEditor;
 use ShapedPlugin\ShapedGallery\Admin\Settings;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumDefaults;
 use ShapedPlugin\ShapedGallery\Frontend\Frontend;
 use ShapedPlugin\ShapedGallery\Includes\Functions;
+use ShapedPlugin\ShapedGallery\Modules\Albums;
 use ShapedPlugin\ShapedGallery\Modules\ImageCustomUrl;
 use ShapedPlugin\ShapedGallery\Modules\Lightbox;
 use ShapedPlugin\ShapedGallery\Modules\ReadyPatterns;
@@ -77,6 +79,9 @@ class Assets {
 			'lightboxEnabled'       => Lightbox::is_enabled(),
 			'imageCustomUrlEnabled' => ImageCustomUrl::is_enabled(),
 			'readyPatternsEnabled'  => ReadyPatterns::is_enabled(),
+			// Off hides the Album variation, the album editors, the dashboard's album
+			// surfaces and the pattern library's Album tab — see Modules\Albums.
+			'albumsEnabled'         => Albums::is_enabled(),
 			// The pattern catalogue is one list for both builds, so the editor needs
 			// to know which tier it is drawing for: a premium row becomes a locked
 			// card with an upgrade link instead of an Insert button. Presentation
@@ -102,6 +107,19 @@ class Assets {
 			// an empty array once it has ended. Nested, so `wp_localize_script()`
 			// leaves both ints instead of casting to strings.
 			'proOffer'              => DashboardConfig::pro_offer(),
+			// The tier every Pro lock reads (`app/components/pro/features.js`, §26).
+			// Nested for the same reason as `proOffer`: `wp_localize_script()`
+			// stringifies a top-level `false` to "", and the reader trusts only a real
+			// `true`, so a payload that is missing or mangled leaves every lock CLOSED.
+			'proFeatures'           => array( 'premium' => ProFeatures::premium_active() ),
+			// An album lock's note (§26): its one "Upgrade to Pro".
+			'albumUpgradeUrl'       => esc_url_raw( DashboardConfig::pro_url( DashboardConfig::PRO_FROM_ALBUM ) ),
+			// Whether an Album Demo can be inserted with its galleries, or only its
+			// style — the insert creates posts only administrators may (§6.22).
+			'canImportAlbums'       => current_user_can( 'manage_options' ),
+			// What a new album starts as — the same array POST /albums serializes, so
+			// an album made on a page and one made from the dashboard start identical.
+			'albumDefaults'         => AlbumDefaults::attributes(),
 		);
 	}
 
@@ -119,7 +137,7 @@ class Assets {
 	 * @param string $hook Current admin page hook suffix.
 	 * @return void
 	 */
-	public function enqueue_admin( string $hook ): void {
+	public function enqueue_admin( string $hook ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- The `admin_enqueue_scripts` callback signature; the screen is read from `?page=` below.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		if ( Dashboard::is_dashboard_page( $page ) ) {

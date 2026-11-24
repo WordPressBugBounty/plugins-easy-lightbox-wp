@@ -1,0 +1,2183 @@
+/**
+ * Album editor UI — the Add Galleries and Edit Album windows, the reusable-album
+ * picker and the canvas states. Editor only; the album's front-end styles live in
+ * ../style.scss with the gallery's.
+ */
+@import "../../../styles/brand";
+
+$sp-album-line: #e0e0e0;
+$sp-album-muted: #50575e;
+$sp-album-surface: #f6f7f7;
+
+/*
+ * ---- Album windows: Add Galleries, New Gallery, Edit Album ----
+ *
+ * The frame (overlay, sidebar, title band, split, footer) is the media window's own,
+ * from styles/chrome.scss; these rules draw only what the album screens put in it.
+ * Measurements follow the album design. Core's Popover mounts tooltips outside this
+ * tree, so nothing here depends on the dashboard's custom properties.
+ */
+$sp-album-text: #1e1e1e;
+$sp-album-body: #3c434a;
+$sp-album-muted-2: #757575;
+$sp-album-g100: #f0f0f0;
+$sp-album-g600: #949494;
+$sp-album-alert: #cc1818;
+$sp-album-alert-bg: #fcf0f1;
+$sp-album-link: #2271b1;
+$sp-album-theme: #3858e9;
+$sp-album-synced: #7a00df;
+$sp-album-warn: #8a5d00;
+
+.sp-shaped-album-modal {
+	.components-modal__content {
+		position: relative;
+	}
+
+	/* Saving: the window ignores input until done. */
+	&.is-busy .sp-shaped-gallery-media-modal__layout {
+		cursor: progress;
+
+		.sp-shaped-gallery-media-modal__sidebar,
+		.sp-shaped-gallery-media-modal__main,
+		.sp-shaped-album-details {
+			pointer-events: none;
+			opacity: 0.72;
+			transition: opacity 0.15s ease;
+		}
+	}
+
+	.sp-shaped-gallery-source__item.is-link {
+		color: $sp-album-link;
+	}
+
+	.sp-shaped-gallery-media-modal__split {
+		border-top: 1px solid $sp-album-line;
+	}
+}
+
+/* ---- Switching windows (Edit Album ⇄ Add Galleries) ----
+ * One window changing screens, not one closing and another opening (see
+ * AlbumWindow's `AlbumSwitchContext`). The incoming window skips core's open
+ * animation — the backdrop fading in from clear, which let the page flash
+ * through, and the frame zooming up from 90% (sliding up on a phone) — so
+ * backdrop, frame and sidebar hold still; only the screen itself (heading, main
+ * column, details, footer) fades up into place. */
+.sp-shaped-gallery-media-modal__overlay.is-album-switch {
+	animation: none;
+
+	.components-modal__frame {
+		animation: none;
+	}
+}
+
+.sp-shaped-album-modal.is-switch {
+	.sp-shaped-gallery-media-modal__content-wrap,
+	.sp-shaped-album-modal__footer {
+		animation: sp-shaped-album-switch 0.2s cubic-bezier(0.15, 0, 0.15, 1);
+	}
+}
+
+@keyframes sp-shaped-album-switch {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+/* Reduced motion: the new screen simply appears, in place. */
+@media (prefers-reduced-motion: reduce) {
+	.sp-shaped-album-modal.is-switch {
+		.sp-shaped-gallery-media-modal__content-wrap,
+		.sp-shaped-album-modal__footer {
+			animation: none;
+		}
+	}
+}
+
+.sp-shaped-album-modal__ttl {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.sp-shaped-album-modal__back {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	margin-left: -8px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: $sp-album-text;
+	cursor: pointer;
+
+	&:hover {
+		background: $sp-album-g100;
+	}
+}
+
+.sp-shaped-album-modal__for {
+	margin-left: 6px;
+	color: $sp-album-muted;
+	font-size: 15px;
+	font-weight: 400;
+}
+
+.sp-shaped-album-modal__main {
+	display: grid;
+	align-content: start;
+	gap: 16px;
+	padding: 24px;
+	/* Room for the scrollbar whether or not this list scrolls, so the cards are as
+	 * wide on a short tab as on a long one (see Gallery cards below). */
+	scrollbar-gutter: stable;
+}
+
+.sp-shaped-album-modal__bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+}
+
+/* All · Saved · On Pages, each with its count — On Pages locked (§26; see
+ * "Locks" below). */
+.sp-shaped-album-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+
+	/* The live pills; On Pages keeps the kit's lock look. */
+	button:not(.sp-shaped-gallery-pro-lock) {
+		height: 30px;
+		padding: 0 12px;
+		border: 1px solid $sp-album-line;
+		border-radius: 999px;
+		background: #fff;
+		color: $sp-album-text;
+		font-size: 13px;
+		cursor: pointer;
+
+		&:hover {
+			border-color: $sp-album-g600;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $sp-shaped-gallery-brand;
+			outline-offset: 1px;
+		}
+
+		&.is-on {
+			border-color: $sp-shaped-gallery-brand;
+			background: $sp-shaped-gallery-brand-tint;
+			color: $sp-shaped-gallery-brand-strong;
+		}
+	}
+
+	em {
+		margin-left: 2px;
+		color: $sp-album-muted-2;
+		font-size: 11.5px;
+		font-style: normal;
+	}
+
+	.is-on em {
+		color: $sp-shaped-gallery-brand-strong;
+	}
+
+	/* A count not known yet: a bar where the number goes, at its 11.5px line. */
+	em.sp-shaped-album-skel.is-count {
+		display: inline-block;
+		width: 14px;
+		height: 8px;
+		margin: 0 0 0 2px;
+	}
+}
+
+.sp-shaped-album-search {
+	width: 260px;
+	height: 36px;
+	margin-left: auto;
+	padding: 0 12px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	font-size: 13.5px;
+
+	&:focus {
+		border-color: $sp-shaped-gallery-brand;
+		outline: 0;
+		box-shadow: 0 0 0 1px $sp-shaped-gallery-brand;
+	}
+}
+
+.sp-shaped-album-modal__more {
+	justify-self: center;
+}
+
+.sp-shaped-album-empty {
+	margin: 0;
+	padding: 32px;
+	color: $sp-album-muted-2;
+	text-align: center;
+}
+
+/* ---- Buttons ---- */
+.sp-shaped-album-btn {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	height: 36px;
+	padding: 0 16px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	background: #fff;
+	color: $sp-album-text;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+
+	&.is-ghost {
+		border-color: $sp-shaped-gallery-brand-28;
+		color: $sp-shaped-gallery-brand-strong;
+
+		&:hover {
+			background: $sp-shaped-gallery-brand-tint;
+		}
+	}
+
+	&.is-danger {
+		height: 40px;
+		border-color: $sp-album-alert;
+		background: $sp-album-alert;
+		color: #fff;
+	}
+}
+
+.sp-shaped-album-linkbtn {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: $sp-album-link;
+	font-size: 13px;
+	text-decoration: underline;
+	cursor: pointer;
+
+	&.is-sm {
+		justify-self: start;
+		font-size: 12px;
+	}
+}
+
+.sp-shaped-album-obtn {
+	padding: 5px 10px;
+	border: 1px solid $sp-album-link;
+	border-radius: 3px;
+	background: #fff;
+	color: $sp-album-link;
+	font-size: 13px;
+	cursor: pointer;
+
+	&:disabled {
+		border-color: #c3c4c7;
+		color: #a7aaad;
+		cursor: default;
+	}
+}
+
+.sp-shaped-album-tag {
+	display: inline-block;
+	margin-right: 6px;
+	padding: 2px 5px;
+	border: 1px solid $sp-album-line;
+	border-radius: 999px;
+	background: $sp-album-g100;
+	color: $sp-album-muted-2;
+	font: 600 9.5px/1 inherit;
+	font-style: normal;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	vertical-align: 1px;
+
+	&.is-new {
+		border-color: $sp-shaped-gallery-brand-28;
+		background: $sp-shaped-gallery-brand-tint;
+		color: $sp-shaped-gallery-brand-strong;
+	}
+}
+
+/* ---- A gallery's cover ----
+ * Pro draws it on a small deck — two cards turned behind it, its Stacked covers in
+ * miniature. Stacked covers are Pro's (`albumStackedCovers`), and a Free album's
+ * page never draws them (style.scss), so the windows don't either: one flat cover
+ * across the card's top, the card's own edge and corners framing it. The class
+ * keeps Pro's name; only the deck is gone. */
+.sp-shaped-album-stack {
+	position: relative;
+	display: block;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	background: $sp-album-g100;
+
+	> img,
+	.sp-shaped-album-stack__blank {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.sp-shaped-album-stack__blank {
+	display: grid;
+	place-items: center;
+	background: $sp-album-g100;
+	color: $sp-album-g600;
+}
+
+.sp-shaped-album-count {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	z-index: 2;
+	display: inline-flex;
+	gap: 3px;
+	align-items: center;
+	padding: 2px 7px 2px 5px;
+	border-radius: 999px;
+	background: rgba(30, 30, 30, 0.72);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 16px;
+
+	svg {
+		fill: currentcolor;
+	}
+}
+
+/* ---- Gallery cards (Add Galleries) ----
+ * Every card is the same size on every tab, the New Gallery card included, so
+ * switching between All, Saved and On Pages moves nothing:
+ * - the main column keeps the scrollbar's room whether or not this tab's list
+ *   scrolls (`.sp-shaped-album-modal__main`), so the columns are as wide on a
+ *   short list as on a long one;
+ * - a card's text is three lines tall whatever it holds — title, meta, and a line
+ *   for where a page gallery is, kept empty on a saved one — each cut to one line,
+ *   so a long page title can't make a row of page cards taller than saved ones;
+ * - the New Gallery card holds an unseen empty card's frame, so alone on a tab it
+ *   is still a card's size, not just its own text's. */
+.sp-shaped-album-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+	gap: 12px;
+}
+
+.sp-shaped-album-card {
+	position: relative;
+	display: grid;
+	align-content: start;
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid $sp-album-line;
+	border-radius: 4px;
+	background: #fff;
+	color: $sp-album-text;
+	text-align: left;
+	cursor: pointer;
+	transition: box-shadow 0.12s ease;
+	/* Cards settle in as they arrive — the page that replaces the placeholders,
+	 * a Load more, a new search's results. Only on mount: picking a card changes
+	 * its classes, not the element, so it never replays. `is-flash` outranks it. */
+	animation: sp-shaped-album-in 0.24s ease-out;
+
+	&:hover {
+		box-shadow: 0 0 0 1px $sp-album-g600;
+	}
+
+	&:focus-visible {
+		outline: 2px solid $sp-album-theme;
+		outline-offset: 1px;
+	}
+
+	&.is-picked {
+		border-color: $sp-shaped-gallery-brand;
+		box-shadow: 0 0 0 1px $sp-shaped-gallery-brand;
+
+		.sp-shaped-album-card__chk {
+			background: $sp-shaped-gallery-brand;
+		}
+	}
+
+	&.is-in {
+		opacity: 0.6;
+
+		.sp-shaped-album-card__chk {
+			background: #8c8f94;
+		}
+	}
+
+	/* The card whose details the panel shows; a picked card keeps its one ring. */
+	&.is-active:not(.is-picked):not(.is-in) {
+		box-shadow: 0 0 0 1px $sp-album-g600;
+	}
+
+	&.is-flash {
+		animation: sp-shaped-album-flash 1.8s ease-out;
+	}
+
+	&:not(.is-picked):not(.is-in) .sp-shaped-album-card__chk {
+		opacity: 0;
+		transition: opacity 0.12s ease;
+	}
+
+	&:hover .sp-shaped-album-card__chk,
+	&:focus-visible .sp-shaped-album-card__chk {
+		opacity: 1;
+	}
+
+	/* New Gallery: the first card. Its frame and its words share one cell. */
+	&.is-new {
+		align-content: stretch;
+		/* As wide as every card's border, or the two heights part: a 1.5px border
+		 * draws as 1px or 1.5px depending on the screen's pixel density. */
+		border: 1px dashed $sp-shaped-gallery-brand-28;
+		background: $sp-shaped-gallery-brand-tint;
+		color: $sp-shaped-gallery-brand-strong;
+		text-align: center;
+
+		> * {
+			grid-area: 1 / 1;
+		}
+
+		&:hover {
+			border-color: $sp-shaped-gallery-brand;
+			box-shadow: none;
+		}
+	}
+}
+
+/* The unseen frame. */
+.sp-shaped-album-card__size {
+	display: grid;
+	visibility: hidden;
+}
+
+.sp-shaped-album-card__new {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 2px;
+	min-width: 0;
+	padding: 16px;
+
+	.sp-shaped-album-card__t {
+		max-width: 100%;
+		font-size: 13.5px;
+	}
+
+	.sp-shaped-album-card__m {
+		color: $sp-shaped-gallery-brand-strong;
+		white-space: normal;
+	}
+}
+
+.sp-shaped-album-card__plus {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	margin-bottom: 6px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 0 0 1px $sp-shaped-gallery-brand-28;
+
+	svg {
+		fill: $sp-shaped-gallery-brand;
+	}
+}
+
+.sp-shaped-album-card__b {
+	display: grid;
+	align-content: start;
+	gap: 1px;
+	min-width: 0;
+	/* Title, meta and one note line, whether or not the note is there. */
+	min-height: calc(8px + 18px + 1px + 16px + 1px + 2px + 16px + 9px);
+	padding: 8px 10px 9px;
+}
+
+.sp-shaped-album-card__t {
+	overflow: hidden;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 18px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sp-shaped-album-card__m {
+	overflow: hidden;
+	color: $sp-album-muted-2;
+	font-size: 11.5px;
+	line-height: 16px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sp-shaped-album-card__chk {
+	position: absolute;
+	top: 18px;
+	right: 20px;
+	z-index: 3;
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	border: 1.5px solid #fff;
+	border-radius: 3px;
+	background: rgba(30, 30, 30, 0.4);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+
+	svg {
+		fill: #fff;
+	}
+}
+
+.sp-shaped-album-card__badge {
+	position: absolute;
+	top: 18px;
+	left: 16px;
+	z-index: 3;
+	padding: 1px 6px;
+	border: 1px solid #f0c33c;
+	border-radius: 2px;
+	background: #fcf9e8;
+	color: #8a5d00;
+	font-size: 10.5px;
+	font-weight: 600;
+}
+
+/* ---- Placeholder cards (Add Galleries, while the first page loads) ----
+ * A gallery card's own frame — the cover box and the three-line text block keep
+ * their real sizes — with a light sweeping across the cover and two text bars,
+ * so the grid holds the shape the list arrives in. Inert: no pointer, no focus. */
+/* One row, whatever the column count: the first row sizes to its cards, every row
+ * after it is 0 tall with no gap, and the grid clips what falls into them. */
+.sp-shaped-album-cards.is-loading {
+	grid-template-rows: auto;
+	grid-auto-rows: 0;
+	row-gap: 0;
+	overflow: hidden;
+}
+
+.sp-shaped-album-card.is-skeleton {
+	cursor: default;
+	pointer-events: none;
+}
+
+.sp-shaped-album-card.is-skeleton .sp-shaped-album-stack,
+.sp-shaped-album-skel {
+	background: linear-gradient(90deg, $sp-album-g100 30%, #e2e4e7 50%, $sp-album-g100 70%);
+	background-size: 200% 100%;
+	animation: sp-shaped-album-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Each bar sits in the line box of the text it stands for (title 18px, meta 16px). */
+.sp-shaped-album-skel {
+	display: block;
+	height: 10px;
+	margin: 3px 0;
+	border-radius: 3px;
+
+	&.is-title {
+		width: 72%;
+		height: 12px;
+	}
+
+	&.is-meta {
+		width: 46%;
+	}
+}
+
+@keyframes sp-shaped-album-shimmer {
+	0% {
+		background-position: 150% 0;
+	}
+
+	100% {
+		background-position: -50% 0;
+	}
+}
+
+@keyframes sp-shaped-album-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+
+@keyframes sp-shaped-album-flash {
+	0%,
+	45% {
+		background: $sp-shaped-gallery-brand-tint;
+		box-shadow: 0 0 0 2px $sp-shaped-gallery-brand;
+	}
+
+	100% {
+		box-shadow: none;
+	}
+}
+
+/* Reduced motion: the placeholders hold still and the cards simply appear; the
+ * loading state is announced in text either way. */
+@media (prefers-reduced-motion: reduce) {
+	.sp-shaped-album-card,
+	.sp-shaped-album-card.is-flash,
+	.sp-shaped-album-card.is-skeleton .sp-shaped-album-stack,
+	.sp-shaped-album-skel {
+		animation: none;
+	}
+}
+
+/* ---- Details panel (Album Details, Gallery Details, Gallery Settings) ---- */
+.sp-shaped-album-details {
+	display: grid;
+	flex: 0 0 320px;
+	grid-auto-rows: max-content;
+	align-content: start;
+	gap: 10px;
+	min-height: 0;
+	padding: 16px;
+	overflow: auto;
+	border-left: 1px solid $sp-album-line;
+	background: #fff;
+	font-size: 13px;
+}
+
+.sp-shaped-album-details__h {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+}
+
+.sp-shaped-album-details__cov {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-radius: 4px;
+	background: $sp-album-g100;
+
+	> img,
+	.sp-shaped-album-stack__blank {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border-radius: 0;
+		box-shadow: none;
+		object-fit: cover;
+	}
+}
+
+.sp-shaped-album-details__tag {
+	position: absolute;
+	top: 6px;
+	left: 6px;
+	z-index: 2;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgba(30, 30, 30, 0.72);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 16px;
+}
+
+.sp-shaped-album-details__id {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 8px;
+	align-items: center;
+}
+
+.sp-shaped-album-details__t {
+	min-width: 0;
+	font-size: 15px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.sp-shaped-album-details__m {
+	flex-basis: 100%;
+	color: $sp-album-muted-2;
+	font-size: 12.5px;
+}
+
+.sp-shaped-album-details__covs {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px;
+
+	img {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		border-radius: 2px;
+		object-fit: cover;
+	}
+}
+
+.sp-shaped-album-details__more {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 4 / 3;
+	border-radius: 2px;
+	background: $sp-album-g100;
+	color: $sp-album-muted-2;
+	font-size: 12px;
+}
+
+.sp-shaped-album-details__dl {
+	display: grid;
+	grid-template-columns: 64px minmax(0, 1fr);
+	gap: 6px 8px;
+	margin: 0;
+
+	dt {
+		color: $sp-album-muted-2;
+	}
+
+	dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+}
+
+.sp-shaped-album-details__lay {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+
+	svg {
+		flex: none;
+		width: 30px;
+		height: 18px;
+	}
+}
+
+.sp-shaped-album-details__hint,
+.sp-shaped-album-details__note {
+	margin: 0;
+	color: $sp-album-body;
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+
+.sp-shaped-album-details__note {
+	padding: 8px 10px;
+	border-radius: 3px;
+	background: $sp-album-g100;
+
+	&.is-err {
+		background: $sp-album-alert-bg;
+		color: $sp-album-alert;
+	}
+}
+
+.sp-shaped-album-details__acts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* ---- Fields ---- */
+.sp-shaped-album-field {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.sp-shaped-album-field__hd {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	align-items: center;
+	justify-content: space-between;
+
+	/* A label with its info button: side by side. The button's 20px box holds a
+	 * 16px glyph, so a 6px gap draws as 8px between the text and the icon. */
+	&.is-start {
+		gap: 4px 6px;
+		justify-content: flex-start;
+	}
+}
+
+.sp-shaped-album-field__head {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+
+/* A fieldset's legend is drawn outside its grid, so the field's gap never reaches it. */
+legend.sp-shaped-album-field__lbl {
+	margin-bottom: 8px;
+}
+
+.sp-shaped-album-field__lbl {
+	padding: 0;
+	color: $sp-album-text;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 18px;
+}
+
+.sp-shaped-album-field__err {
+	color: $sp-album-alert;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.sp-shaped-album-req {
+	margin-left: 3px;
+	color: $sp-album-alert;
+	font-weight: 600;
+}
+
+.sp-shaped-album-input {
+	width: 100%;
+	height: 36px;
+	padding: 0 12px;
+	border: 1px solid $sp-album-g600;
+	border-radius: 4px;
+	background: #fff;
+	color: $sp-album-text;
+	font-size: 14px;
+
+	&::placeholder {
+		color: #8c8f94;
+	}
+
+	&:focus {
+		border-color: $sp-shaped-gallery-brand;
+		outline: 0;
+		box-shadow: 0 0 0 1px $sp-shaped-gallery-brand;
+	}
+
+	&.is-invalid {
+		border-color: $sp-album-alert;
+		box-shadow: 0 0 0 1px $sp-album-alert;
+	}
+
+	&.is-sm {
+		height: 34px;
+		padding: 0 10px;
+		border-radius: 2px;
+		font-size: 13px;
+	}
+
+	&.is-ta {
+		height: auto;
+		min-height: 52px;
+		padding: 7px 10px;
+		line-height: 1.45;
+		resize: vertical;
+	}
+}
+
+.sp-shaped-album-info {
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: $sp-album-muted-2;
+	cursor: help;
+
+	&:hover,
+	&:focus-visible {
+		color: $sp-album-text;
+	}
+
+	svg {
+		fill: currentcolor;
+	}
+}
+
+/* ---- The album's own cover image (CoverUpload) ----
+ * Pro's drop target, a dashed card the way core draws a place to put a file — here
+ * the Pro lock that stands where it would be (§26; see "Locks" below). */
+.sp-shaped-album-upload {
+	position: relative;
+	display: grid;
+	gap: 8px;
+}
+
+.sp-shaped-album-upload__drop {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	width: 100%;
+	padding: 10px 12px;
+	color: $sp-album-text;
+	text-align: left;
+	background: #fff;
+	border: 1px dashed $sp-album-g600;
+	border-radius: 4px;
+	cursor: pointer;
+
+	> svg {
+		flex: none;
+		fill: $sp-shaped-gallery-brand-strong;
+	}
+
+	/* The text column only: the PRO pill's own spans keep their inline layout. */
+	> span:not([class]) {
+		display: grid;
+		gap: 1px;
+	}
+
+	b {
+		font-size: 13px;
+		font-weight: 500;
+	}
+
+	small {
+		font-size: 12px;
+		color: $sp-album-muted-2;
+	}
+
+	&:hover {
+		background: $sp-shaped-gallery-brand-tint;
+		border-color: $sp-shaped-gallery-brand;
+	}
+
+	&:focus-visible {
+		outline: 2px solid $sp-shaped-gallery-brand;
+		outline-offset: 1px;
+	}
+}
+
+.sp-shaped-album-upload__note {
+	margin: 0;
+	font-size: 12px;
+	color: $sp-album-muted-2;
+}
+
+/* ---- Selection bar (Add Galleries footer) ---- */
+.sp-shaped-album-modal__footer {
+	justify-content: flex-start;
+	gap: 12px;
+
+	.sp-shaped-gallery-btn {
+		flex: none;
+	}
+}
+
+/* Every pick stays in the strip; past eight it scrolls sideways, with room for the rings. */
+.sp-shaped-album-sel {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	max-width: 374px;
+	margin: -3px;
+	padding: 3px;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+.sp-shaped-album-sel__th {
+	position: relative;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	overflow: hidden;
+	border: 2px solid #fff;
+	border-radius: 3px;
+	background: $sp-album-line;
+	box-shadow: 0 0 0 1px $sp-album-line;
+	cursor: pointer;
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.components-spinner {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+	}
+
+	&.is-active {
+		box-shadow: 0 0 0 2px $sp-album-theme;
+	}
+
+	&.is-failed {
+		box-shadow: 0 0 0 2px $sp-album-alert;
+	}
+}
+
+.sp-shaped-album-sel__sum {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	color: $sp-album-muted-2;
+	font-size: 12.5px;
+	line-height: 1.45;
+
+	&.is-err {
+		color: $sp-album-alert;
+
+		.sp-shaped-album-linkbtn {
+			color: $sp-album-alert;
+			font-size: 12.5px;
+			font-weight: 600;
+		}
+	}
+}
+
+.sp-shaped-album-modal__acts {
+	display: flex;
+	gap: 8px;
+	margin-left: auto;
+}
+
+/* ---- New Gallery ---- */
+.sp-shaped-album-modal__main.is-new {
+	padding-top: 8px;
+}
+
+.sp-shaped-album-new {
+	display: grid;
+	gap: 16px;
+
+	.sp-shaped-gallery-media-modal__browser {
+		padding: 0;
+	}
+}
+
+.sp-shaped-album-new__pane {
+	display: grid;
+	gap: 12px;
+
+	&.is-invalid .sp-shaped-gallery-mediagrid2 {
+		border-radius: 2px;
+		outline: 1px dashed $sp-album-alert;
+		outline-offset: 6px;
+	}
+}
+
+.sp-shaped-album-new__label {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	align-items: center;
+	color: #50575e;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.sp-shaped-album-new__tip {
+	margin-left: 4px;
+	color: $sp-album-muted-2;
+	font-weight: 400;
+}
+
+.sp-shaped-album-ferr {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	color: $sp-album-alert;
+	font-size: 12.5px;
+	font-weight: 500;
+
+	svg {
+		fill: currentcolor;
+	}
+}
+
+.sp-shaped-album-new__side {
+	gap: 14px;
+}
+
+/*
+ * Three to a row, so each preset is wide enough for its full name and for a PRO
+ * pill inside its top-right corner: the three free layouts fill the first row and
+ * the Pro ones follow. Every preset keeps the same top padding — the pill's line —
+ * whether or not it carries one, so the glyphs line up across rows.
+ */
+.sp-shaped-album-lpick {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.sp-shaped-album-lpick__o {
+	position: relative;
+	display: block;
+	cursor: pointer;
+
+	> span {
+		display: grid;
+		grid-template-rows: 1fr auto;
+		gap: 6px;
+		align-items: center;
+		justify-items: center;
+		box-sizing: border-box;
+		height: 72px;
+		padding: 20px 4px 8px;
+		border: 1px solid #dcdcde;
+		border-radius: 6px;
+		background: #fff;
+		transition:
+			border-color 0.12s ease,
+			background 0.12s ease;
+	}
+
+	em {
+		overflow: hidden;
+		max-width: 100%;
+		color: $sp-album-body;
+		font-size: 12px;
+		font-style: normal;
+		line-height: 14px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&:hover > span {
+		border-color: $sp-album-g600;
+	}
+
+	input:checked + span {
+		border-color: $sp-shaped-gallery-brand;
+		background: $sp-shaped-gallery-brand-tint;
+
+		em {
+			color: $sp-shaped-gallery-brand-strong;
+		}
+	}
+
+	input:focus-visible + span {
+		outline: 2px solid $sp-album-theme;
+		outline-offset: 2px;
+	}
+}
+
+/*
+ * The radio stays out of sight even when focused. Core's `.screen-reader-text`
+ * reveals itself on :focus (it is built for skip links), which painted wp-admin's
+ * radio over the card; the card's own ring shows focus instead.
+ */
+.sp-shaped-album-lpick__in {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.sp-shaped-album-lpick__i {
+	display: grid;
+	place-items: center;
+
+	svg {
+		width: 36px;
+		height: 22px;
+	}
+}
+
+.sp-shaped-album-lpv {
+	margin: 0;
+	overflow: hidden;
+	border: 1px solid $sp-album-line;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+	figcaption {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		justify-content: space-between;
+		height: 30px;
+		padding: 0 4px 0 10px;
+		border-top: 1px solid $sp-album-g100;
+		color: $sp-album-muted-2;
+		font-size: 11.5px;
+	}
+}
+
+.sp-shaped-album-scaled {
+	position: relative;
+	overflow: hidden;
+	pointer-events: none;
+
+	/* Clipped past its cap: fade the bottom edge so the cut reads as "more". */
+	&.is-more {
+		-webkit-mask-image: linear-gradient(#000 82%, transparent);
+		mask-image: linear-gradient(#000 82%, transparent);
+	}
+}
+
+.sp-shaped-album-scaled__stage {
+	transform-origin: 0 0;
+}
+
+.sp-shaped-album-lpv__empty {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 3 / 2;
+	background: #fbfbfa;
+	opacity: 0.5;
+
+	svg {
+		width: 96px;
+		height: 58px;
+	}
+}
+
+.sp-shaped-album-lpv__x {
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: none;
+	color: $sp-album-text;
+	cursor: pointer;
+
+	&:hover:not(:disabled) {
+		background: $sp-album-g100;
+	}
+
+	&:disabled {
+		color: #c3c4c7;
+		cursor: default;
+	}
+}
+
+.sp-shaped-album-pvx {
+	position: absolute;
+	inset: 0;
+	z-index: 20;
+	display: grid;
+	place-items: center;
+	padding: 32px;
+	background: rgba(0, 0, 0, 0.55);
+}
+
+.sp-shaped-album-pvx__card {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	width: min(1060px, 100%);
+	max-height: 100%;
+	overflow: hidden;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.sp-shaped-album-pvx__hd {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 16px 14px 24px;
+	border-bottom: 1px solid $sp-album-line;
+
+	> div {
+		display: grid;
+		gap: 2px;
+	}
+
+	b {
+		font-size: 16px;
+	}
+
+	span {
+		color: $sp-album-muted-2;
+		font-size: 12.5px;
+	}
+}
+
+.sp-shaped-album-pvx__bd {
+	padding: 24px 30px 30px;
+	overflow: auto;
+	background: #fbfbfa;
+}
+
+/* ---- Discard? ---- */
+.sp-shaped-album-confirm {
+	position: absolute;
+	inset: 0;
+	z-index: 30;
+	display: grid;
+	place-items: center;
+	background: rgba(255, 255, 255, 0.72);
+}
+
+.sp-shaped-album-confirm__card {
+	display: grid;
+	gap: 12px;
+	width: 420px;
+	max-width: calc(100% - 48px);
+	padding: 24px;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+
+	h2 {
+		margin: 0;
+		font-size: 18px;
+	}
+
+	p {
+		margin: 0;
+		color: $sp-album-body;
+		font-size: 14px;
+	}
+
+	.sp-shaped-album-btn {
+		height: 40px;
+		padding: 0 18px;
+	}
+}
+
+.sp-shaped-album-confirm__acts {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 4px;
+}
+
+/* ---- Edit Album ---- */
+.sp-shaped-album-rhint {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 20px;
+	border-radius: 4px;
+	background: $sp-album-g100;
+	font-size: 15px;
+}
+
+.sp-shaped-album-rhint__r {
+	display: flex;
+	gap: 8px;
+}
+
+.sp-shaped-album-ecards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sp-shaped-album-ecard {
+	position: relative;
+	margin: 0;
+	border: 1px solid $sp-album-line;
+	border-radius: 3px;
+	background: #fff;
+	cursor: grab;
+
+	&.is-active {
+		border-color: $sp-album-link;
+		box-shadow: 0 0 0 1px $sp-album-link;
+	}
+
+	&.is-dragging {
+		opacity: 0.35;
+	}
+
+	&.is-over {
+		box-shadow: inset 0 0 0 3px $sp-album-theme;
+	}
+
+	&.has-problem .sp-shaped-album-stack img {
+		filter: grayscale(1) opacity(0.5);
+	}
+}
+
+.sp-shaped-album-ecard__pick {
+	display: block;
+	width: 100%;
+	padding: 0 0 8px;
+	border: 0;
+	background: none;
+	color: $sp-album-text;
+	text-align: left;
+	cursor: inherit;
+
+	&:focus-visible {
+		outline: 2px solid $sp-album-theme;
+		outline-offset: 2px;
+	}
+}
+
+.sp-shaped-album-ecard__t,
+.sp-shaped-album-ecard__m {
+	display: block;
+	overflow: hidden;
+	padding: 0 10px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sp-shaped-album-ecard__t {
+	padding-top: 8px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.sp-shaped-album-ecard__m {
+	color: $sp-album-muted-2;
+	font-size: 11.5px;
+}
+
+.sp-shaped-album-ecard__rm {
+	position: absolute;
+	top: 18px;
+	right: 20px;
+	z-index: 3;
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 1px solid #ccc;
+	border-radius: 50%;
+	background: #fff;
+	cursor: pointer;
+}
+
+.sp-shaped-album-modal__hint {
+	margin: 0;
+	font-size: 12px;
+	color: $sp-album-muted;
+}
+
+/* ---- Reusable-album picker ---- */
+.sp-shaped-album-picker {
+	width: 300px;
+	padding: 8px;
+
+	.components-spinner {
+		display: block;
+		margin: 12px auto;
+	}
+}
+
+.sp-shaped-album-picker__search {
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0 0 8px;
+}
+
+.sp-shaped-album-picker__empty {
+	margin: 12px 4px;
+	font-size: 13px;
+	color: $sp-album-muted;
+}
+
+.sp-shaped-album-picker__list {
+	max-height: 320px;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.sp-shaped-album-picker__item {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	width: 100%;
+	padding: 6px;
+	text-align: left;
+	cursor: pointer;
+	background: none;
+	border: 0;
+	border-radius: 4px;
+
+	&:hover,
+	&:focus-visible {
+		background: $sp-album-surface;
+	}
+}
+
+.sp-shaped-album-picker__cover {
+	flex: 0 0 48px;
+	height: 36px;
+	overflow: hidden;
+	background: $sp-album-surface;
+	border-radius: 3px;
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.sp-shaped-album-picker__text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.sp-shaped-album-picker__title {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.sp-shaped-album-picker__meta {
+	font-size: 12px;
+	color: $sp-album-muted;
+}
+
+/* ---- Canvas states ---- */
+.sp-shaped-album-setup__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.sp-shaped-album-loading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 160px;
+}
+
+/* A placement that can't be shown here: its explanation sits in the placeholder's
+   body, on a line of its own above any button, at every block width. */
+.sp-shaped-album-placement__note {
+	flex-basis: 100%;
+	margin: 0 0 12px;
+}
+
+.sp-shaped-album-status {
+	margin: 0 0 12px;
+	padding: 8px 12px;
+	font-size: 13px;
+	color: #6b4d00;
+	background: #fcf9e8;
+	border-left: 3px solid #dba617;
+}
+
+/* ---- Covers on the canvas ----
+ * A cover is not a link in the editor: clicking it selects it for its own tools
+ * (useAlbumTiles, TileToolbar). The selected tile — cover, title, count and
+ * description, the whole entry those tools edit — gets core's selection ring, drawn
+ * outside it like a selected block's, so it reads on any photo. Only selection (and
+ * keyboard focus) draws it; hover leaves the preview as the page shows it. Overflow
+ * is lifted for covers only, so the ring is not clipped; the media frame keeps
+ * clipping and rounding the image itself. */
+.sp-shaped-album-canvas .sp-shaped-gallery__item {
+	cursor: default;
+
+	&.is-album-tile {
+		position: relative;
+		overflow: visible;
+		cursor: pointer;
+		outline: 0 solid transparent;
+		outline-offset: 6px;
+		/* The ring appears and moves at once, as core's block selection does: the
+		 * tile's own transition list (style.scss), less `outline-color`. */
+		transition-property: top, transform, rotate, box-shadow, border-color, border-radius;
+
+		&:focus-visible,
+		&.is-selected {
+			outline: 2px solid var(--wp-admin-theme-color, #{$sp-album-theme});
+		}
+
+		/* The title answers a double-click (rename in place); the rest of the
+		 * caption stays inert, as on every tile. */
+		.sp-shaped-gallery__title {
+			pointer-events: auto;
+			cursor: text;
+		}
+	}
+}
+
+/* Selection outline (useAlbumTiles: one level at a time). The album selected, no
+ * cover: the album draws core's selection outline around the whole block — core
+ * draws none itself, since the click that selected it left focus on a cover. A cover
+ * selected: only that cover's ring, nothing around the album. Covers draw no hover
+ * ring either way, so the canvas shows the page as it will look until a click picks
+ * something. Scoped to the album's own wrapper, so a plain gallery is untouched. */
+.sp-shaped-album-editor.is-selected:not(:has(.is-album-tile.is-selected))::after {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	pointer-events: none;
+	outline: var(--wp-admin-border-width-focus, 1.5px) solid var(--wp-admin-theme-color, #{$sp-album-theme});
+	outline-offset: calc(-1 * var(--wp-admin-border-width-focus, 1.5px));
+}
+
+/* The caption is inert on every tile; the field inside it is not. */
+.sp-shaped-album-canvas .sp-shaped-gallery__content:has(.sp-shaped-album-tile__title) {
+	pointer-events: auto;
+	user-select: auto;
+}
+
+.sp-shaped-album-tile__title {
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 2px 6px;
+	font: inherit;
+	color: $sp-album-text;
+	background: #fff;
+	border: 1px solid var(--wp-admin-theme-color, #{$sp-album-theme});
+	border-radius: 2px;
+	outline: none;
+	box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #{$sp-album-theme});
+
+	&::placeholder {
+		color: $sp-album-muted-2;
+	}
+}
+
+/* Badges over a cover's top-left corner: why visitors don't see it (always), and a
+ * custom cover (while selected). Stacked, so the two never overlap. */
+.sp-shaped-album-tile__badges {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	max-width: calc(100% - 16px);
+	pointer-events: none;
+}
+
+.sp-shaped-album-tile__badge {
+	max-width: 100%;
+	padding: 2px 8px;
+	overflow: hidden;
+	font-size: 11.5px;
+	font-weight: 500;
+	line-height: 18px;
+	color: #fff;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	background: rgba(30, 30, 30, 0.82);
+	border-radius: 2px;
+
+	/* Core's error red: white on it is 5.6:1. */
+	&.is-problem {
+		background: #cc1818;
+	}
+}
+
+/* A cover visitors don't see is drawn faded, as its Edit Album card is. */
+.sp-shaped-album-canvas .sp-shaped-gallery__item.has-problem img {
+	filter: grayscale(1) opacity(0.5);
+}
+
+/* ---- Change Cover popover ---- */
+.sp-shaped-album-coverpop .components-popover__content {
+	width: 316px;
+	padding: 14px;
+}
+
+.sp-shaped-album-coverpop__in {
+	display: grid;
+	gap: 10px;
+}
+
+.sp-shaped-album-coverpop__hd {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 13px;
+
+	b {
+		min-width: 0;
+		overflow: hidden;
+		font-weight: 600;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
+/*
+ * ---- Album windows on a narrow screen ----
+ *
+ * The desktop frame is three columns side by side: the Actions sidebar, the main
+ * column and the details panel. Below 783px there is no room for that, so:
+ *
+ * - the window fills the screen;
+ * - the Actions become one row of tabs above the title, so the main column keeps
+ *   the full width;
+ * - the main column and the details panel stack and scroll as one, details last,
+ *   instead of splitting the height between two scrolling boxes;
+ * - the footer wraps: what is picked on the first line, the summary on its own
+ *   line, then the button (full width on a phone).
+ */
+@media (max-width: 782px) {
+	.sp-shaped-gallery-media-modal__overlay .components-modal__frame.sp-shaped-album-modal {
+		width: 100vw;
+		height: 100%;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		border-radius: 0;
+
+		.components-modal__content {
+			border-radius: 0;
+		}
+	}
+
+	.sp-shaped-album-modal {
+		.sp-shaped-gallery-media-modal__layout {
+			flex-direction: column;
+		}
+
+		.sp-shaped-gallery-media-modal__sidebar {
+			flex: none;
+			padding: 0;
+			overflow-x: auto;
+			border-right: 0;
+			border-bottom: 1px solid $sp-album-line;
+		}
+
+		.sp-shaped-gallery-source__group::after,
+		.sp-shaped-gallery-source__heading {
+			display: none;
+		}
+
+		.sp-shaped-gallery-source__list {
+			display: flex;
+		}
+
+		.sp-shaped-gallery-source__item {
+			width: auto;
+			min-height: 44px;
+			padding: 10px 16px 8px;
+			border-bottom: 2px solid transparent;
+			border-left: 0;
+			white-space: nowrap;
+
+			&.is-active {
+				border-bottom-color: $sp-shaped-gallery-brand;
+			}
+		}
+
+		.sp-shaped-gallery-media-modal__topbar {
+			padding: 16px;
+		}
+
+		.sp-shaped-gallery-media-modal__heading {
+			font-size: 20px;
+		}
+
+		.sp-shaped-gallery-media-modal__split {
+			flex-direction: column;
+			overflow-y: auto;
+			scrollbar-gutter: stable;
+		}
+
+		.sp-shaped-gallery-media-modal__main {
+			flex: none;
+			overflow: visible;
+		}
+
+		.sp-shaped-album-modal__main {
+			padding: 16px;
+		}
+
+		.sp-shaped-album-details {
+			flex: none;
+			overflow: visible;
+			border-top: 1px solid $sp-album-line;
+			border-left: 0;
+		}
+
+		.sp-shaped-gallery-media-modal__footer {
+			flex-wrap: wrap;
+			/* The frame's own footer spreads its items; the summary no longer fills
+			 * the gap between them, so the count would float off on its own. */
+			justify-content: flex-start;
+			gap: 8px 12px;
+			padding: 12px 16px;
+		}
+
+		.sp-shaped-album-sel {
+			flex: 0 1 auto;
+			min-width: 0;
+			max-width: 100%;
+		}
+
+		.sp-shaped-album-sel__sum {
+			flex-basis: 100%;
+			order: 1;
+
+			&:empty {
+				display: none;
+			}
+		}
+
+		.sp-shaped-album-modal__footer > .sp-shaped-gallery-btn,
+		.sp-shaped-album-modal__acts {
+			order: 2;
+			margin-left: auto;
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	.sp-shaped-album-modal {
+		.sp-shaped-album-modal__footer > .sp-shaped-gallery-btn,
+		.sp-shaped-album-modal__acts {
+			flex: 1 1 100%;
+			justify-content: center;
+		}
+
+		.sp-shaped-album-modal__acts > * {
+			flex: 1;
+		}
+	}
+}
+
+/* ---- The way back (ReturnBar) ----
+ * Above a gallery or album opened in place from an album or a page: what is being
+ * edited, and a short way back. It sits in the canvas, between the post title and the
+ * block, so it carries its own styles rather than depending on what the canvas loads. */
+.sp-shaped-gallery-return {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+	margin: 0 0 16px;
+	padding: 10px 14px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: $sp-album-text;
+	background: #eef1fd;
+	border-left: 4px solid var(--wp-admin-theme-color, #{$sp-album-theme});
+	border-radius: 2px;
+}
+
+.sp-shaped-gallery-return__icon {
+	flex: none;
+	fill: var(--wp-admin-theme-color, #{$sp-album-theme});
+}
+
+.sp-shaped-gallery-return__text {
+	flex: 1 1 240px;
+	min-width: 0;
+}
+
+.sp-shaped-gallery-return__back {
+	display: inline-flex;
+	flex: none;
+	gap: 4px;
+	align-items: center;
+	margin-left: auto;
+	padding: 4px 10px 4px 6px;
+	font: inherit;
+	font-weight: 500;
+	color: var(--wp-admin-theme-color, #{$sp-album-theme});
+	white-space: nowrap;
+	cursor: pointer;
+	background: #fff;
+	border: 1px solid var(--wp-admin-theme-color, #{$sp-album-theme});
+	border-radius: 2px;
+
+	svg {
+		fill: currentcolor;
+	}
+
+	&:hover {
+		color: #fff;
+		background: var(--wp-admin-theme-color, #{$sp-album-theme});
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--wp-admin-theme-color, #{$sp-album-theme});
+		outline-offset: 2px;
+	}
+}
+
+/* ---- Sample galleries (SampleNotice) ----
+ * The ReturnBar's look, because both are a bar on the canvas about this album. The
+ * replace button is the one primary action, so it is filled; the dismiss is a bare
+ * icon beside it. */
+.sp-shaped-gallery-return__back.sp-shaped-album-sample__replace {
+	padding: 4px 12px;
+	color: #fff;
+	background: var(--wp-admin-theme-color, #{$sp-album-theme});
+
+	&:hover {
+		background: var(--wp-admin-theme-color-darker-10, #{$sp-album-theme});
+	}
+}
+
+.sp-shaped-album-sample__dismiss {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	padding: 4px;
+	color: $sp-album-text;
+	cursor: pointer;
+	background: none;
+	border: 0;
+	border-radius: 2px;
+
+	svg {
+		fill: currentcolor;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--wp-admin-theme-color, #{$sp-album-theme});
+		outline-offset: 2px;
+	}
+}
+
+/* ---- Locks (§26) ----
+ * The album's Pro controls, drawn where Pro draws them as `ProLock` buttons
+ * (`components/pro/ProLock.jsx`, whose base look — full-contrast label, dashed
+ * outline, the PRO pill, the floating card — lives in `components/pro/editor.scss`).
+ * These rules only fit each lock to the control it stands for, in the kit's one
+ * disabled grey (`$sp-shaped-gallery-pro-disabled`): label, glyph, artwork and
+ * switch, at rest and under the pointer. `$sp-album-lock-text` (7:1 on white) is
+ * for the live lines beside a lock — a hint, a count — which are not disabled. */
+
+$sp-album-lock-text: #50575e;
+
+/* Add Galleries' On Pages: one more pill in the row, its shape and height, the
+ * kit's dashed outline and grey label, the PRO pill after the label where a live
+ * pill has its count. */
+.sp-shaped-album-filter__lock.sp-shaped-gallery-pro-lock {
+	height: 30px;
+	padding: 0 8px 0 12px;
+	border-radius: 999px;
+	font-size: 13px;
+	line-height: 1;
+}
+
+/* Change Cover / Gallery Details: the upload zone, locked. Full width like Pro's,
+ * its pill at the end of the row. */
+.sp-shaped-album-upload__drop.sp-shaped-gallery-pro-lock {
+	display: flex;
+	width: 100%;
+	padding: 10px 12px;
+	color: $sp-shaped-gallery-pro-disabled;
+
+	> svg {
+		fill: currentcolor;
+	}
+
+	small {
+		color: inherit;
+	}
+
+	> span:not([class]) {
+		flex: 1;
+	}
+}
+
+/* New Gallery's layout list: a Pro layout is a button in the group, sized like a
+ * radio card, its pill inside the card's top-right corner, on the line the card's
+ * top padding keeps clear (see `.sp-shaped-album-lpick`). */
+button.sp-shaped-album-lpick__o.is-pro-lock {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: inherit;
+
+	> span:first-child {
+		border-style: dashed;
+		border-color: #8c8f94;
+		background: #fafafa;
+	}
+
+	em {
+		color: $sp-shaped-gallery-pro-disabled;
+	}
+
+	.sp-shaped-album-lpick__i {
+		opacity: 0.5;
+	}
+
+	/* The pill and its spoken twin are direct children too: undo the card look the
+	 * option's `> span` rule gives every child span. */
+	> .sp-shaped-gallery-pro-lock__pill {
+		position: absolute;
+		top: 5px;
+		right: 5px;
+		z-index: 1;
+		display: inline-flex;
+		height: auto;
+		padding: 0;
+		border: 0;
+		background: none;
+
+		.sp-shaped-gallery-pro-badge__pill {
+			padding: 1px 4px;
+			font-size: 9px;
+			line-height: 11px;
+		}
+	}
+
+	&:focus-visible {
+		outline: none;
+
+		> span:first-child {
+			outline: 2px solid $sp-album-theme;
+			outline-offset: 2px;
+		}
+	}
+
+	&:hover > span:first-child,
+	&[aria-expanded="true"] > span:first-child {
+		border-style: solid;
+		border-color: $sp-shaped-gallery-brand-strong;
+		background: $sp-shaped-gallery-brand-tint;
+	}
+}
+
+/* Album Settings: Stacked covers, locked — drawn as one more row of the switches
+ * above it, not as a box: label on the left with the PRO pill straight after it, the
+ * switch, off, at the right edge. No outline and no fill, so the panel reads as three
+ * switches of which one is Pro, rather than two switches and a callout. Label and
+ * switch alike are the kit's disabled grey, and stay grey under the pointer — a
+ * switch that turned blue would look as if it had come on; the pill rolling to
+ * "Upgrade" and the card are the hover's answer. */
+.sp-shaped-album-settings-lock {
+	margin: 0 0 16px;
+}
+
+.sp-shaped-album-settings-lock__row.sp-shaped-gallery-pro-lock {
+	width: 100%;
+	min-height: 25px;
+	padding: 0;
+	border: 0;
+	background: none;
+	line-height: 20px;
+
+	&:hover,
+	&[aria-expanded="true"] {
+		border: 0;
+		background: none;
+	}
+
+	&:focus-visible {
+		outline-offset: 3px;
+	}
+}
+
+.sp-shaped-album-settings-lock__label {
+	color: $sp-shaped-gallery-pro-disabled;
+}
+
+/* Core's FormToggle, off, measured — a 32 × 16 track and a 12px knob 2px in, so it
+ * lines up with the two real switches above it — drawn in the disabled grey. */
+.sp-shaped-album-settings-lock__switch {
+	position: relative;
+	flex: none;
+	order: 3;
+	box-sizing: border-box;
+	width: 32px;
+	height: 16px;
+	margin-left: auto;
+	border: 1px solid $sp-shaped-gallery-pro-disabled;
+	border-radius: 8px;
+	background: #fff;
+
+	&::after {
+		content: "";
+		position: absolute;
+		top: 1px;
+		left: 1px;
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		background: $sp-shaped-gallery-pro-disabled;
+	}
+}
+
+/* Advanced Settings → Visibility: why a Pro album stored as Password shows nothing
+ * (the field itself is the kit's `ProSelect`). */
+.sp-shaped-album-visibility-lock__notice {
+	margin: -8px 0 16px;
+}
+
+/* Change Layout, on an album: Metro as a locked card, and the line under the cards.
+ * Its name in the disabled grey and its artwork dimmed, at rest and under the
+ * pointer; hover only firms the frame, as the card appears. The name is centred in
+ * the footer band as Grid's is; the PRO pill sits inside the card's top-right
+ * corner, at New Gallery's preset size, over the artwork but not dimmed with it. */
+.sp-shaped-gallery-card.sp-shaped-gallery-pro-lock-card {
+	position: relative;
+	cursor: pointer;
+
+	.sp-shaped-gallery-card__preview {
+		border-style: dashed;
+		opacity: 0.5;
+	}
+
+	.sp-shaped-gallery-card__label {
+		color: $sp-shaped-gallery-pro-disabled;
+	}
+
+	> .sp-shaped-gallery-pro-lock__pill {
+		position: absolute;
+		top: 5px;
+		right: 5px;
+		z-index: 1;
+
+		.sp-shaped-gallery-pro-badge__pill {
+			padding: 1px 4px;
+			font-size: 9px;
+			line-height: 11px;
+		}
+	}
+
+	&:hover .sp-shaped-gallery-card__preview,
+	&[aria-expanded="true"] .sp-shaped-gallery-card__preview {
+		border-style: solid;
+		border-color: $sp-shaped-gallery-brand-strong;
+	}
+}
+
+.sp-shaped-gallery-layout-popover__footer {
+	max-width: 280px;
+	margin: 10px 0 0;
+	color: $sp-album-lock-text;
+	font-size: 12px;
+}

@@ -36,6 +36,8 @@ final class StyleEngine {
 	private array $contributors;
 
 	/**
+	 * Build the engine over its contributors.
+	 *
 	 * @param StyleContributor[]|null $contributors Contributor list; defaults to
 	 *                                              the built-in set. Injectable
 	 *                                              for testing.
@@ -104,5 +106,4 @@ final class StyleEngine {
 	public function pagination_style( array $attrs ): string {
 		return CssHelpers::declarations( ( new AjaxStyle() )->vars( $attrs ) );
 	}
-
 }

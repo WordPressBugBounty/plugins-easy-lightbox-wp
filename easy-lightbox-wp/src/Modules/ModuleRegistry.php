@@ -39,6 +39,7 @@ final class ModuleRegistry {
 	private const MODULES = array(
 		'lightbox'         => true,
 		'image-custom-url' => true,
+		'albums'           => true,
 		'ready-patterns'   => true,
 	);
 

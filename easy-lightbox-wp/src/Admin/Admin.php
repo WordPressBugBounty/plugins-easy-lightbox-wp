@@ -109,6 +109,7 @@ class Admin {
 							'browserCaching'    => array( 'type' => 'boolean' ),
 							'debugPerformance'  => array( 'type' => 'boolean' ),
 							'retinaImages'      => array( 'type' => 'boolean' ),
+							'liveChatSupport'   => array( 'type' => 'boolean' ),
 
 							/*
 							 * The module branches are open objects on purpose. Their

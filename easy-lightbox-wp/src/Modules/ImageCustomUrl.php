@@ -22,18 +22,19 @@ if ( ! defined( 'WPINC' ) ) {
  *
  * "Custom URL" is not a module feature at all — it is the `clickAction: 'url'`
  * option of the block's ALREADY-EXISTING Image Click Action panel, plus the
- * per-item `link` field editors already collect in the media picker and the Edit
- * Gallery modal. This module is that feature's site-wide kill switch, the same
+ * per-item `link` field editors already collect in the media picker, the Edit
+ * Gallery modal and the native image toolbar's Link button. This module is that feature's site-wide kill switch, the same
  * §6.9 split {@see Lightbox} uses:
  * **the block owns WHETHER a tile links out, the module owns whether the site
  * allows that click model at all.**
  *
  * Switching it off is meant to be total, on both sides of the editor boundary:
  *
- * - **Render:** {@see \ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions::custom_url_active()}
+ * - **Render:** {@see \ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions::item_links_active()}
  *   folds this into the click-behaviour gate `LayoutRenderer::render_item()` reads,
  *   so a tile whose `clickAction` is still `'url'` degrades to a plain, unlinked
- *   image — the same fail-safe direction every other module gate here takes.
+ *   image — the same fail-safe direction every
+ *   other module gate here takes.
  * - **Editor:** the controls are HIDDEN outright rather than disabled — both the
  *   "URL" entry in Click Action Type's button set and the per-item Custom URL
  *   field disappear, via the

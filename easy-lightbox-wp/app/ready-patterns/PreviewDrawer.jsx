@@ -31,6 +31,13 @@
  * The iframe is sandboxed WITHOUT `allow-same-origin`: the framed page is a
  * third-party origin rendering markup this site did not author, and it has no
  * business reaching the editor it is displayed inside.
+ *
+ * An Album Demo previews in the same drawer. Its action is **Use style** (an
+ * empty album in the demo's design), absent when the demo has no album to take a
+ * style from, and the footer counts album demos. Opening a cover inside the
+ * frame is an ordinary navigation of the frame itself (the demo page reloads
+ * with `?sg_album=`), which the sandbox allows without `allow-top-navigation`,
+ * so the album's drill-down and Back link work in place.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from '@wordpress/element';
@@ -46,6 +53,7 @@ import {
 } from './icons';
 import LockedCta from './LockedCta';
 import { isLocked } from './tier';
+import { KIND } from './constants';
 
 /**
  * Preview device widths, as the live library sizes them. Desktop has none: it
@@ -63,6 +71,53 @@ const DEVICES = [
 const FRAME_LOAD_TIMEOUT_MS = 15000;
 
 /**
+ * The strings that name what the drawer is stepping through.
+ *
+ * Whole sentences per kind, never a noun spliced into one, so each stays one
+ * translatable string.
+ *
+ * @param {string} kind `KIND.PATTERNS` or `KIND.SHOWCASES`.
+ * @return {Object} Labels.
+ */
+function copyFor( kind ) {
+	if ( KIND.SHOWCASES === kind ) {
+		return {
+			count: ( position, total ) =>
+				sprintf(
+					/* translators: 1: position of the previewed album demo, 2: number of album demos shown. */
+					__( 'Album demos %1$d of %2$d', 'easy-lightbox-wp' ),
+					position,
+					total
+				),
+			browse: __( 'Browse album demos', 'easy-lightbox-wp' ),
+			prev: __( 'Previous album demo', 'easy-lightbox-wp' ),
+			next: __( 'Next album demo', 'easy-lightbox-wp' ),
+			frame: __( 'Album demo preview', 'easy-lightbox-wp' ),
+			insert: __( 'Use style', 'easy-lightbox-wp' ),
+			upgrade: __( 'Upgrade to Pro to use this album demo', 'easy-lightbox-wp' ),
+			none: __( 'No preview is available for this album demo.', 'easy-lightbox-wp' ),
+		};
+	}
+
+	return {
+		count: ( position, total ) =>
+			sprintf(
+				/* translators: 1: position of the previewed pattern, 2: number of patterns shown. */
+				__( 'Patterns %1$d of %2$d', 'easy-lightbox-wp' ),
+				position,
+				total
+			),
+		browse: __( 'Browse patterns', 'easy-lightbox-wp' ),
+		prev: __( 'Previous pattern', 'easy-lightbox-wp' ),
+		next: __( 'Next pattern', 'easy-lightbox-wp' ),
+		frame: __( 'Pattern preview', 'easy-lightbox-wp' ),
+		insert: __( 'Insert', 'easy-lightbox-wp' ),
+		upgrade: __( 'Upgrade to Pro to use this pattern', 'easy-lightbox-wp' ),
+		none: __( 'No preview is available for this pattern.', 'easy-lightbox-wp' ),
+	};
+}
+
+/**
  * @param {string} key Device key.
  * @return {string} Translated label.
  */
@@ -78,15 +133,19 @@ function deviceLabel( key ) {
 
 /**
  * @param {Object}   props
- * @param {Object}   props.pattern     Manifest row being previewed.
- * @param {Function} props.onClose     Leave the preview, back to the grid.
- * @param {Function} props.onInsert    Insert handler.
- * @param {boolean}  props.isInserting Whether this pattern's import is running.
- * @param {number}   props.index       Zero-based position in the visible list, or -1
- *                                     once a facet change has filtered it out.
- * @param {number}   props.total       Length of the visible list.
- * @param {Function} props.onPrev      Step to the previous visible pattern.
- * @param {Function} props.onNext      Step to the next visible pattern.
+ * @param {Object}   props.pattern       Manifest row being previewed.
+ * @param {Function} props.onClose       Leave the preview, back to the grid.
+ * @param {Function} [props.onInsert]    Insert handler; absent, or a row with
+ *                                       `insertable: false`, hides the button.
+ * @param {boolean}  props.isInserting   Whether this pattern's import is running.
+ * @param {number}   props.index         Zero-based position in the visible list, or -1
+ *                                       once a facet change has filtered it out.
+ * @param {number}   props.total         Length of the visible list.
+ * @param {Function} props.onPrev        Step to the previous visible pattern.
+ * @param {Function} props.onNext        Step to the next visible pattern.
+ * @param {string}   [props.kind]        What is being stepped through, for the
+ *                                       footer's wording (`KIND.*`).
+ * @param {string}   [props.insertLabel] The primary action's text, over the kind's own.
  * @return {JSX.Element} Drawer.
  */
 export default function PreviewDrawer( {
@@ -98,8 +157,11 @@ export default function PreviewDrawer( {
 	total = 0,
 	onPrev,
 	onNext,
+	kind = KIND.PATTERNS,
+	insertLabel,
 } ) {
 	const locked = isLocked( pattern );
+	const copy = copyFor( kind );
 	const [ device, setDevice ] = useState( DEVICES[ 0 ].key );
 	const [ isFrameLoading, setIsFrameLoading ] = useState( true );
 	// The stage's measured content box — the frame is scaled to fit it.
@@ -286,9 +348,15 @@ export default function PreviewDrawer( {
 					   same swap the card does.
 					 */ }
 					<div className="sp-shaped-patterns__drawer-header-right">
-						{ locked ? (
-							<LockedCta upgrade label={ __( 'Upgrade to Pro', 'easy-lightbox-wp' ) } />
-						) : (
+						{ locked && (
+							<LockedCta
+								upgrade
+								label={ __( 'Upgrade to Pro', 'easy-lightbox-wp' ) }
+								ariaLabel={ copy.upgrade }
+							/>
+						) }
+
+						{ ! locked && onInsert && false !== pattern?.insertable && (
 							<button
 								type="button"
 								className={ `sp-shaped-patterns__insert-btn${
@@ -299,7 +367,7 @@ export default function PreviewDrawer( {
 							>
 								{ isInserting
 									? __( 'Inserting…', 'easy-lightbox-wp' )
-									: __( 'Insert', 'easy-lightbox-wp' ) }
+									: insertLabel || copy.insert }
 								{ isInserting ? (
 									<span className="dashicons dashicons-update sp-shaped-patterns__spin" />
 								) : (
@@ -335,7 +403,7 @@ export default function PreviewDrawer( {
 												__( 'Preview of %s', 'easy-lightbox-wp' ),
 												name
 										  )
-										: __( 'Pattern preview', 'easy-lightbox-wp' )
+										: copy.frame
 								}
 								src={ previewUrl }
 								sandbox="allow-scripts allow-forms allow-popups"
@@ -348,12 +416,7 @@ export default function PreviewDrawer( {
 								{ thumb ? (
 									<img src={ thumb } alt="" />
 								) : (
-									<p>
-										{ __(
-											'No preview is available for this pattern.',
-											'easy-lightbox-wp'
-										) }
-									</p>
+									<p>{ copy.none }</p>
 								) }
 							</div>
 						) }
@@ -371,23 +434,18 @@ export default function PreviewDrawer( {
 				{ isListed && (
 					<footer className="sp-shaped-patterns__drawer-footer">
 						<span className="sp-shaped-patterns__drawer-footer-count">
-							{ sprintf(
-								/* translators: 1: position of the previewed pattern, 2: number of patterns shown. */
-								__( 'Patterns %1$d of %2$d', 'easy-lightbox-wp' ),
-								index + 1,
-								total
-							) }
+							{ copy.count( index + 1, total ) }
 						</span>
 
 						<div
 							className="sp-shaped-patterns__drawer-footer-nav"
 							role="group"
-							aria-label={ __( 'Browse patterns', 'easy-lightbox-wp' ) }
+							aria-label={ copy.browse }
 						>
 							<button
 								type="button"
 								className="sp-shaped-patterns__drawer-page"
-								aria-label={ __( 'Previous pattern', 'easy-lightbox-wp' ) }
+								aria-label={ copy.prev }
 								aria-disabled={ ! canPrev }
 								onClick={ () => canPrev && onPrev?.() }
 							>
@@ -397,7 +455,7 @@ export default function PreviewDrawer( {
 							<button
 								type="button"
 								className="sp-shaped-patterns__drawer-page"
-								aria-label={ __( 'Next pattern', 'easy-lightbox-wp' ) }
+								aria-label={ copy.next }
 								aria-disabled={ ! canNext }
 								onClick={ () => canNext && onNext?.() }
 							>

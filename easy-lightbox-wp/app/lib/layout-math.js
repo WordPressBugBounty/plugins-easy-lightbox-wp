@@ -5,6 +5,60 @@
  */
 
 /**
+ * Auto row height, as a fraction of the container divided by the square root of the
+ * gallery's aspect ratio. 0.35 / √1.5 = 1 / 3.5, which puts a 3:2 gallery in a 980px
+ * container at the 280px the control always shipped with. It calibrates the
+ * proportion; nothing bounds the result.
+ */
+const AUTO_ROW_FRACTION = 0.35;
+
+/** Aspect ratio assumed when no tile has usable dimensions (3:2). */
+const AUTO_FALLBACK_ASPECT = 1.5;
+
+/**
+ * The justified "Auto" target row height — a function of the container and of the
+ * images themselves, with no minimum or maximum.
+ *
+ * "Auto" used to be a flat 280px, so on a ~360px phone a 3:2 tile projected to
+ * 420px, overflowed on its own, and every row flushed after ONE image. The target
+ * now scales with the container, so the gallery keeps the same proportions at every
+ * width and a row holds about the same number of tiles on a phone as on a desktop.
+ *
+ * It also follows the tiles' own shape. Each tile is given the same AREA rather than
+ * the same height, so a portrait tile asks for a taller row than a landscape one in
+ * proportion to the square root of its aspect ratio; the mean is taken over
+ * log-aspect, so one panorama cannot drag the whole gallery's rows down.
+ *
+ * @param {number}                     container Container (content) width in px.
+ * @param {Array<{w:number,h:number}>} [dims]    Intrinsic tile dimensions.
+ * @return {number} Target row height in whole px.
+ */
+export function autoRowHeight( container, dims = [] ) {
+	const logs = dims.filter( ( d ) => d.w > 0 && d.h > 0 ).map( ( d ) => Math.log( d.w / d.h ) );
+	const aspect = logs.length ? Math.exp( logs.reduce( ( a, b ) => a + b, 0 ) / logs.length ) : AUTO_FALLBACK_ASPECT;
+	return Math.max( 1, Math.round( ( container > 0 ? container : 0 ) * ( AUTO_ROW_FRACTION / Math.sqrt( aspect ) ) ) );
+}
+
+/**
+ * The justified target row height for a mode — Auto follows the container and the
+ * tiles, Custom is the configured height. Both the frontend runtime and the editor
+ * preview call this, so they MEASURE the same way (§18);
+ * `GeometryVars::effective_row_height()` stays the no-JS fallback only.
+ *
+ * A stale custom value never leaks into an Auto gallery, and a Custom gallery with
+ * no usable height falls back to Auto rather than to zero.
+ *
+ * @param {string}                     mode      'auto' | 'custom'.
+ * @param {number}                     custom    Configured custom height in px.
+ * @param {number}                     container Container (content) width in px.
+ * @param {Array<{w:number,h:number}>} [dims]    Intrinsic tile dimensions (Auto only).
+ * @return {number} Target row height in px.
+ */
+export function justifiedTarget( mode, custom, container, dims = [] ) {
+	return 'custom' === mode && custom > 0 ? custom : autoRowHeight( container, dims );
+}
+
+/**
  * Justified layout: scale each row of images so it exactly fills the container
  * width at (around) the target row height. Flickr/justified-layout style.
  *
@@ -79,11 +133,37 @@ export function computeJustified( items, container, target, gap ) {
 		const aspect = w / h;
 		row.push( { w, h } );
 		rowAspect += aspect;
-		// Projected row width at target height; flush once it overflows.
+		// Projected row width at target height; close the row once it overflows.
 		const projected = rowAspect * target + gap * ( row.length - 1 );
-		if ( projected >= container ) {
-			flush( false );
+		if ( projected < container ) {
+			return;
 		}
+
+		/*
+		 * The row now overflows at the target, so it can close two ways: WITH this
+		 * tile (squeezed to a height <= target) or WITHOUT it (stretched to a height
+		 * > target). Always closing with it made every row shorter than the target;
+		 * take whichever side lands nearer, and hand the tile to the next row when
+		 * leaving it out is closer.
+		 */
+		if ( row.length > 1 ) {
+			const withHeight = ( container - gap * ( row.length - 1 ) ) / rowAspect;
+			const withoutAspect = rowAspect - aspect;
+			const withoutHeight = ( container - gap * ( row.length - 2 ) ) / withoutAspect;
+			if ( Math.abs( withoutHeight - target ) < Math.abs( withHeight - target ) ) {
+				const held = row.pop();
+				rowAspect = withoutAspect;
+				flush( false );
+				row = [ held ];
+				rowAspect = aspect;
+				// A lone tile can overflow by itself (a panorama); it closes at once.
+				if ( rowAspect * target >= container ) {
+					flush( false );
+				}
+				return;
+			}
+		}
+		flush( false );
 	} );
 	flush( true );
 

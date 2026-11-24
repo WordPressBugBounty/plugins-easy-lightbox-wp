@@ -8,8 +8,10 @@
 
 namespace ShapedPlugin\ShapedGallery\Integrations;
 
+use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
 use ShapedPlugin\ShapedGallery\Core\PostType;
 use ShapedPlugin\ShapedGallery\Frontend\Frontend;
+use ShapedPlugin\ShapedGallery\Modules\Albums;
 
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
@@ -111,21 +113,37 @@ final class GalleryEmbed {
 	 * @return array<int,string>
 	 */
 	private static function query_choices(): array {
-		$query = new \WP_Query(
-			array(
-				'post_type'              => PostType::POST_TYPE,
-				'post_status'            => array( 'publish', 'draft' ),
-				'posts_per_page'         => self::MAX_CHOICES,
-				'orderby'                => 'date',
-				'order'                  => 'DESC',
-				'fields'                 => 'ids',
-				// Nothing here reads a total, a term or a meta value, so none of the
-				// three companion queries `WP_Query` would otherwise run is wanted.
-				'no_found_rows'          => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-			)
+		$args = array(
+			'post_type'              => PostType::POST_TYPE,
+			'post_status'            => array( 'publish', 'draft' ),
+			'posts_per_page'         => self::MAX_CHOICES,
+			'orderby'                => 'date',
+			'order'                  => 'DESC',
+			'fields'                 => 'ids',
+			// Nothing here reads a total, a term or a meta value, so none of the
+			// three companion queries `WP_Query` would otherwise run is wanted.
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
 		);
+		if ( ! Albums::is_enabled() ) {
+			// Albums module off: an album would render nothing, so it is not offered.
+			// A post with no kind row predates albums and is a gallery.
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- One indexed key, on a post type of a few hundred rows at most.
+			$args['meta_query'] = array(
+				'relation' => 'OR',
+				array(
+					'key'     => GalleryMeta::KIND_KEY,
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'     => GalleryMeta::KIND_KEY,
+					'value'   => GalleryMeta::KIND_ALBUM,
+					'compare' => '!=',
+				),
+			);
+		}
+		$query = new \WP_Query( $args );
 
 		$choices = array();
 		foreach ( $query->posts as $gallery_id ) {

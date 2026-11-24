@@ -30,6 +30,7 @@ import { useConfig } from '../../ConfigContext';
 import ModuleCard from './ModuleCard';
 import { ModulePanel, hasModulePanel, useModuleToggles } from './modulePanels';
 import {
+	AlbumsModuleMark,
 	ImageCustomUrlModuleMark,
 	ImageProtectionModuleMark,
 	LazyLoadModuleMark,
@@ -49,6 +50,7 @@ import {
 const MODULES = {
 	lightbox: { initial: true, hasSettings: true, Mark: LightboxModuleMark },
 	'image-custom-url': { initial: true, hasSettings: false, Mark: ImageCustomUrlModuleMark },
+	albums: { initial: true, hasSettings: false, Mark: AlbumsModuleMark },
 	'ready-patterns': { initial: true, hasSettings: false, Mark: ReadyPatternsModuleMark },
 };
 

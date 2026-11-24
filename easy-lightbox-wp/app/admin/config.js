@@ -17,6 +17,9 @@ export const DEFAULT_CONFIG = {
 	version: '',
 	displayName: '',
 	defaultRoute: 'getting-started',
+	// The Albums module's switch, lifted from the top level of the payload by
+	// resolveConfig(). Open by default, as every module read is.
+	albumsEnabled: true,
 	tabs: [],
 	urls: {
 		createGallery: '',
@@ -99,6 +102,7 @@ export const DEFAULT_CONFIG = {
 	},
 	liveChat: {
 		provider: '',
+		enabled: true,
 		websiteId: '',
 		label: '',
 		openLabel: '',
@@ -191,6 +195,15 @@ export function resolveConfig( raw ) {
 	config.defaults = isPlainObject( source.defaults ) ? source.defaults : {};
 
 	// Derived fallbacks: keep the page usable if PHP ships nothing but adminUrl.
+	// The Albums module (`Modules\Albums`, `albumsEnabled` in the shared payload).
+	// `wp_localize_script()` stringifies it, so off arrives as "" — truthiness reads
+	// both — and a payload that never printed it defaults OPEN, like every module
+	// read: the server is what enforces "off".
+	config.albumsEnabled = !! ( source.albumsEnabled ?? true );
+
+	// Written to a copy: deepMerge() keeps any branch the payload did not override
+	// by reference, so writing `config.urls` in place would write DEFAULT_CONFIG's.
+	config.urls = { ...config.urls };
 	const adminUrl = source.adminUrl || '';
 	if ( ! config.urls.createGallery && adminUrl ) {
 		// The gallery CPT's native "add new" screen — same URL GalleryEditor builds.

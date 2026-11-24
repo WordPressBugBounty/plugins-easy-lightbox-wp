@@ -884,6 +884,8 @@ $sp-shaped-gallery-white: #fff;
 	transition:
 		border-color 0.15s ease,
 		box-shadow 0.15s ease;
+	/* Tiles settle in as a page arrives; only on mount, so picking never replays it. */
+	animation: sp-shaped-gallery-media-in 0.2s ease-out;
 
 	&__image {
 		position: absolute;
@@ -999,13 +1001,72 @@ $sp-shaped-gallery-white: #fff;
 	}
 }
 
+/*
+ * Placeholder tiles while a page of media loads (`MediaLibraryBrowser`): a tile's
+ * own track and name strip, the strip holding a bar where the file name goes, and
+ * a light sweeping across. The same greys and sweep as the album window's
+ * placeholder cards, so the two read as one kind of loading. Inert.
+ */
+/* Placeholders alone (a fresh query): one row of whatever columns fit — the first
+ * row sizes to its tiles, every row after it is 0 tall with no gap, and the grid
+ * clips what falls into them. */
+.sp-shaped-gallery-mediagrid2.is-loading {
+	grid-template-rows: auto;
+	grid-auto-rows: 0;
+	row-gap: 0;
+	overflow: hidden;
+}
+
+.sp-shaped-gallery-mediacard.is-skeleton {
+	cursor: default;
+	pointer-events: none;
+	background: linear-gradient(90deg, #f0f0f0 30%, #e2e4e7 50%, #f0f0f0 70%);
+	background-size: 200% 100%;
+	animation:
+		sp-shaped-gallery-media-in 0.2s ease-out,
+		sp-shaped-gallery-media-shimmer 1.4s ease-in-out infinite;
+
+	.sp-shaped-gallery-mediacard__name {
+		height: 20px;
+		box-sizing: border-box;
+
+		&::before {
+			content: "";
+			display: block;
+			width: 64%;
+			height: 8px;
+			margin-top: 3px;
+			border-radius: 2px;
+			background: #e2e4e7;
+		}
+	}
+}
+
+@keyframes sp-shaped-gallery-media-shimmer {
+	0% {
+		background-position: 150% 0;
+	}
+	100% {
+		background-position: -50% 0;
+	}
+}
+
+@keyframes sp-shaped-gallery-media-in {
+	from {
+		opacity: 0;
+	}
+}
+
+/* Reduced motion: placeholders hold still and tiles simply appear. */
+@media (prefers-reduced-motion: reduce) {
+	.sp-shaped-gallery-mediacard,
+	.sp-shaped-gallery-mediacard.is-skeleton {
+		animation: none;
+	}
+}
+
 /* Browser states */
 .sp-shaped-gallery-browser {
-	&__loading {
-		display: flex;
-		justify-content: center;
-		padding: 32px 0;
-	}
 	&__empty,
 	&__error {
 		padding: 32px 0;
@@ -1873,11 +1934,43 @@ $sp-shaped-gallery-white: #fff;
 .sp-shaped-gallery-layout-source {
 	margin-bottom: 16px;
 
-	&__label {
-		display: block;
+	/* Name left, "Change Layout" right, on one baseline above the preview. */
+	&__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 4px 12px;
 		margin-bottom: 8px;
+	}
+	&__label {
 		font-size: 13px;
 		color: $sp-shaped-gallery-gray-800;
+	}
+	/* A text link in the accent's text step (§14: brand-strong clears 4.5:1 on
+	 * white; the brand itself does not). Underlined only under the pointer, so the
+	 * row stays quiet until it is wanted. */
+	&__change {
+		padding: 0;
+		border: 0;
+		border-radius: 2px;
+		background: none;
+		color: $sp-shaped-gallery-brand-strong;
+		font: inherit;
+		font-size: 13px;
+		line-height: 1.4;
+		cursor: pointer;
+
+		&:hover,
+		&[aria-expanded="true"] {
+			color: $sp-shaped-gallery-brand-deep;
+			text-decoration: underline;
+			text-underline-offset: 2px;
+		}
+		&:focus-visible {
+			outline: 2px solid $sp-shaped-gallery-brand-strong;
+			outline-offset: 2px;
+		}
 	}
 	&__preview {
 		overflow: hidden;

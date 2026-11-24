@@ -7,6 +7,12 @@
  *    that panel gains in Pro. The link is deliberately bare text — no crown, fill
  *    or border — so the note informs without competing with the panel's own
  *    controls for attention.
+ *  - `upsell`    — a locked control's note (§26): "<Feature> is a Pro feature",
+ *    one sentence, then "Upgrade to Pro". The copy and the URL come from the
+ *    capability map (`features.js` → `upsell()`), so a lock passes the feature's
+ *    answer through and spells nothing out itself. It is the card `ProLock` floats
+ *    beside a locked control. One action, not two: a second link beside it only
+ *    split the click, and both went to the same pricing page.
  *  - otherwise   — one closing line at the foot of a working panel: `message`
  *    followed by an "Upgrade to Pro!" link.
  *
@@ -40,14 +46,17 @@ import './editor.scss';
  * inspector panel's note is counted apart from one on a locked card, and the
  * dashboard payload re-tags the same key for the Lightbox panel's note.
  *
+ * An album lock's note passes its own `url` (`albumUpgradeUrl`), its own campaign
+ * tag.
+ *
  * @param {Object} props
  * @param {string} props.className Class.
  * @param {Node}   [props.badge]   Rendered after the text, inside the link only.
+ * @param {string} [props.url]     Target; the inspector note's own by default.
  * @param {Node}   props.children  Link text.
  * @return {JSX.Element} Link.
  */
-function UpgradeLink( { className, badge = null, children } ) {
-	const url = noticeUrl();
+function UpgradeLink( { className, badge = null, url = noticeUrl(), children } ) {
 
 	if ( ! url ) {
 		return <span className={ className }>{ children }</span>;
@@ -106,6 +115,7 @@ function OfferBadge() {
  * @param {string}        [props.linkText]  Link / button text.
  * @param {boolean}       [props.showOffer] Name the current Pro offer in the card's link.
  * @param {string}        [props.className] Extra classes.
+ * @param {?Object}       [props.upsell]    A lock's note (`upsell()`); selects that shape.
  * @return {JSX.Element} Notice.
  */
 export default function ProNotice( {
@@ -116,8 +126,25 @@ export default function ProNotice( {
 	linkText,
 	showOffer = false,
 	className = '',
+	upsell = null,
 } ) {
 	const root = `sp-shaped-gallery-pro-notice${ className ? ` ${ className }` : '' }`;
+
+	if ( upsell ) {
+		// No role of its own: `ProLock` floats it in a popover, which is a dialog
+		// once pinned, and wires the sentence to the control as its description.
+		return (
+			<div className={ `${ root } is-upsell` }>
+				<p className="sp-shaped-gallery-pro-notice__title">{ upsell.title }</p>
+				<p className="sp-shaped-gallery-pro-notice__subtitle">{ upsell.description }</p>
+				<div className="sp-shaped-gallery-pro-notice__actions">
+					<UpgradeLink className="sp-shaped-gallery-pro-notice__upgrade" url={ upsell.upgradeUrl }>
+						{ upsell.upgradeLabel }
+					</UpgradeLink>
+				</div>
+			</div>
+		);
+	}
 
 	if ( features.length ) {
 		return (

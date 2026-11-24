@@ -8,7 +8,11 @@
 namespace ShapedPlugin\ShapedGallery\Frontend;
 
 use ShapedPlugin\ShapedGallery\Blocks\BlockTypes\Gallery;
+use ShapedPlugin\ShapedGallery\Blocks\ProOnlyBlocks;
+use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
 use ShapedPlugin\ShapedGallery\Core\PostType;
+use ShapedPlugin\ShapedGallery\Core\ProFeatures;
+use ShapedPlugin\ShapedGallery\Modules\Albums;
 
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
@@ -70,6 +74,31 @@ class Frontend {
 	}
 
 	/**
+	 * Whether the current request may be shown this saved gallery or album.
+	 *
+	 * A trashed post renders for nobody — it is deleted as far as the site is
+	 * concerned. Anything not published (draft, pending, scheduled, private) renders
+	 * only for someone who could edit it, so an author previewing a page sees the
+	 * gallery they are still working on.
+	 *
+	 * The ONE statement of that rule: the shortcode applies it to what it renders, and
+	 * an album applies it to every gallery it lists, so a gallery a visitor cannot open
+	 * is never offered to them as a cover either. ShapedGallery Pro's method.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param \WP_Post $post Candidate post.
+	 * @return bool
+	 */
+	public static function is_viewable( \WP_Post $post ): bool {
+		if ( PostType::POST_TYPE !== $post->post_type || 'trash' === $post->post_status ) {
+			return false;
+		}
+
+		return 'publish' === $post->post_status || current_user_can( 'edit_post', $post->ID );
+	}
+
+	/**
 	 * Render the [shaped_gallery id="X"] shortcode.
 	 *
 	 * @param array|string $atts Shortcode attributes.
@@ -83,22 +112,50 @@ class Frontend {
 		}
 
 		$post = get_post( $id );
-		if ( ! $post || PostType::POST_TYPE !== $post->post_type ) {
-			return '';
-		}
-
-		// A trashed gallery renders for nobody — it is deleted as far as the site is
-		// concerned. A draft renders only for someone who could edit it, so an author
-		// previewing a page sees the gallery they are still working on.
-		if ( 'trash' === $post->post_status ) {
-			return '';
-		}
-		if ( 'publish' !== $post->post_status && ! current_user_can( 'edit_post', $id ) ) {
+		if ( ! $post || ! self::is_viewable( $post ) ) {
 			return '';
 		}
 
 		if ( isset( self::$rendering[ $id ] ) ) {
 			return '';
+		}
+
+		/*
+		 * A WordPress post password, before anything renders. Answered here because
+		 * every saved gallery and album reaches a page through this method — a
+		 * placement, a page-builder widget, an album's open gallery — so the lock
+		 * cannot be open on one of them and closed on another. Core's own form, so
+		 * core's `wp-postpass_*` cookie unlocks it exactly as it unlocks a post. Nothing
+		 * of the gallery renders behind it: no markup, no `shaped_gallery_shortcode_output`
+		 * filter, and no Ajax window context is minted.
+		 *
+		 * A saved ALBUM with a post password is refused outright instead (§26):
+		 * password-protected albums are a ShapedGallery Pro feature, so this build
+		 * shows no form that would open one. Read off `post_password` itself, not
+		 * core's verdict, so a visitor who holds the cookie from Pro's days gets no
+		 * further than one who does not.
+		 */
+
+		/*
+		 * The Albums module first: an album the site switched off is hidden whatever
+		 * else is true of it — and the password form below would otherwise be
+		 * returned before the block's own gate (AlbumGate) ever runs, telling a
+		 * visitor an album is there. Read only while the module is off.
+		 */
+		if ( ! Albums::is_enabled() && GalleryMeta::is_album( $post ) ) {
+			return ProOnlyBlocks::refusal( ProOnlyBlocks::MODULE_OFF );
+		}
+
+		if ( '' !== (string) $post->post_password && ProFeatures::is_locked( 'albumPasswordVisibility' ) && GalleryMeta::is_album( $post ) ) {
+			return ProOnlyBlocks::refusal( ProOnlyBlocks::POST_PASSWORD );
+		}
+
+		if ( GalleryVisibility::post_locked( $post ) ) {
+			if ( ! is_admin() ) {
+				wp_enqueue_style( 'shaped-gallery-style' );
+			}
+
+			return '<div class="sp-shaped-gallery-password">' . get_the_password_form( $post ) . '</div>';
 		}
 
 		self::$rendering[ $id ] = true;

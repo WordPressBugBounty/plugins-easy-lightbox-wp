@@ -56,6 +56,21 @@ export function isEmbedProvider( provider ) {
 }
 
 /**
+ * A provider's embed parameters, or undefined for anything that is not one of ours.
+ *
+ * An own-property lookup, not `EMBED_PARAMS[ provider ]`: `provider` is stored with
+ * the item, so a value such as `constructor` or `toString` would otherwise resolve to
+ * a prototype member and throw further down on `embed.hosts`, breaking the viewer for
+ * that whole gallery. PHP answers the same question with `isset( HOSTS[ $provider ] )`.
+ *
+ * @param {string} provider Provider id.
+ * @return {Object|undefined} Embed parameters.
+ */
+export function embedParams( provider ) {
+	return isEmbedProvider( provider ) ? EMBED_PARAMS[ provider ] : undefined;
+}
+
+/**
  * The URL when it is a safe player for the provider, else an empty string.
  *
  * Safe means `https`, a host on the provider's own list, and no credentials, port,
@@ -71,7 +86,7 @@ export function isEmbedProvider( provider ) {
  * @return {string} The parsed URL, or '' when it must not be framed.
  */
 export function safeEmbedUrl( full, provider ) {
-	const embed = EMBED_PARAMS[ provider ];
+	const embed = embedParams( provider );
 	if ( ! embed || 'string' !== typeof full ) {
 		return '';
 	}
@@ -117,7 +132,7 @@ export function safeEmbedUrl( full, provider ) {
  * @return {string} Player URL, or '' when `full` is not a safe embed for the provider.
  */
 export function embedUrl( full, provider, autoplay ) {
-	const embed = EMBED_PARAMS[ provider ];
+	const embed = embedParams( provider );
 	if ( ! embed ) {
 		return full;
 	}

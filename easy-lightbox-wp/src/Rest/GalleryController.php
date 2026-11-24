@@ -8,12 +8,22 @@
 namespace ShapedPlugin\ShapedGallery\Rest;
 
 use ShapedPlugin\ShapedGallery\Admin\GalleryEditor;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumDefaults;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumStyle;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\BlockId;
 use ShapedPlugin\ShapedGallery\Core\GalleryCache;
 use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
+use ShapedPlugin\ShapedGallery\Core\GalleryTrash;
 use ShapedPlugin\ShapedGallery\Core\PostType;
+use ShapedPlugin\ShapedGallery\Core\ProFeatures;
 use ShapedPlugin\ShapedGallery\Frontend\Frontend;
+use ShapedPlugin\ShapedGallery\Frontend\GalleryPassword;
 use ShapedPlugin\ShapedGallery\Frontend\GalleryVisibility;
 use ShapedPlugin\ShapedGallery\Includes\Functions;
+use ShapedPlugin\ShapedGallery\Modules\Albums;
+use ShapedPlugin\ShapedGallery\Patterns\AlbumImport;
+use ShapedPlugin\ShapedGallery\Providers\GalleriesProvider;
+use ShapedPlugin\ShapedGallery\Providers\GalleryCover;
 use ShapedPlugin\ShapedGallery\Providers\Provider_Registry;
 use ShapedPlugin\ShapedGallery\Render\LayoutRenderer;
 use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions;
@@ -31,6 +41,31 @@ class GalleryController {
 	const NAMESPACE = 'shaped-gallery/v1';
 
 	/**
+	 * Statuses the list screen and the album editor's pickers offer.
+	 *
+	 * @since 1.2.4
+	 * @var string[]
+	 */
+	const PICKER_STATUSES = array( 'publish', 'draft' );
+
+	/**
+	 * Statuses an `include` lookup answers for: every one but auto-draft, so a
+	 * trashed or private gallery is reported as such rather than mistaken for a
+	 * deleted one (§26).
+	 *
+	 * @since 1.2.4
+	 * @var string[]
+	 */
+	const INCLUDED_STATUSES = array( 'publish', 'draft', 'pending', 'future', 'private', 'trash' );
+
+	/**
+	 * Most posts one Empty Trash request deletes; the screen repeats while more remain.
+	 *
+	 * @var int
+	 */
+	const TRASH_BATCH = 50;
+
+	/**
 	 * Hook registration.
 	 *
 	 * @return void
@@ -46,6 +81,28 @@ class GalleryController {
 	 */
 	public function can_manage(): bool {
 		return current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * Permission gate for the album-writing routes (`POST /albums`,
+	 * `POST /albums/{id}/galleries`).
+	 *
+	 * {@see self::can_manage()} plus the Albums module switch, so "off" is enforced
+	 * on the server and not merely hidden in the dashboard. The module check runs
+	 * first: whoever asks, off is off.
+	 *
+	 * @return bool|\WP_Error
+	 */
+	public function can_manage_albums() {
+		if ( ! Albums::is_enabled() ) {
+			return new \WP_Error(
+				'shaped_gallery_albums_disabled',
+				__( 'The Albums module is switched off.', 'easy-lightbox-wp' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		return $this->can_manage();
 	}
 
 	/**
@@ -133,9 +190,13 @@ class GalleryController {
 						'type'    => 'integer',
 						'default' => 1,
 					),
+					// Bounded, as core's own collections are: an unbounded value was a
+					// way to ask the media query for the whole library in one request.
 					'per_page' => array(
 						'type'    => 'integer',
 						'default' => 40,
+						'minimum' => 1,
+						'maximum' => 100,
 					),
 				),
 			)
@@ -170,6 +231,7 @@ class GalleryController {
 						'enum'              => array( 'desktop', 'tablet', 'mobile' ),
 						'sanitize_callback' => 'sanitize_key',
 					),
+
 					/*
 					 * Random-order permutation seed, minted by the SSR render and echoed
 					 * back so every window of one page load slices the same deck (see
@@ -242,7 +304,88 @@ class GalleryController {
 						'enum'              => array( 'asc', 'desc' ),
 						'sanitize_callback' => 'sanitize_key',
 					),
+					// Galleries, albums, or both (empty). A post saved before
+					// albums existed has no kind row and counts as a gallery.
+					'kind'     => array(
+						'type'              => 'string',
+						'default'           => '',
+						'enum'              => array( '', GalleryMeta::KIND_GALLERY, GalleryMeta::KIND_ALBUM ),
+						'sanitize_callback' => 'sanitize_key',
+					),
+					// `exclude`: leave out an Album Demo's sample galleries, in the
+					// rows and every count. Replace with My Galleries lists only the
+					// user's own — offering a sample there would put it straight
+					// back in the album it is replacing.
+					'samples'  => array(
+						'type'              => 'string',
+						'default'           => '',
+						'enum'              => array( '', 'exclude' ),
+						'sanitize_callback' => 'sanitize_key',
+					),
+					// Exactly these posts, in this order, in every status but
+					// auto-draft — how the album editor learns what each of its
+					// galleries is now, trashed ones included so it can say so.
+					'include'  => array(
+						'type'     => 'array',
+						'default'  => array(),
+						'items'    => array( 'type' => 'integer' ),
+						'maxItems' => 100,
+					),
+					// `trash`: the Trash — trashed galleries and albums, both kinds
+					// in one list ({@see self::list_trash()}).
+					'status'   => array(
+						'type'              => 'string',
+						'default'           => '',
+						'enum'              => array( '', 'trash' ),
+						'sanitize_callback' => 'sanitize_key',
+					),
 				),
+			)
+		);
+
+		// A new album of saved galleries (§26). Its markup is built here from ids
+		// alone ({@see AlbumDefaults::content()}), so this is not a write route for
+		// gallery content in §4's sense: nothing the browser sends reaches
+		// `post_content` but validated integers.
+		register_rest_route(
+			self::NAMESPACE,
+			'/albums',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'create_album' ),
+				'permission_callback' => array( $this, 'can_manage_albums' ),
+				'args'                => array(
+					'title'     => array(
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'galleries' => array(
+						'type'     => 'array',
+						'default'  => array(),
+						'items'    => array( 'type' => 'integer' ),
+						'maxItems' => 100,
+					),
+					// An album style (Ready Patterns → Album Demos → Use style): the new
+					// album's design. Cleaned by AlbumStyle; absent means AlbumDefaults.
+					'style'     => array(
+						'type'    => 'object',
+						'default' => array(),
+					),
+				),
+			)
+		);
+
+		// Add to Album, a Pro feature (`albumBulkAdd`). Registered, at Pro's path, so
+		// the refusal is the SERVER's: the dashboard's locked button is presentation
+		// only, and a request made without it gets the same 403.
+		register_rest_route(
+			self::NAMESPACE,
+			'/albums/(?P<id>\d+)/galleries',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'add_to_album' ),
+				'permission_callback' => array( $this, 'can_manage_albums' ),
 			)
 		);
 
@@ -259,7 +402,9 @@ class GalleryController {
 					'action' => array(
 						'type'              => 'string',
 						'required'          => true,
-						'enum'              => array( 'delete', 'duplicate' ),
+						// `trash` and `restore` move between the list and the Trash;
+						// `delete` is for good (the Trash's Delete Permanently).
+						'enum'              => array( 'trash', 'restore', 'delete', 'duplicate' ),
 						'sanitize_callback' => 'sanitize_key',
 					),
 					'ids'    => array(
@@ -268,6 +413,18 @@ class GalleryController {
 						'items'    => array( 'type' => 'integer' ),
 					),
 				),
+			)
+		);
+
+		// Empty Trash. `trash` can never match `(?P<id>\d+)`, so the order of the two
+		// routes carries no meaning.
+		register_rest_route(
+			self::NAMESPACE,
+			'/galleries/trash',
+			array(
+				'methods'             => \WP_REST_Server::DELETABLE,
+				'callback'            => array( $this, 'empty_trash' ),
+				'permission_callback' => array( $this, 'can_manage' ),
 			)
 		);
 
@@ -284,7 +441,24 @@ class GalleryController {
 					'methods'             => \WP_REST_Server::DELETABLE,
 					'callback'            => array( $this, 'delete_gallery' ),
 					'permission_callback' => array( $this, 'can_manage' ),
+					'args'                => array(
+						// Skip the Trash, as core's own `force`.
+						'force' => array(
+							'type'    => 'boolean',
+							'default' => false,
+						),
+					),
 				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/galleries/(?P<id>\d+)/restore',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'restore_gallery' ),
+				'permission_callback' => array( $this, 'can_manage' ),
 			)
 		);
 
@@ -499,7 +673,7 @@ class GalleryController {
 
 		if ( '' !== $ctx ) {
 			$cached = get_transient( GalleryCache::ctx_name( $ctx ) );
-			if ( is_array( $cached ) ) {
+			if ( is_array( $cached ) && ! self::ctx_post_locked( $cached ) ) {
 				$attributes = $cached;
 			}
 		}
@@ -531,13 +705,74 @@ class GalleryController {
 			return null;
 		}
 
+		// A WordPress post password this request has not given is the same refusal
+		// as a draft: published, but not this caller's to page through.
+		if ( GalleryVisibility::post_locked( $post ) ) {
+			return null;
+		}
+
 		// Same extraction the cached list meta uses — one parser, one definition of
 		// "the gallery block in this post".
 		return GalleryMeta::gallery_attributes( (string) $post->post_content );
 	}
 
 	/**
-	 * GET /galleries → a paginated page of stored galleries for Saved Galleries.
+	 * Whether a cached render context belongs to a saved gallery this request may no
+	 * longer be shown: its WordPress post password has not been given, or the post
+	 * is no longer one {@see Frontend::is_viewable()} (trashed, or not published and
+	 * not this caller's to edit).
+	 *
+	 * The context's hash is no secret worth relying on — it is printed into the
+	 * page of anyone who could see the gallery, and a page cache keeps it after a
+	 * password is added — so the lock is checked again here, as the block's own
+	 * Password mode is by {@see GalleryVisibility::is_viewable()}. The same goes for
+	 * visibility: the transient outlives the post's status for the whole cache TTL
+	 * (24h by default), so a gallery made private or trashed after its page was
+	 * cached would otherwise keep answering `?ctx=` with its full item list.
+	 * The shortcode applies the same rule through {@see Frontend::is_viewable()}, so
+	 * an editor still pages the private gallery they can see on a page.
+	 *
+	 * Only the post the context was rendered from may lock it, and `galleryId`
+	 * alone does not prove which that was: an inline block can carry a stale one
+	 * (a pattern, a pasted block), and a password on somebody else's post must not
+	 * stop it paging. One of the post's own gallery blocks having the context's
+	 * `uniqueId` does — a copy gets an id of its own. Every block, not only the
+	 * first: a saved gallery can be given a second, and the shortcode renders all of
+	 * them. ShapedGallery Pro's method.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param array<string,mixed> $attributes Cached (normalized) block attributes.
+	 * @return bool
+	 */
+	private static function ctx_post_locked( array $attributes ): bool {
+		$gallery_id = isset( $attributes['galleryId'] ) && is_numeric( $attributes['galleryId'] ) ? (int) $attributes['galleryId'] : 0;
+		if ( $gallery_id <= 0 ) {
+			return false;
+		}
+
+		$post = get_post( $gallery_id );
+		if ( ! $post instanceof \WP_Post || PostType::POST_TYPE !== $post->post_type ) {
+			return false;
+		}
+
+		// Withheld by the post password or by its status. A post that is gone entirely
+		// cannot be asked who owned the context, which is why a permanent delete removes
+		// that gallery's contexts instead ({@see GalleryCache::on_gallery_delete()}); only
+		// one stored before that index existed is left to its own lifetime.
+		if ( ! GalleryVisibility::post_locked( $post ) && Frontend::is_viewable( $post ) ) {
+			return false;
+		}
+
+		// A context with no id to tell it apart stays locked: closed is the safe answer.
+		$unique = sanitize_html_class( (string) ( $attributes['uniqueId'] ?? '' ) );
+
+		return '' === $unique || in_array( $unique, GalleryMeta::unique_ids( (string) $post->post_content ), true );
+	}
+
+	/**
+	 * GET /galleries → a paginated page of stored galleries for Galleries & Albums,
+	 * or with `status=trash` its Trash ({@see self::list_trash()}).
 	 *
 	 * Returns an envelope rather than a bare array because the screen renders a
 	 * pager: the client needs the total, and a header-only total forces every
@@ -550,47 +785,258 @@ class GalleryController {
 	 * with "create your first gallery" the moment a search matched nothing, which
 	 * reads as data loss.
 	 *
+	 * With `samples=exclude` an Album Demo's sample galleries are left out of the
+	 * rows and of every count alike ({@see self::list_meta_query()}), so the pill a
+	 * picker draws never counts a gallery it does not list.
+	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response
 	 */
 	public function list_galleries( \WP_REST_Request $request ): \WP_REST_Response {
+		$include = self::positive_ids( $request->get_param( 'include' ) );
+		if ( $include ) {
+			return $this->list_included( $include );
+		}
+
 		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
 		$page     = max( 1, (int) $request->get_param( 'page' ) );
 		$orderby  = sanitize_key( (string) $request->get_param( 'orderby' ) );
 		$order    = sanitize_key( (string) $request->get_param( 'order' ) );
 		$search   = sanitize_text_field( (string) $request->get_param( 'search' ) );
+		$kind     = sanitize_key( (string) $request->get_param( 'kind' ) );
+		$own      = 'exclude' === sanitize_key( (string) $request->get_param( 'samples' ) );
+		$enabled  = Albums::is_enabled();
+		if ( ! $enabled ) {
+			// The Albums module is off: no album is listed and none is counted. The
+			// Trash below still lists trashed albums — it is where they are restored
+			// or deleted, and hiding them there would leave WordPress's purge as the
+			// only way out.
+			$kind = GalleryMeta::KIND_GALLERY;
+		}
 
+		if ( 'trash' === sanitize_key( (string) $request->get_param( 'status' ) ) ) {
+			return $this->list_trash( $search, 'title' === $orderby, 'asc' === $order, $page, $per_page );
+		}
+
+		$args = array(
+			'post_type'      => PostType::POST_TYPE,
+			'post_status'    => self::PICKER_STATUSES,
+			'posts_per_page' => $per_page,
+			'paged'          => $page,
+			'orderby'        => in_array( $orderby, array( 'date', 'title' ), true ) ? $orderby : 'date',
+			'order'          => 'asc' === $order ? 'ASC' : 'DESC',
+			's'              => $search,
+			// The pager needs found_posts, so the COUNT query stays on.
+			'no_found_rows'  => false,
+		);
+
+		$meta_query = self::list_meta_query( $kind, $own );
+		if ( $meta_query ) {
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Indexed keys, on a post type of a few hundred rows at most.
+			$args['meta_query'] = $meta_query;
+		}
+
+		$query = new \WP_Query( $args );
+
+		return rest_ensure_response(
+			array(
+				'items'      => $this->gallery_items( $query->posts ),
+				'total'      => (int) $query->found_posts,
+				'totalAll'   => '' === $search
+					? (int) $query->found_posts
+					: $this->count_galleries( $kind, $own ),
+				'totalPages' => (int) $query->max_num_pages,
+				'page'       => $page,
+				'perPage'    => $per_page,
+				// Per-kind totals for the Galleries / Albums tabs, unfiltered by search,
+				// and the Trash's, for its link.
+				'kinds'      => array(
+					GalleryMeta::KIND_GALLERY => $this->count_galleries( GalleryMeta::KIND_GALLERY, $own ),
+					GalleryMeta::KIND_ALBUM   => $enabled ? $this->count_galleries( GalleryMeta::KIND_ALBUM, $own ) : 0,
+					'trash'                   => GalleryTrash::count(),
+				),
+			)
+		);
+	}
+
+	/**
+	 * The Trash: trashed galleries and albums, both kinds in one list, most recently
+	 * trashed first (or by title). ShapedGallery Pro's listing, less its page
+	 * galleries and the usage it adds to each row.
+	 *
+	 * @param string $search   Search text.
+	 * @param bool   $by_title Order by title rather than when trashed.
+	 * @param bool   $asc      Ascending.
+	 * @param int    $page     Page.
+	 * @param int    $per_page Rows per page.
+	 * @return \WP_REST_Response
+	 */
+	private function list_trash( string $search, bool $by_title, bool $asc, int $page, int $per_page ): \WP_REST_Response {
 		$query = new \WP_Query(
 			array(
 				'post_type'      => PostType::POST_TYPE,
-				'post_status'    => array( 'publish', 'draft' ),
+				'post_status'    => 'trash',
 				'posts_per_page' => $per_page,
 				'paged'          => $page,
-				'orderby'        => in_array( $orderby, array( 'date', 'title' ), true ) ? $orderby : 'date',
-				'order'          => 'asc' === $order ? 'ASC' : 'DESC',
+				// Trashing touches `post_modified`, so "newest" is "most recently trashed".
+				'orderby'        => $by_title ? 'title' : 'modified',
+				'order'          => $asc ? 'ASC' : 'DESC',
 				's'              => $search,
-				// The pager needs found_posts, so the COUNT query stays on.
 				'no_found_rows'  => false,
 			)
 		);
 
-		$items = array();
-		foreach ( $query->posts as $post ) {
-			$items[] = $this->gallery_item( $post );
-		}
+		$trash = GalleryTrash::count();
+
+		return rest_ensure_response(
+			array(
+				'items'      => $this->gallery_items( $query->posts ),
+				'total'      => (int) $query->found_posts,
+				'totalAll'   => $trash,
+				'totalPages' => (int) $query->max_num_pages,
+				'page'       => $page,
+				'perPage'    => $per_page,
+				'kinds'      => array(
+					GalleryMeta::KIND_GALLERY => $this->count_galleries( GalleryMeta::KIND_GALLERY ),
+					GalleryMeta::KIND_ALBUM   => $this->count_galleries( GalleryMeta::KIND_ALBUM ),
+					'trash'                   => $trash,
+				),
+			)
+		);
+	}
+
+	/**
+	 * The rows for exactly `$ids`, in that order — the album editor's view of its
+	 * galleries. Every status but auto-draft, so a trashed or private gallery is
+	 * reported as such rather than mistaken for a deleted one; an id with no row was
+	 * deleted.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param int[] $ids Post ids.
+	 * @return \WP_REST_Response
+	 */
+	private function list_included( array $ids ): \WP_REST_Response {
+		$posts = get_posts(
+			array(
+				'post_type'      => PostType::POST_TYPE,
+				'post__in'       => $ids,
+				'post_status'    => self::INCLUDED_STATUSES,
+				'posts_per_page' => count( $ids ),
+				'orderby'        => 'post__in',
+				'no_found_rows'  => true,
+			)
+		);
+
+		$items = $this->gallery_items( $posts );
 
 		return rest_ensure_response(
 			array(
 				'items'      => $items,
-				'total'      => (int) $query->found_posts,
-				'totalAll'   => '' === $search
-					? (int) $query->found_posts
-					: $this->count_galleries(),
-				'totalPages' => (int) $query->max_num_pages,
-				'page'       => $page,
-				'perPage'    => $per_page,
+				'total'      => count( $items ),
+				'totalAll'   => count( $items ),
+				'totalPages' => 1,
+				'page'       => 1,
+				'perPage'    => count( $ids ),
 			)
 		);
+	}
+
+	/**
+	 * The listing's meta query: one kind, and with `$own` no sample galleries.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param string $kind Kind filter ('' for both).
+	 * @param bool   $own  Leave out an Album Demo's sample galleries.
+	 * @return array<int|string,mixed> None when neither applies.
+	 */
+	private static function list_meta_query( string $kind, bool $own ): array {
+		$clauses = array_values( array_filter( array( self::kind_query( $kind ), $own ? self::own_query() : array() ) ) );
+		if ( count( $clauses ) > 1 ) {
+			return array_merge( array( 'relation' => 'AND' ), $clauses );
+		}
+
+		return $clauses[0] ?? array();
+	}
+
+	/**
+	 * The meta query for galleries an Album Demo did not bring.
+	 *
+	 * The same test as {@see AlbumImport::is_sample()} — no tag, or an empty one — so
+	 * a gallery the album's sample notice counts is exactly one this leaves out.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	private static function own_query(): array {
+		return array(
+			'relation' => 'OR',
+			array(
+				'key'     => AlbumImport::SOURCE_META,
+				'compare' => 'NOT EXISTS',
+			),
+			array(
+				'key'   => AlbumImport::SOURCE_META,
+				'value' => '',
+			),
+		);
+	}
+
+	/**
+	 * The meta query for one kind, or none for "both".
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param string $kind Kind filter.
+	 * @return array<int|string,mixed>
+	 */
+	private static function kind_query( string $kind ): array {
+		if ( GalleryMeta::KIND_ALBUM === $kind ) {
+			return array(
+				array(
+					'key'   => GalleryMeta::KIND_KEY,
+					'value' => GalleryMeta::KIND_ALBUM,
+				),
+			);
+		}
+
+		if ( GalleryMeta::KIND_GALLERY === $kind ) {
+			return array(
+				'relation' => 'OR',
+				array(
+					'key'     => GalleryMeta::KIND_KEY,
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'   => GalleryMeta::KIND_KEY,
+					'value' => GalleryMeta::KIND_GALLERY,
+				),
+			);
+		}
+
+		return array();
+	}
+
+	/**
+	 * Positive, unique ids in their given order.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param mixed $raw Candidate ids.
+	 * @return int[]
+	 */
+	private static function positive_ids( $raw ): array {
+		$ids = array();
+		foreach ( is_array( $raw ) ? $raw : array() as $id ) {
+			$id = is_numeric( $id ) ? (int) $id : 0;
+			if ( $id > 0 && ! in_array( $id, $ids, true ) ) {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
 	}
 
 	/**
@@ -601,43 +1047,149 @@ class GalleryController {
 	 * query that has already run — and only runs at all when a search is active
 	 * (without one, `found_posts` is already this number).
 	 *
+	 * With a kind, or with `$own`, it is one `fields => ids` query over the meta rows
+	 * instead, since `wp_count_posts()` cannot filter on meta.
+	 *
+	 * @param string $kind Kind filter ('' for both).
+	 * @param bool   $own  Leave out an Album Demo's sample galleries.
 	 * @return int
 	 */
-	private function count_galleries(): int {
-		$counts = wp_count_posts( PostType::POST_TYPE );
+	private function count_galleries( string $kind = '', bool $own = false ): int {
+		$meta_query = self::list_meta_query( $kind, $own );
+		if ( ! $meta_query ) {
+			$counts = wp_count_posts( PostType::POST_TYPE );
+			$total  = 0;
+			foreach ( self::PICKER_STATUSES as $status ) {
+				$total += (int) ( $counts->$status ?? 0 );
+			}
 
-		return (int) ( $counts->publish ?? 0 ) + (int) ( $counts->draft ?? 0 );
+			return $total;
+		}
+
+		$query = new \WP_Query(
+			array(
+				'post_type'      => PostType::POST_TYPE,
+				'post_status'    => self::PICKER_STATUSES,
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- See list_galleries().
+				'meta_query'     => $meta_query,
+			)
+		);
+
+		return (int) $query->found_posts;
 	}
 
 	/**
-	 * DELETE /galleries/{id} → permanently delete a gallery. There is no Trash for
-	 * this CPT: the confirm dialog on the other end of this route already tells the
-	 * user so, and a reversible delete this route did not actually offer would be
-	 * worse than none.
+	 * DELETE /galleries/{id} → move a gallery or album to the Trash, or with `force`
+	 * delete it for good. Where the site has the Trash off, every delete is for good
+	 * ({@see GalleryTrash::trash()}); `result` says which happened, so the screen
+	 * never offers an Undo for a delete that has none.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function delete_gallery( \WP_REST_Request $request ) {
-		$post = $this->gallery_post( (int) $request->get_param( 'id' ) );
+		$post = $this->deletable_post( (int) $request->get_param( 'id' ) );
 		if ( is_wp_error( $post ) ) {
 			return $post;
 		}
 
-		if ( ! wp_delete_post( $post->ID, true ) ) {
-			return new \WP_Error(
-				'shaped_gallery_delete_failed',
-				__( 'Could not delete the gallery.', 'easy-lightbox-wp' ),
-				array( 'status' => 500 )
-			);
+		$result = rest_sanitize_boolean( $request->get_param( 'force' ) ) ? GalleryTrash::delete( $post ) : GalleryTrash::trash( $post );
+		if ( is_wp_error( $result ) ) {
+			return $result;
 		}
 
 		return rest_ensure_response(
 			array(
-				'id'      => $post->ID,
-				'deleted' => true,
+				'id'      => (int) $post->ID,
+				'result'  => $result,
+				'deleted' => 'deleted' === $result,
 			)
 		);
+	}
+
+	/**
+	 * POST /galleries/{id}/restore → take a gallery or album out of the Trash, back
+	 * to the status it was trashed from ({@see GalleryTrash::restore_status()}).
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function restore_gallery( \WP_REST_Request $request ) {
+		$post = $this->deletable_post( (int) $request->get_param( 'id' ) );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+
+		$result = GalleryTrash::restore( $post );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$restored = get_post( $post->ID );
+
+		return rest_ensure_response(
+			array(
+				'id'     => (int) $post->ID,
+				'result' => $result,
+				'item'   => $restored instanceof \WP_Post ? $this->gallery_item( $restored ) : null,
+			)
+		);
+	}
+
+	/**
+	 * DELETE /galleries/trash → Empty Trash: delete every trashed gallery and album
+	 * for good, in batches. The screen calls again while `remaining` is true, so a
+	 * large Trash never has to fit in one request.
+	 *
+	 * @return \WP_REST_Response
+	 */
+	public function empty_trash(): \WP_REST_Response {
+		$deleted = array();
+		$failed  = array();
+
+		foreach ( GalleryTrash::ids( self::TRASH_BATCH ) as $id ) {
+			$post = $this->deletable_post( $id );
+			if ( is_wp_error( $post ) || is_wp_error( GalleryTrash::delete( $post ) ) ) {
+				$failed[] = $id;
+				continue;
+			}
+			$deleted[] = $id;
+		}
+
+		return rest_ensure_response(
+			array(
+				'deleted'   => $deleted,
+				'failed'    => $failed,
+				// Only what could still go: a post that failed stays in the Trash and
+				// would otherwise be retried for ever.
+				'remaining' => GalleryTrash::count() > count( $failed ),
+			)
+		);
+	}
+
+	/**
+	 * A gallery or album the current user may delete — and so trash or restore.
+	 *
+	 * @param int $id Post id.
+	 * @return \WP_Post|\WP_Error
+	 */
+	private function deletable_post( int $id ) {
+		$post = $this->gallery_post( $id );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+
+		if ( ! current_user_can( 'delete_post', $post->ID ) ) {
+			return new \WP_Error(
+				'shaped_gallery_cannot_delete',
+				__( 'You are not allowed to delete this gallery.', 'easy-lightbox-wp' ),
+				array( 'status' => rest_authorization_required_code() )
+			);
+		}
+
+		return $post;
 	}
 
 	/**
@@ -695,18 +1247,26 @@ class GalleryController {
 		$done   = array();
 		$failed = array();
 
+		$deleted = false;
 		foreach ( $ids as $id ) {
-			$post = $this->gallery_post( $id );
+			$post = 'duplicate' === $action ? $this->gallery_post( $id ) : $this->deletable_post( $id );
 			if ( is_wp_error( $post ) ) {
 				$failed[] = $id;
 				continue;
 			}
 
-			if ( 'duplicate' === $action ) {
-				$result = $this->duplicate( $post );
-			} else {
-				// Permanent, matching the single-gallery route — no Trash for this CPT.
-				$result = wp_delete_post( $post->ID, true ) ? $post->ID : new \WP_Error( 'shaped_gallery_delete_failed', '' );
+			switch ( $action ) {
+				case 'duplicate':
+					$result = $this->duplicate( $post );
+					break;
+				case 'trash':
+					$result = GalleryTrash::trash( $post );
+					break;
+				case 'restore':
+					$result = GalleryTrash::restore( $post );
+					break;
+				default:
+					$result = GalleryTrash::delete( $post );
 			}
 
 			if ( is_wp_error( $result ) || ! $result ) {
@@ -714,14 +1274,17 @@ class GalleryController {
 				continue;
 			}
 
-			$done[] = $id;
+			// With the Trash off, a trash is a delete; say so, so no Undo is offered.
+			$deleted = $deleted || 'deleted' === $result;
+			$done[]  = $id;
 		}
 
 		return rest_ensure_response(
 			array(
-				'action' => $action,
-				'done'   => $done,
-				'failed' => $failed,
+				'action'  => $action,
+				'done'    => $done,
+				'failed'  => $failed,
+				'deleted' => $deleted,
 			)
 		);
 	}
@@ -776,13 +1339,24 @@ class GalleryController {
 	 * ({@see Frontend::shortcode_for()}, {@see GalleryEditor::edit_url()}) so this
 	 * response cannot drift from what the editor sidebar shows.
 	 *
-	 * @param \WP_Post $post Gallery post.
+	 * The album fields (§26) are ShapedGallery Pro's row, less `lockedBy` (Pro's page
+	 * galleries): `kind`, the description albums show
+	 * (`excerpt`), the picture that stands for the post on a card (`cover`, empty for
+	 * an empty gallery) and whether visitors meet a password first (`protected`), so
+	 * the album editor draws a cover the way the page will. A trashed row adds the
+	 * Trash's own two ({@see self::trash_fields()}).
+	 *
+	 * @param \WP_Post                 $post  Gallery post.
+	 * @param array<string,mixed>|null $cover Its resolved cover, when the caller
+	 *                                        batched it ({@see self::gallery_items()}).
 	 * @return array<string,mixed>
 	 */
-	private function gallery_item( \WP_Post $post ): array {
+	private function gallery_item( \WP_Post $post, ?array $cover = null ): array {
 		$layout = (string) get_post_meta( $post->ID, GalleryMeta::LAYOUT_KEY, true );
+		$cover  = $cover ?? ( self::covers( array( $post ) )[ (int) $post->ID ] ?? array() );
+		$album  = GalleryMeta::is_album( $post );
 
-		return array(
+		return self::trash_fields( $post ) + array(
 			'id'          => (int) $post->ID,
 			'title'       => $post->post_title,
 			'layout'      => $layout,
@@ -792,7 +1366,255 @@ class GalleryController {
 			'status'      => $post->post_status,
 			'statusLabel' => self::status_label( $post->post_status ),
 			'date'        => get_the_date( 'Y/m/d g:i a', $post ),
+			// Sortable: Add Galleries orders its cards by it.
+			'time'        => (int) get_post_time( 'U', true, $post ),
 			'editUrl'     => GalleryEditor::edit_url( (int) $post->ID ),
+			'kind'        => $album ? GalleryMeta::KIND_ALBUM : GalleryMeta::KIND_GALLERY,
+			'excerpt'     => GalleriesProvider::description( $post ),
+			'cover'       => self::cover_row( $cover ),
+			'protected'   => ! $album && GalleryVisibility::has_password( $post ),
+			// An Album Demo's gallery: the album editor offers to replace it.
+			'sample'      => AlbumImport::is_sample( (int) $post->ID ),
+		);
+	}
+
+	/**
+	 * What the Trash shows of a trashed row: when it was trashed, and how many days
+	 * are left before WordPress deletes it for good. Nothing for any other row.
+	 *
+	 * @param \WP_Post $post Gallery post.
+	 * @return array{trashedDate?:string,purgeDays?:int}
+	 */
+	private static function trash_fields( \WP_Post $post ): array {
+		if ( 'trash' !== $post->post_status ) {
+			return array();
+		}
+
+		$at = GalleryTrash::trashed_at( (int) $post->ID );
+		if ( $at <= 0 ) {
+			return array();
+		}
+
+		return array(
+			'trashedDate' => wp_date( 'Y/m/d g:i a', $at ),
+			// Whole days, rounded up: "1 day" until the purge, never "0 days" before it.
+			'purgeDays'   => max( 0, (int) ceil( ( $at + GalleryTrash::days() * DAY_IN_SECONDS - time() ) / DAY_IN_SECONDS ) ),
+		);
+	}
+
+	/**
+	 * A resolved cover in the row shape: `url` is the small image cards and lists
+	 * use; `large` is what the album canvas draws across a column — the size the
+	 * album's covers are served at on the page (GalleriesProvider's default Image
+	 * Resolution).
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param array<string,mixed> $cover Resolved cover, empty for none.
+	 * @return array{url:string,large:string,width:int,height:int}
+	 */
+	private static function cover_row( array $cover ): array {
+		return array(
+			'url'    => (string) ( $cover['thumb'] ?? $cover['url'] ?? '' ),
+			'large'  => (string) ( $cover['url'] ?? $cover['thumb'] ?? '' ),
+			'width'  => (int) ( $cover['width'] ?? 0 ),
+			'height' => (int) ( $cover['height'] ?? 0 ),
+		);
+	}
+
+	/**
+	 * Rows for several posts, their covers resolved in one batch.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param \WP_Post[] $posts Gallery posts.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function gallery_items( array $posts ): array {
+		$covers = self::covers( $posts );
+
+		$items = array();
+		foreach ( $posts as $post ) {
+			$items[] = $this->gallery_item( $post, $covers[ (int) $post->ID ] ?? array() );
+		}
+
+		return $items;
+	}
+
+	/**
+	 * Card covers for gallery posts (an album's own card shows its first gallery's
+	 * cover), each the gallery's first item at the medium size.
+	 *
+	 * In this build an album's own `coverImage` for that first gallery is not read:
+	 * custom covers are a Pro feature (`albumCoverImage`), and the page draws the
+	 * gallery's first photo in its place ({@see ProFeatures::clamp()}), so the card
+	 * does too.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param \WP_Post[] $posts Gallery posts.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function covers( array $posts ): array {
+		$galleries = array();
+		$albums    = array();
+		foreach ( $posts as $post ) {
+			$attrs = GalleryMeta::gallery_attributes( (string) $post->post_content );
+			if ( GalleryMeta::KIND_ALBUM === GalleryMeta::kind_of( $attrs ) ) {
+				$first = GalleryCover::first_item( $attrs );
+				if ( $first && is_numeric( $first['id'] ?? null ) ) {
+					$albums[ (int) $post->ID ] = (int) $first['id'];
+				}
+				continue;
+			}
+			$galleries[ (int) $post->ID ] = array( 'attrs' => $attrs );
+		}
+
+		// An album's card borrows its first gallery's cover. Keyed by the ALBUM, since
+		// two albums can open with the same gallery.
+		foreach ( $albums as $album_id => $gallery_id ) {
+			$gallery = get_post( $gallery_id );
+			if ( $gallery instanceof \WP_Post && PostType::POST_TYPE === $gallery->post_type ) {
+				$galleries[ 'album-' . $album_id ] = array(
+					'attrs' => GalleryMeta::gallery_attributes( (string) $gallery->post_content ),
+				);
+			}
+		}
+
+		// `large`, the album's default Image Resolution: the cover's `url` is then the
+		// picture the page draws and its `thumb` (always `medium`) the card image.
+		$resolved = GalleryCover::resolve( $galleries, 'large' );
+
+		$covers = array();
+		foreach ( $posts as $post ) {
+			$id    = (int) $post->ID;
+			$key   = isset( $albums[ $id ] ) ? 'album-' . $id : $id;
+			$cover = $resolved[ $key ] ?? null;
+			if ( $cover ) {
+				$covers[ $id ] = $cover;
+			}
+		}
+
+		return $covers;
+	}
+
+	/**
+	 * POST /albums → a new album of saved galleries, in the order given.
+	 *
+	 * The album is built here, from the one statement of an album's starting
+	 * attributes ({@see AlbumDefaults}), so the dashboard's Create Album and the
+	 * editor's Add Galleries make the same album — in this build and in Pro. Every
+	 * id must be a gallery that exists and is not trashed or itself an album; one
+	 * that is not fails the whole request — an album silently missing a gallery the
+	 * user picked reads as a bug.
+	 *
+	 * @since 1.2.4
+	 *
+	 * An optional `style` is an album design taken from an Album Demo ("Use style");
+	 * it is laid over those defaults by {@see AlbumStyle}, which drops anything that
+	 * names a post, so a style can change how the album looks but never what it holds.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function create_album( \WP_REST_Request $request ) {
+		$ids     = self::positive_ids( $request->get_param( 'galleries' ) );
+		$invalid = self::invalid_galleries( $ids );
+		if ( is_wp_error( $invalid ) ) {
+			return $invalid;
+		}
+
+		$title  = sanitize_text_field( (string) $request->get_param( 'title' ) );
+		$style  = AlbumStyle::clean( $request->get_param( 'style' ) );
+		$result = wp_insert_post(
+			// Slashed because wp_insert_post() unslashes: the block's JSON carries
+			// escaped quotes a second unslash would corrupt.
+			wp_slash(
+				array(
+					'post_type'    => PostType::POST_TYPE,
+					'post_status'  => 'publish',
+					'post_title'   => '' !== $title ? $title : __( 'Untitled Album', 'easy-lightbox-wp' ),
+					'post_content' => $style ? AlbumStyle::content( $style, $ids ) : AlbumDefaults::content( $ids ),
+				)
+			),
+			true
+		);
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$saved = get_post( (int) $result );
+
+		return rest_ensure_response(
+			array(
+				'id'        => (int) $result,
+				'shortcode' => Frontend::shortcode_for( (int) $result ),
+				'item'      => $saved instanceof \WP_Post ? $this->gallery_item( $saved ) : null,
+			)
+		);
+	}
+
+	/**
+	 * POST /albums/{id}/galleries → refused: adding galleries to an existing album
+	 * from the dashboard is ShapedGallery Pro's Add to Album (`albumBulkAdd`).
+	 *
+	 * The capability map answers ({@see ProFeatures::guard()}), so the refusal is the
+	 * same 403 whatever sent the request. With Pro active this build does not boot
+	 * (§1b) and Pro's own route answers at this path; the second branch is the map
+	 * saying the feature is free, which no map this build ships can say.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_Error
+	 */
+	public function add_to_album( \WP_REST_Request $request ): \WP_Error {
+		unset( $request );
+
+		$allowed = ProFeatures::guard( 'albumBulkAdd' );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+
+		return new \WP_Error(
+			'rest_no_route',
+			__( 'Adding galleries to an existing album is not available in this version.', 'easy-lightbox-wp' ),
+			array( 'status' => 404 )
+		);
+	}
+
+	/**
+	 * Fail when any id is not a saved gallery an album can hold.
+	 *
+	 * One that is not fails the whole request — an album silently missing a gallery
+	 * the user picked reads as a bug.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @param int[] $ids Gallery post ids.
+	 * @return true|\WP_Error
+	 */
+	private static function invalid_galleries( array $ids ) {
+		$invalid = array();
+		foreach ( $ids as $id ) {
+			$post = get_post( $id );
+			if ( ! $post instanceof \WP_Post || PostType::POST_TYPE !== $post->post_type || 'trash' === $post->post_status || GalleryMeta::is_album( $post ) ) {
+				$invalid[] = $id;
+			}
+		}
+
+		if ( ! $invalid ) {
+			return true;
+		}
+
+		return new \WP_Error(
+			'shaped_gallery_album_invalid_gallery',
+			__( 'An album can only hold saved galleries that exist.', 'easy-lightbox-wp' ),
+			array(
+				'status' => 400,
+				'ids'    => $invalid,
+			)
 		);
 	}
 
@@ -817,20 +1639,46 @@ class GalleryController {
 	private function duplicate( \WP_Post $post ) {
 		$title = '' !== $post->post_title ? $post->post_title : __( 'Untitled Gallery', 'easy-lightbox-wp' );
 
-		return wp_insert_post(
-			array(
-				'post_type'    => PostType::POST_TYPE,
-				// The copy keeps the source's status so its shortcode renders straight
-				// away — a duplicate that silently shows nothing reads as a bug.
-				'post_status'  => in_array( $post->post_status, array( 'publish', 'draft' ), true ) ? $post->post_status : 'draft',
-				'post_title'   => sprintf(
-					/* translators: %s: source gallery title. */
-					__( '%s (Copy)', 'easy-lightbox-wp' ),
-					$title
-				),
-				'post_content' => $post->post_content,
+		// A copy is its own gallery: a fresh block id, so it has its own scoped
+		// stylesheet and its own password verifier — the same password, and a new
+		// one set on either no longer changes the other.
+		$renewed = BlockId::renew( (string) $post->post_content );
+
+		// Slashed for the same reason create_album() slashes: wp_insert_post() unslashes
+		// whatever it is given, and the stored content is already unslashed — so an
+		// escaped quote in a block attribute (`"`) would otherwise lose its
+		// backslash and come back as the text `u0022`.
+		$copy = wp_insert_post(
+			wp_slash(
+				array(
+					'post_type'     => PostType::POST_TYPE,
+					// The copy keeps the source's status so its shortcode renders straight
+					// away — a duplicate that silently shows nothing reads as a bug.
+					'post_status'   => in_array( $post->post_status, array( 'publish', 'draft' ), true ) ? $post->post_status : 'draft',
+					'post_title'    => sprintf(
+						/* translators: %s: source gallery title. */
+						__( '%s (Copy)', 'easy-lightbox-wp' ),
+						$title
+					),
+					'post_content'  => $renewed['content'],
+					// The description travels with the copy, as the content does.
+					'post_excerpt'  => $post->post_excerpt,
+					// So does a WordPress post password: keeping the source's status
+					// without it would publish a copy of a protected gallery to anyone
+					// with its shortcode, or its id on the public /gallery-page route.
+					// Pro's Duplicate does not carry it yet; this is the one departure.
+					'post_password' => $post->post_password,
+				)
 			),
 			true
 		);
+
+		if ( ! is_wp_error( $copy ) ) {
+			foreach ( $renewed['ids'] as $from => $to ) {
+				GalleryPassword::carry_password( (string) $from, $to );
+			}
+		}
+
+		return $copy;
 	}
 }

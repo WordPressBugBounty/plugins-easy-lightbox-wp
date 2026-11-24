@@ -46,6 +46,7 @@ import {
 	Divider,
 	ProNotice,
 } from '@shaped-gallery/components';
+import { IMAGE_RADIUS_DEFAULT, radiusFor } from '@shaped-gallery/lib/style';
 
 /** Chrome autoplay policy — the external reference shown in the AutoPlay note. */
 const AUTOPLAY_POLICY_URL = 'https://developer.chrome.com/blog/autoplay/';
@@ -220,11 +221,15 @@ function StyleTab( { attributes, setAttributes } ) {
 
 			<Spacing
 				label={ __( 'Border Radius', 'easy-lightbox-wp' ) }
-				attributes={ stateStyle.borderRadius }
+				attributes={ radiusFor( stateStyle.borderRadius, state ) }
 				attributesKey="borderRadius"
 				setAttributes={ setStyleAttr }
 				units={ [ 'px', '%', 'em' ] }
-				defaultValue={ { top: '0', right: '0', bottom: '0', left: '0' } }
+				// Reset goes back to what the page draws: Normal's shipped radius, and for
+				// Hover nothing at all, which is "follow Normal".
+				defaultValue={
+					'normal' === state ? IMAGE_RADIUS_DEFAULT.value : { top: '', right: '', bottom: '', left: '' }
+				}
 				indicator="radius"
 			/>
 

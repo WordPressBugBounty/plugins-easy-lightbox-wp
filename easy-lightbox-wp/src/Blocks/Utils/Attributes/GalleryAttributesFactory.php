@@ -52,6 +52,14 @@ class GalleryAttributesFactory {
 			'provider'    => Attributes::string( 'media_library' ),
 			'order'       => Attributes::string( 'default' ),
 			'clickAction' => Attributes::string( 'lightbox' ),
+
+			/*
+			 * A placement of a SAVED gallery or album: the `shaped_gallery` post id this
+			 * block shows instead of its own items. Zero means the block holds its own
+			 * content. A reference stores nothing else — every setting belongs to the
+			 * post it points at (see Blocks\BlockReference). Pro's attribute (§26).
+			 */
+			'ref'         => Attributes::number(),
 		);
 	}
 
@@ -91,6 +99,7 @@ class GalleryAttributesFactory {
 			'imageVideo' => Attributes::object(
 				array(
 					'resolution'         => 'large',
+
 					/*
 					 * Deferred loading has no control of its own: it is on, always. The
 					 * key stays in the schema because `LayoutRenderer` reads it to pick
@@ -105,7 +114,7 @@ class GalleryAttributesFactory {
 					'playIconSize'       => 48,
 					'displayIconOnHover' => false,
 					'style'              => array(
-						'normal' => Attributes::image_style_state(),
+						'normal' => Attributes::image_style_state( true ),
 						'hover'  => Attributes::image_style_state(),
 					),
 				)
@@ -130,6 +139,10 @@ class GalleryAttributesFactory {
 					'imageTitle'             => false,
 					'imageTitleSource'       => 'caption',
 					'imageTitleTag'          => 'h4',
+					// An album cover's "N photos" line, from the item's `meta` (§26). Off by
+					// default, and only the galleries provider fills `meta`, so a
+					// gallery's markup is unchanged.
+					'imageMeta'              => false,
 					'imageDescription'       => false,
 					'imageDescriptionSource' => 'description',
 					'descriptionLimit'       => Attributes::responsive( 4, 4, 4, 'lines' ),
@@ -257,6 +270,88 @@ class GalleryAttributesFactory {
 	}
 
 	/**
+	 * Pro's Album Settings. Declared-but-unused (see `ref` in
+	 * {@see self::get_core_attributes()}), so an album saved in this build keeps them.
+	 *
+	 * @return array
+	 */
+	public static function get_album_settings(): array {
+		return array(
+			'album' => Attributes::object( array( 'stacked' => false ) ),
+		);
+	}
+
+	/**
+	 * ShapedGallery Pro's own gallery settings, which this build has no controls or
+	 * renderer for: the Perspective, Thumbnails, Metro and Staggered layouts' keys,
+	 * and the Lightbox, Image Filter & Search and Motion Effects groups.
+	 *
+	 * Declared for the reason `categories` and `ref` are: the block editor keeps only
+	 * the attributes a block type declares, so a Pro gallery opened and saved here
+	 * would otherwise lose every one of them for good, and a site going back to Pro
+	 * would find its Metro gallery's featured size, its Motion Effects and its filter
+	 * bar gone. Pro's configuration is never destroyed by a Free save (§26).
+	 *
+	 * Declared by TYPE alone, without a default, on purpose. A default here would have
+	 * to equal Pro's byte for byte: the serializer leaves out a value equal to the
+	 * default, so a stored value that matched a drifted default here would be dropped
+	 * on save and read back as Pro's different default. With no default an absent key
+	 * stays absent and a stored one is written back exactly as it was. Nothing in this
+	 * build reads them: {@see GalleryOptions::normalize()} builds its output from its
+	 * own keys, and {@see self::defaults()} maps them to null.
+	 *
+	 * @since 1.2.4
+	 *
+	 * @return array
+	 */
+	public static function get_pro_settings(): array {
+		$types = array(
+			// Perspective.
+			'gallerySize'              => 'object',
+			'perspectiveMode'          => 'string',
+			'slideDirection'           => 'string',
+			'slideSpeed'               => 'number',
+			'perspectiveDepth'         => 'object',
+			'rotateX'                  => 'object',
+			'rotateY'                  => 'object',
+			'rotateZ'                  => 'object',
+			'edgeFade'                 => 'boolean',
+			'alternateColumns'         => 'boolean',
+			'mouseTilt'                => 'boolean',
+			'mouseParallax'            => 'object',
+			// Thumbnails.
+			'thumbnailCount'           => 'object',
+			'thumbnailPosition'        => 'string',
+			'thumbnailAreaWidth'       => 'string',
+			'thumbnailAreaWidthSize'   => 'object',
+			'thumbnailSideWidth'       => 'object',
+			'thumbnailHeight'          => 'object',
+			'thumbnailGap'             => 'object',
+			'activeThumbnailStyle'     => 'string',
+			'thumbnailAlignment'       => 'string',
+			'thumbnailNavArrow'        => 'boolean',
+			'thumbnailStyle'           => 'object',
+			// Metro.
+			'featuredImageSize'        => 'string',
+			// Staggered.
+			'staggeredImageHeight'     => 'string',
+			'staggeredImageHeightSize' => 'number',
+			'preserveLayoutGaps'       => 'object',
+			// Feature groups.
+			'lightbox'                 => 'object',
+			'filterSearch'             => 'object',
+			'motion'                   => 'object',
+		);
+
+		$attributes = array();
+		foreach ( $types as $key => $type ) {
+			$attributes[ $key ] = array( 'type' => $type );
+		}
+
+		return $attributes;
+	}
+
+	/**
 	 * Get all block attributes merged.
 	 *
 	 * @return array
@@ -269,7 +364,9 @@ class GalleryAttributesFactory {
 			self::get_justified_settings(),
 			self::get_image_video_settings(),
 			self::get_content_settings(),
-			self::get_feature_settings()
+			self::get_album_settings(),
+			self::get_feature_settings(),
+			self::get_pro_settings()
 		);
 	}
 

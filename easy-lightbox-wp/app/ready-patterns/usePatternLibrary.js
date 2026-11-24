@@ -9,11 +9,11 @@
  */
 import apiFetch from '@wordpress/api-fetch';
 import { parse } from '@wordpress/blocks';
-import { dispatch } from '@wordpress/data';
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { ENDPOINTS } from './constants';
 import { curatedOrder } from './list';
+import { placeBlocks } from './place';
 
 /**
  * Flatten the manifest's `{ layoutSlug: items[] }` map into one array.
@@ -252,35 +252,12 @@ export default function usePatternLibrary() {
 					);
 				}
 
-				const clientId = blocks[ blocks.length - 1 ].clientId;
-				dispatch( 'core/block-editor' ).insertBlocks( blocks );
-				dispatch( 'core/block-editor' ).selectBlock( clientId );
+				placeBlocks( blocks );
 
 				patch( { insertingId: 0 } );
 				if ( onSuccess ) {
 					onSuccess();
 				}
-
-				// The block-editor only draws the selected-block outline on
-				// `:focus` (see `content.scss`), and the modal itself returns DOM
-				// focus to whatever opened it once it unmounts — stealing focus
-				// back from the canvas right after `selectBlock` sets it. Re-focus
-				// the block's own wrapper (found by the same `data-block`
-				// attribute the block editor's own tab-nav code queries by) once
-				// the modal's unmount has settled. The canvas is an iframe on
-				// modern WP, so check that document too.
-				setTimeout( () => {
-					const selector = `[data-block="${ clientId }"]`;
-					const canvas = document.querySelector(
-						'iframe[name="editor-canvas"]'
-					);
-					const node =
-						canvas?.contentDocument?.querySelector( selector ) ||
-						document.querySelector( selector );
-					if ( node ) {
-						node.focus();
-					}
-				}, 0 );
 			} catch ( error ) {
 				patch( { insertingId: 0, error: messageFor( error ) } );
 			}

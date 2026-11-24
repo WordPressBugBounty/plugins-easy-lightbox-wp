@@ -8,6 +8,34 @@
  */
 
 /**
+ * An element's width in its own (untransformed) pixels. ShapedGallery Pro's.
+ *
+ * `getBoundingClientRect()` reports the DRAWN box, transforms included, while the
+ * layout is computed in the element's own, untransformed pixels. A gallery drawn
+ * inside a scaled container — New Gallery's desktop preview scaled into the album
+ * window's sidebar, or an ancestor caught mid-way through a zoom-in entrance
+ * animation — would otherwise be laid out for its shrunken size and then shrunk
+ * again: a Justified row or a Masonry column set filling a quarter of the preview.
+ *
+ * Only a gap of more than a pixel counts as a transform: `offsetWidth` is the
+ * layout width rounded, so an unscaled box differs from its rect by at most half a
+ * pixel, and keeps the fractional width `contentWidth()` exists to read.
+ *
+ * Under a transform the layout width is returned as-is rather than divided back
+ * out of the drawn one, which floating point would leave a hair short and the
+ * floor below would turn into a whole pixel.
+ *
+ * @param {HTMLElement} el    Element.
+ * @param {number}      drawn Its drawn width (`getBoundingClientRect().width`).
+ * @return {number} Width in the element's own pixels.
+ */
+function layoutWidth( el, drawn ) {
+	const layout = el.offsetWidth;
+
+	return layout > 0 && drawn > 0 && Math.abs( drawn - layout ) > 1 ? layout : drawn;
+}
+
+/**
  * A container's usable inner width, in whole pixels.
  *
  * Not `clientWidth`, for two reasons that both hand the geometry more room than
@@ -20,7 +48,8 @@
  *   wrap the row's last tile (see `computeJustified()`).
  *
  * Floored rather than rounded for the same reason: a layout that comes out a
- * pixel narrow is invisible, one that comes out a pixel wide is not.
+ * pixel narrow is invisible, one that comes out a pixel wide is not. A transform
+ * on the container or an ancestor is taken back out (see `layoutWidth()`).
  *
  * @param {?HTMLElement} el Container element.
  * @return {number} Content width in px, never negative.
@@ -32,7 +61,7 @@ export function contentWidth( el ) {
 
 	const style = getComputedStyle( el );
 	const inner =
-		el.getBoundingClientRect().width -
+		layoutWidth( el, el.getBoundingClientRect().width ) -
 		( parseFloat( style.paddingLeft ) || 0 ) -
 		( parseFloat( style.paddingRight ) || 0 ) -
 		( parseFloat( style.borderLeftWidth ) || 0 ) -
@@ -182,8 +211,11 @@ export function contentHeight( el ) {
 		return 0;
 	}
 
+	const rect = block.getBoundingClientRect();
+	// The same correction as contentWidth(): heights scale with widths.
+	const scale = rect.width > 0 ? layoutWidth( block, rect.width ) / rect.width : 1;
 	const total =
-		block.getBoundingClientRect().height +
+		rect.height * scale +
 		( parseFloat( style.marginTop ) || 0 ) +
 		( parseFloat( style.marginBottom ) || 0 );
 

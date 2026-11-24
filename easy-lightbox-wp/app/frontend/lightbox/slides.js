@@ -8,7 +8,7 @@
  * the viewer deals only with the descriptors this module returns.
  */
 
-import { EMBED_PARAMS, embedUrl } from '../embeds';
+import { embedParams, embedUrl } from '../embeds';
 
 /**
  * Sizing for a GENERIC frame — a page, or a provider player with no entry in
@@ -40,6 +40,17 @@ function inlineSource( selector ) {
 		return null;
 	}
 }
+
+/**
+ * A lightbox trigger: any tile link but an image's own link out.
+ *
+ * A Custom URL tile (`LayoutRenderer::render_item()`, click action URL) is an
+ * anchor that still carries the shared `__link` class the tile styling keys on —
+ * so the `--url` mark is what keeps it out of the slide set and the click handler.
+ *
+ * @type {string}
+ */
+export const TRIGGER = '.sp-shaped-gallery__link:not(.sp-shaped-gallery__link--url)';
 
 /**
  * Read one slide descriptor off a trigger link.
@@ -74,7 +85,7 @@ export function itemFromLink( link ) {
  * @return {{items: Object[], index: number}} Descriptors and start position.
  */
 export function slidesFor( box, link ) {
-	const links = Array.from( box.querySelectorAll( '.sp-shaped-gallery__link' ) ).filter(
+	const links = Array.from( box.querySelectorAll( TRIGGER ) ).filter(
 		( node ) => ! node.closest( '[hidden]' )
 	);
 
@@ -98,7 +109,7 @@ export function isImage( item ) {
 		'video' !== item?.type &&
 		'frame' !== item?.type &&
 		'inline' !== item?.type &&
-		! EMBED_PARAMS[ item?.provider ]
+		! embedParams( item?.provider )
 	);
 }
 
@@ -143,7 +154,7 @@ export function isFramableUrl( url ) {
  * @return {?HTMLElement} Media element, or `null` when there is nothing to show.
  */
 export function buildMedia( item, autoplay ) {
-	const embed = EMBED_PARAMS[ item.provider ];
+	const embed = embedParams( item.provider );
 
 	if ( embed ) {
 		// A provider embed (YouTube) is an <iframe>, not a <video src>.

@@ -321,15 +321,54 @@ class AttributeGenerators {
 	 */
 
 	/**
-	 * Per-state image / video appearance bundle (Normal or Hover).
+	 * A corner-radius bundle with every corner set — the Spacing control's shape,
+	 * with sides, so it is a value the control can show and the renderer can emit.
+	 *
+	 * {@see spacing()} is deliberately bare (a unit and no sides) because most
+	 * spacing bundles default to "not set". A radius cannot: an item has always been
+	 * drawn with softened corners (`app/blocks/gallery/style.scss` falls back to the
+	 * same 4px), so "not set" was a state the control showed as 0 while the page drew
+	 * 4px. The default is declared here, once, so the panel, its Reset and the
+	 * renderer all read the same number; the stylesheet fallback only covers markup
+	 * that carries no variable at all, and `verify-image-video.php` pins the two.
+	 *
+	 * @param int    $px   Radius in `$unit`, applied to all four corners.
+	 * @param string $unit Unit.
 	 *
 	 * @return array
 	 */
-	public static function image_style_state(): array {
+	public static function corner_radius( int $px = 4, string $unit = 'px' ): array {
+		$side = (string) $px;
+
+		return array(
+			'value' => array(
+				'top'    => $side,
+				'right'  => $side,
+				'bottom' => $side,
+				'left'   => $side,
+			),
+			'unit'  => $unit,
+		);
+	}
+
+	/**
+	 * Per-state image / video appearance bundle (Normal or Hover).
+	 *
+	 * Only Normal ships a radius: Hover is left unset on purpose, because an unset
+	 * Hover radius INHERITS Normal's (`--sp-shaped-gallery-iv-radius-hover` falls back
+	 * to `--sp-shaped-gallery-iv-radius`), which is what keeps a hover that was never
+	 * touched following the Normal value. Seeding it would pin Hover to 4px and a
+	 * later change to Normal would stop reaching it.
+	 *
+	 * @param bool $rounded Seed the default corner radius (Normal).
+	 *
+	 * @return array
+	 */
+	public static function image_style_state( bool $rounded = false ): array {
 		return array(
 			'border'          => self::border(),
 			'borderWidth'     => self::spacing(),
-			'borderRadius'    => self::spacing(),
+			'borderRadius'    => $rounded ? self::corner_radius() : self::spacing(),
 			'boxShadowEnable' => false,
 			'boxShadow'       => self::box_shadow(),
 		);

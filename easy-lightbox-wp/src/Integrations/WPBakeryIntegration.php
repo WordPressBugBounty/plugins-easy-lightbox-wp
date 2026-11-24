@@ -117,7 +117,7 @@ final class WPBakeryIntegration {
 	 * @param string|null  $content Inner content (unused).
 	 * @return string
 	 */
-	public function render( $atts, $content = null ): string {
+	public function render( $atts, $content = null ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- The shortcode callback signature; this element has no inner content.
 		$atts = shortcode_atts( array( 'gallery_id' => 0 ), $atts, self::TAG );
 
 		return GalleryEmbed::render( $atts['gallery_id'], self::is_editing() );

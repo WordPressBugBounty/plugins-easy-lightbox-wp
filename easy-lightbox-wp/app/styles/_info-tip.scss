@@ -1,0 +1,26 @@
+/**
+ * Info affordance tokens — the "i" glyph and the tooltip bubble it opens.
+ *
+ * Variables only, so this partial can be `@import`ed by every stylesheet that
+ * draws one without emitting a rule (the same contract as `_brand.scss`). The
+ * dashboard's option rows (Settings → Lightbox: Image Caption, Item Counter, …)
+ * are the reference design; the block editor's `InfoTip` reads the same tokens,
+ * so both surfaces stay identical and a change here moves them together.
+ */
+
+/* The "i" glyph: quiet grey, brand accent on hover / keyboard focus. */
+$sp-shaped-gallery-info-icon-color: #949494;
+$sp-shaped-gallery-info-icon-size: 13px;
+
+/* The bubble: Gray 800 at full white, 4px radius, capped width so long help text
+ * wraps instead of stretching into one line. The radius is a literal value, not a
+ * custom property, because the bubble is portaled outside any scope that declares
+ * them. */
+$sp-shaped-gallery-tip-max-width: 240px;
+$sp-shaped-gallery-tip-padding: 6px 10px;
+$sp-shaped-gallery-tip-bg: #2f2f2f;
+$sp-shaped-gallery-tip-radius: 4px;
+$sp-shaped-gallery-tip-color: #fff;
+$sp-shaped-gallery-tip-font-size: 12px;
+$sp-shaped-gallery-tip-font-weight: 500;
+$sp-shaped-gallery-tip-line-height: 16px;

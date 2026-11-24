@@ -174,6 +174,7 @@ class BlocksInit {
 					'loading'    => __( 'Loading more images…', 'easy-lightbox-wp' ),
 					'loaded'     => __( 'More images loaded.', 'easy-lightbox-wp' ),
 					'error'      => __( 'Could not load more images. Please try again.', 'easy-lightbox-wp' ),
+
 					/*
 					 * The viewer's control labels — exactly the set
 					 * `app/frontend/lightbox.js` looks up, so a translator is never
@@ -228,7 +229,6 @@ class BlocksInit {
 			array(),
 			Functions::asset_version( 'frontend/lightbox.css' )
 		);
-
 	}
 
 	/**

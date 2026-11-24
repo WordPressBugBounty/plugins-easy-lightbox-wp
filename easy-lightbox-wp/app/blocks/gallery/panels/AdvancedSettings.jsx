@@ -15,8 +15,15 @@
  * by design so it is shared across every gallery layout. Built from the shared
  * `@shaped-gallery/components` library; the hook fields use the native
  * `TextareaControl` (no shared wrapper exists).
+ *
+ * On an album (§26) the Visibility mode's Password is ShapedGallery Pro's
+ * (`albumPasswordVisibility`): the field is a `ProSelect` listing Public, Private
+ * and — last, with a PRO pill — Password as a lock in the same list, and the Set
+ * Password field is never drawn. A Pro album already stored as Password is shown as
+ * such, with why visitors see nothing — the server refuses it rather than make it
+ * public — and is never changed unasked.
  */
-import { TextareaControl } from '@wordpress/components';
+import { Notice, TextareaControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import {
 	ChildPanelBody,
@@ -27,6 +34,9 @@ import {
 	SelectField,
 	InputControl,
 } from '@shaped-gallery/components';
+import { ProSelect } from '@shaped-gallery/components/pro';
+import { FEATURE, deniedBy, isLockedValue, scopeOf } from '@shaped-gallery/components/pro/features';
+
 /** Length units offered by the Padding / Margin spacing controls. */
 const SPACING_UNITS = [ 'px', '%', 'em' ];
 
@@ -86,6 +96,17 @@ function GeneralTab( { attributes, setAttributes } ) {
 function VisibilityTab( { attributes, setAttributes } ) {
 	const { advanced = {} } = attributes;
 	const visibility = advanced.visibility || {};
+	const mode = visibility.mode || 'public';
+
+	// An album's Password mode is a Pro feature (§26, `albumPasswordVisibility`); a
+	// gallery's is this build's own and stays as it was.
+	const passwordLocked = isLockedValue( FEATURE.ALBUM_PASSWORD_VISIBILITY, 'password' ) && 'album' === scopeOf( attributes );
+	// A Pro album stored as Password: refused on the page, never turned public.
+	const refused = passwordLocked && FEATURE.ALBUM_PASSWORD_VISIBILITY === deniedBy( attributes );
+
+	const publicMode = { label: __( 'Public', 'easy-lightbox-wp' ), value: 'public' };
+	const passwordMode = { label: __( 'Password', 'easy-lightbox-wp' ), value: 'password' };
+	const privateMode = { label: __( 'Private', 'easy-lightbox-wp' ), value: 'private' };
 
 	// Grouped write: patch a single flag on the nested `visibility` object.
 	const update = ( key, value ) =>
@@ -95,18 +116,33 @@ function VisibilityTab( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			<SelectField
-				label={ __( 'Visibility', 'easy-lightbox-wp' ) }
-				value={ visibility.mode || 'public' }
-				onChange={ ( value ) => update( 'mode', value ) }
-				items={ [
-					{ label: __( 'Public', 'easy-lightbox-wp' ), value: 'public' },
-					{ label: __( 'Password', 'easy-lightbox-wp' ), value: 'password' },
-					{ label: __( 'Private', 'easy-lightbox-wp' ), value: 'private' },
-				] }
-			/>
+			{ passwordLocked ? (
+				// A stored Password stays the field's value — the button says what is
+				// stored — but only Public or Private can be chosen.
+				<ProSelect
+					label={ __( 'Visibility', 'easy-lightbox-wp' ) }
+					value={ mode }
+					options={ [ publicMode, privateMode ] }
+					locked={ [ passwordMode ] }
+					feature={ FEATURE.ALBUM_PASSWORD_VISIBILITY }
+					onChange={ ( value ) => update( 'mode', value ) }
+				/>
+			) : (
+				<SelectField
+					label={ __( 'Visibility', 'easy-lightbox-wp' ) }
+					value={ mode }
+					onChange={ ( value ) => update( 'mode', value ) }
+					items={ [ publicMode, passwordMode, privateMode ] }
+				/>
+			) }
 
-			{ visibility.mode === 'password' && (
+			{ refused && (
+				<Notice status="warning" isDismissible={ false } className="sp-shaped-album-visibility-lock__notice">
+					{ __( 'This album is password protected, and password-protected albums are a ShapedGallery Pro feature, so visitors see nothing in its place. Choose Public or Private, or activate ShapedGallery Pro.', 'easy-lightbox-wp' ) }
+				</Notice>
+			) }
+
+			{ ! passwordLocked && mode === 'password' && (
 				<InputControl
 					label={ __( 'Set Password', 'easy-lightbox-wp' ) }
 					value={ visibility.password || '' }

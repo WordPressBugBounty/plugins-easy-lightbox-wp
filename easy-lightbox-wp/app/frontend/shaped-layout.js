@@ -13,7 +13,7 @@
  *
  * Grid needs no JS (pure CSS Grid).
  */
-import { computeJustified, computeMasonry } from '@shaped-gallery/lib/layout-math';
+import { computeJustified, computeMasonry, justifiedTarget } from '@shaped-gallery/lib/layout-math';
 import { contentHeight, contentWidth, itemFrame, itemInsetY, itemMargin } from '@shaped-gallery/lib/measure';
 import { pickResponsive } from '@shaped-gallery/lib/responsive';
 import { initPagination } from './pagination';
@@ -101,8 +101,14 @@ function applyBand( fig, frame, outer, margin, insetY ) {
 function layoutJustified( box ) {
 	const figs = visibleItems( box );
 	const dims = figs.map( ( f ) => ( { w: +f.dataset.w || 4, h: +f.dataset.h || 3 } ) );
-	// data-row is already the mode-resolved target (SSR applies auto→default).
-	const target = parseInt( box.dataset.row, 10 ) || DEFAULT_ROW_HEIGHT;
+	/*
+	 * Custom is the configured `data-row`; Auto follows the container and the tiles' own
+	 * shape, so a phone gets shorter rows instead of a one-image-per-row list. SSR still writes the
+	 * flat default into `data-row` for Auto, which is why the MODE is read here and
+	 * the number is not trusted blindly. Same resolver the editor preview uses (§18).
+	 */
+	const width = contentWidth( box );
+	const target = justifiedTarget( box.dataset.rowmode, parseInt( box.dataset.row, 10 ) || DEFAULT_ROW_HEIGHT, width, dims );
 	const gh = pickResponsive( box.dataset.gapH, 20 );
 	const gv = pickResponsive( box.dataset.gapV, 20 );
 	// Pin the flex gaps to the exact values fed to the geometry so each row fills
@@ -110,7 +116,7 @@ function layoutJustified( box ) {
 	// only; this makes the row math and the rendered gap agree on tablet/mobile).
 	box.style.columnGap = gh + 'px';
 	box.style.rowGap = gv + 'px';
-	const boxes = computeJustified( dims, contentWidth( box ), target, gh );
+	const boxes = computeJustified( dims, width, target, gh );
 	/*
 	 * The geometry describes each tile's OUTER box, because that is what has to sum
 	 * to the container. `box-sizing: border-box` means `width` excludes the margin,

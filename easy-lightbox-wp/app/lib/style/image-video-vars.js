@@ -47,6 +47,40 @@ function spacing( bundle = {}, device = 'desktop' ) {
 }
 
 /**
+ * Normal's shipped corner radius. Mirrors `AttributeGenerators::corner_radius()`;
+ * `verify-image-video.php` pins the two to the same number, and the stylesheet's
+ * own fallback (`style.scss`) to it as well.
+ *
+ * Hover has no default of its own: unset, it inherits Normal's.
+ *
+ * @type {Object}
+ */
+export const IMAGE_RADIUS_DEFAULT = {
+	value: { top: '4', right: '4', bottom: '4', left: '4' },
+	unit: 'px',
+};
+
+/**
+ * A state's radius bundle as the panel should show it and the canvas should draw it.
+ *
+ * A Normal radius with no corner set takes the default — the mirror of the merge
+ * `GalleryOptions::normalize_image_video()` applies, which is what keeps a gallery
+ * saved under the old bare-unit default from showing 0 in the control while the page
+ * draws the default. An explicit 0 is a value and is kept. Hover is returned as it
+ * is: unset means "follow Normal", and filling it would pin it.
+ *
+ * @param {Object} [bundle] The stored radius bundle.
+ * @param {string} [state]  'normal' | 'hover'.
+ * @return {Object} Bundle to read and draw.
+ */
+export function radiusFor( bundle, state = 'normal' ) {
+	if ( '' !== spacing( bundle || {} ) ) {
+		return bundle;
+	}
+	return 'normal' === state ? IMAGE_RADIUS_DEFAULT : bundle || { unit: 'px' };
+}
+
+/**
  * Add one state's custom properties (border, radius, shadow). None of them is
  * responsive, so each emits once.
  *
@@ -68,7 +102,7 @@ function stateVars( vars, state = {}, suffix = '' ) {
 		}
 	}
 
-	const radius = spacing( state.borderRadius || {} );
+	const radius = spacing( radiusFor( state.borderRadius, suffix ? 'hover' : 'normal' ) );
 	if ( '' !== radius ) {
 		vars[ `--sp-shaped-gallery-iv-radius${ suffix }` ] = radius;
 	}

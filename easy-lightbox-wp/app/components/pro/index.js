@@ -12,4 +12,17 @@ export { default as ProCardBadge } from './ProCardBadge';
 export { default as ProTag } from './ProTag';
 export { default as ProNotice } from './ProNotice';
 export { default as ProPanel } from './ProPanel';
-export { upgradeUrl, openUpgrade, openMediaUpgrade } from './upgrade';
+export { default as ProLock, ProPill, useProLock } from './ProLock';
+export { default as ProSelect } from './ProSelect';
+export { upgradeUrl, albumUpgradeUrl, openUpgrade, openMediaUpgrade } from './upgrade';
+export {
+	FEATURE,
+	isPremium,
+	isLocked,
+	isLockedValue,
+	availableValues,
+	lockedValues,
+	clampAttributes,
+	deniedBy,
+	upsell,
+} from './features';

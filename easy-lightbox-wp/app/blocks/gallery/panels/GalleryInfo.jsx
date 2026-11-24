@@ -21,7 +21,7 @@ import { ShortcodeField } from '@shaped-gallery/components';
  *
  * @return {Object} Payload, or an empty object outside WordPress.
  */
-function payload() {
+export function payload() {
 	return ( typeof window !== 'undefined' && window.shaped_gallery_data ) || {};
 }
 
@@ -99,7 +99,7 @@ export default function GalleryInfo() {
 						{ manageUrl
 							? createInterpolateElement(
 									__(
-										'You can use this shortcode anywhere and manage it from <a>Saved Galleries</a>.',
+										'You can use this shortcode anywhere and manage it from <a>Galleries & Albums</a>.',
 										'easy-lightbox-wp'
 									),
 									{

@@ -24,11 +24,12 @@ import { upgradeUrl } from './tier';
 
 /**
  * @param {Object}  props
- * @param {string}  props.label     Call to action, shown when an upgrade URL exists.
- * @param {boolean} [props.upgrade] Draw the drawer's crowned "Upgrade to Pro" face.
+ * @param {string}  props.label       Call to action, shown when an upgrade URL exists.
+ * @param {boolean} [props.upgrade]   Draw the drawer's crowned "Upgrade to Pro" face.
+ * @param {string}  [props.ariaLabel] The crowned face's accessible name; names a pattern by default.
  * @return {JSX.Element} The locked control.
  */
-export default function LockedCta( { label, upgrade = false } ) {
+export default function LockedCta( { label, upgrade = false, ariaLabel } ) {
 	const url = upgradeUrl();
 
 	if ( ! url ) {
@@ -48,7 +49,7 @@ export default function LockedCta( { label, upgrade = false } ) {
 				target="_blank"
 				rel="noreferrer noopener"
 				// The visible label leads, so a speech user can still say what they see (§14).
-				aria-label={ __( 'Upgrade to Pro to use this pattern', 'easy-lightbox-wp' ) }
+				aria-label={ ariaLabel || __( 'Upgrade to Pro to use this pattern', 'easy-lightbox-wp' ) }
 			>
 				<ProCrownIcon size={ 16 } />
 				{ label }

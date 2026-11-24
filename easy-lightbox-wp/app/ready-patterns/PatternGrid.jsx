@@ -34,17 +34,22 @@ const Skeleton = memo( ( { columns } ) => (
 
 /**
  * @param {Object}   props
- * @param {Array}    props.patterns         The rows to draw, already filtered and
- *                                          sorted by `Library`.
- * @param {string}   props.columns          Column count.
- * @param {boolean}  props.favoritesOnly    Whether the favourites toggle is on —
- *                                          the empty state says a different thing.
- * @param {Array}    props.favorites        Favourited ids as strings.
- * @param {boolean}  props.isLoading        Whether the first load is in flight.
- * @param {number}   props.insertingId      Pattern currently importing.
- * @param {Function} props.onInsert         Insert handler.
- * @param {Function} props.onPreview        Preview handler.
- * @param {Function} props.onToggleFavorite Favourite handler.
+ * @param {Array}    props.patterns           The rows to draw, already filtered and
+ *                                            sorted by `Library`.
+ * @param {string}   props.columns            Column count.
+ * @param {boolean}  props.favoritesOnly      Whether the favourites toggle is on —
+ *                                            the empty state says a different thing.
+ * @param {Array}    props.favorites          Favourited ids as strings.
+ * @param {boolean}  props.isLoading          Whether the first load is in flight.
+ * @param {number}   props.insertingId        Pattern currently importing.
+ * @param {Function} [props.onInsert]         Insert handler; absent for view-only rows.
+ * @param {Function} props.onPreview          Preview handler.
+ * @param {Function} [props.onToggleFavorite] Favourite handler; absent hides the heart.
+ * @param {string}   [props.emptyTitle]       Empty-state heading, replacing the
+ *                                            pattern wording (Album Demos).
+ * @param {string}   [props.emptyBody]        Empty-state line, likewise.
+ * @param {boolean}  [props.stacked]          Draw every card as a stacked album cover.
+ * @param {string}   [props.insertLabel]      The cards' insert button text.
  * @return {JSX.Element} Grid.
  */
 function PatternGrid( {
@@ -57,6 +62,10 @@ function PatternGrid( {
 	onInsert,
 	onPreview,
 	onToggleFavorite,
+	emptyTitle,
+	emptyBody,
+	stacked = false,
+	insertLabel,
 } ) {
 	if ( isLoading ) {
 		return <Skeleton columns={ columns } />;
@@ -66,14 +75,19 @@ function PatternGrid( {
 		return (
 			<div className="sp-shaped-patterns__state">
 				<p className="sp-shaped-patterns__state-title">
-					{ favoritesOnly
-						? __( 'No favourites yet.', 'easy-lightbox-wp' )
-						: __( 'No patterns match those filters.', 'easy-lightbox-wp' ) }
+					{ emptyTitle ||
+						( favoritesOnly
+							? __( 'No favourites yet.', 'easy-lightbox-wp' )
+							: __( 'No patterns match those filters.', 'easy-lightbox-wp' ) ) }
 				</p>
 				<p className="sp-shaped-patterns__state-body">
-					{ favoritesOnly
-						? __( 'Tap the heart on a pattern to keep it here.', 'easy-lightbox-wp' )
-						: __( 'Try a different layout, category or search term.', 'easy-lightbox-wp' ) }
+					{ emptyBody ||
+						( favoritesOnly
+							? __( 'Tap the heart on a pattern to keep it here.', 'easy-lightbox-wp' )
+							: __(
+									'Try a different layout, category or search term.',
+									'easy-lightbox-wp'
+							  ) ) }
 				</p>
 			</div>
 		);
@@ -92,6 +106,8 @@ function PatternGrid( {
 					isFavorite={ favorites.includes( String( pattern.ID ) ) }
 					onToggleFavorite={ onToggleFavorite }
 					isLocked={ isLocked( pattern ) }
+					isStacked={ stacked }
+					insertLabel={ insertLabel }
 				/>
 			) ) }
 		</div>

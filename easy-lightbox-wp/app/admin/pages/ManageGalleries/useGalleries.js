@@ -1,10 +1,16 @@
 /**
- * Manage Galleries data layer — one hook owning the list query and its mutations.
+ * Galleries & Albums data layer — one hook owning the list query and its mutations.
  *
  * Kept out of the components so the screen stays declarative and the request
  * bookkeeping (stale-response guarding, page clamping after a delete) lives in one
- * testable place. Every call goes to `shaped-gallery/v1/galleries`, which is
- * `can_manage()`-gated server-side; nothing here decides permissions.
+ * testable place. Every call goes to `shaped-gallery/v1/galleries` (or `/albums`,
+ * Create Album's route), which is `can_manage()`-gated server-side; nothing here
+ * decides permissions.
+ *
+ * `kind` filters the list to galleries or albums on the server (§26); `kinds` are
+ * the per-kind totals the tabs show, unfiltered by search, and what the Trash holds.
+ * `view` is the list or its Trash — ShapedGallery Pro's view, query args and refresh
+ * rules, so a link or a habit carries over between the builds.
  */
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
@@ -20,6 +26,77 @@ const BASE = 'shaped-gallery/v1/galleries';
 export const PER_PAGE = 20;
 
 /**
+ * Query arg opening a status view (PHP `Dashboard::STATUS_ARG`); its one value is the
+ * Trash (`Dashboard::STATUS_TRASH`). The list itself is named by no value.
+ *
+ * @type {string}
+ */
+export const STATUS_ARG = 'sg_status';
+
+/**
+ * Query arg naming the posts just moved to the Trash from their editor
+ * (PHP `Dashboard::TRASHED_ARG`), comma-separated.
+ *
+ * @type {string}
+ */
+export const TRASHED_ARG = 'sg_trashed';
+
+/**
+ * The view a URL asks for.
+ *
+ * @param {string} search `location.search`.
+ * @return {string} `trash` or `list`.
+ */
+export function viewFromSearch( search ) {
+	return 'trash' === new URLSearchParams( search ).get( STATUS_ARG ) ? 'trash' : 'list';
+}
+
+/**
+ * The same URL, naming `view` — the list by naming none.
+ *
+ * @param {string} href Absolute URL.
+ * @param {string} view `trash` or `list`.
+ * @return {string} URL.
+ */
+export function urlWithView( href, view ) {
+	const url = new URL( href );
+	if ( 'trash' === view ) {
+		url.searchParams.set( STATUS_ARG, 'trash' );
+	} else {
+		url.searchParams.delete( STATUS_ARG );
+	}
+	return url.toString();
+}
+
+/**
+ * The posts a URL says were just moved to the Trash: positive ids, once each, at
+ * most 100 (the bulk route's own cap).
+ *
+ * @param {string} search `location.search`.
+ * @return {Array<number>} Ids.
+ */
+export function trashedFromSearch( search ) {
+	const raw = new URLSearchParams( search ).get( TRASHED_ARG ) || '';
+	const ids = raw
+		.split( ',' )
+		.map( ( part ) => ( /^\d+$/.test( part.trim() ) ? Number( part.trim() ) : 0 ) )
+		.filter( ( id ) => id > 0 );
+	return [ ...new Set( ids ) ].slice( 0, 100 );
+}
+
+/**
+ * The same URL without the just-trashed ids, so a reload does not say it again.
+ *
+ * @param {string} href Absolute URL.
+ * @return {string} URL.
+ */
+export function urlWithoutTrashed( href ) {
+	const url = new URL( href );
+	url.searchParams.delete( TRASHED_ARG );
+	return url.toString();
+}
+
+/**
  * List + mutate the stored galleries.
  *
  * @return {Object} List state and actions.
@@ -27,6 +104,12 @@ export const PER_PAGE = 20;
 export default function useGalleries() {
 	const [ page, setPageState ] = useState( 1 );
 	const [ search, setSearchState ] = useState( '' );
+	const [ kind, setKindState ] = useState( '' );
+	// The list (its tabs) or the Trash.
+	const [ view, setViewState ] = useState( () =>
+		'undefined' === typeof window ? 'list' : viewFromSearch( window.location.search )
+	);
+	const [ kinds, setKinds ] = useState( { gallery: 0, album: 0, trash: 0 } );
 	const [ items, setItems ] = useState( [] );
 	const [ total, setTotal ] = useState( 0 );
 	const [ totalAll, setTotalAll ] = useState( 0 );
@@ -47,7 +130,14 @@ export default function useGalleries() {
 		setError( false );
 
 		return apiFetch( {
-			path: addQueryArgs( BASE, { page, per_page: PER_PAGE, search } ),
+			path: addQueryArgs( BASE, {
+				page,
+				per_page: PER_PAGE,
+				search,
+				// The Trash holds both kinds in one list.
+				kind: 'trash' === view ? '' : kind,
+				status: 'trash' === view ? 'trash' : '',
+			} ),
 		} )
 			.then( ( response ) => {
 				if ( ticket !== ticketRef.current ) {
@@ -56,6 +146,11 @@ export default function useGalleries() {
 				setItems( Array.isArray( response?.items ) ? response.items : [] );
 				setTotal( Number( response?.total || 0 ) );
 				setTotalPages( Number( response?.totalPages || 0 ) );
+				setKinds( {
+					gallery: Number( response?.kinds?.gallery || 0 ),
+					album: Number( response?.kinds?.album || 0 ),
+					trash: Number( response?.kinds?.trash || 0 ),
+				} );
 				/*
 				 * `totalAll` ignores the search term, which is the whole point: the
 				 * screen chooses between its empty-state banner and the table on
@@ -81,7 +176,28 @@ export default function useGalleries() {
 					setLoading( false );
 				}
 			} );
-	}, [ page, search ] );
+	}, [ page, search, kind, view ] );
+
+	/*
+	 * The current query's load, for work that finishes after the render it started
+	 * in. A mutation, Empty Trash, and an Undo kept in a notice all refresh the list
+	 * once they are done; by then the user may have switched tab, page, search or
+	 * view, and the `load` their render captured still asks for the old query — whose
+	 * answer, being the newest ticket, would overwrite the table under the new view.
+	 * Assigned before the effect below, so a refresh never reads a load older than
+	 * the one on screen.
+	 */
+	const loadRef = useRef( load );
+	useEffect( () => {
+		loadRef.current = load;
+	}, [ load ] );
+
+	/**
+	 * Refresh the list as it is on screen now, whenever this is called.
+	 *
+	 * @return {Promise} The load.
+	 */
+	const reload = useCallback( () => loadRef.current(), [] );
 
 	useEffect( () => {
 		load();
@@ -103,6 +219,22 @@ export default function useGalleries() {
 
 	const setPage = useCallback( ( value ) => setPageState( Math.max( 1, Number( value ) || 1 ) ), [] );
 
+	// A new tab is a new list, from its first page.
+	const setKind = useCallback( ( value ) => {
+		setKindState( 'gallery' === value || 'album' === value ? value : '' );
+		setPageState( 1 );
+	}, [] );
+
+	// The Trash and the list are different lists: each starts at page one, unsearched.
+	// Replaced, not pushed: Back leaves the screen rather than stepping between them.
+	const setView = useCallback( ( value ) => {
+		const next = 'trash' === value ? 'trash' : 'list';
+		setViewState( next );
+		setSearchState( '' );
+		setPageState( 1 );
+		window.history.replaceState( window.history.state, '', urlWithView( window.location.href, next ) );
+	}, [] );
+
 	/**
 	 * Run a mutation, then refresh the list.
 	 *
@@ -114,15 +246,10 @@ export default function useGalleries() {
 			setBusy( true );
 
 			return apiFetch( request )
-				.then( ( response ) => load().then( () => response ) )
+				.then( ( response ) => reload().then( () => response ) )
 				.finally( () => setBusy( false ) );
 		},
-		[ load ]
-	);
-
-	const remove = useCallback(
-		( id ) => mutate( { path: `${ BASE }/${ Number( id ) }`, method: 'DELETE' } ),
-		[ mutate ]
+		[ reload ]
 	);
 
 	const duplicate = useCallback(
@@ -130,6 +257,33 @@ export default function useGalleries() {
 		[ mutate ]
 	);
 
+	/**
+	 * Create an album of saved galleries, in the order given (`POST /albums`).
+	 *
+	 * @param {Object}        args
+	 * @param {string}        args.title     Album name ('' for the server's default).
+	 * @param {Array<number>} args.galleries Gallery ids.
+	 * @return {Promise<Object>} `{ id, shortcode, item }`.
+	 */
+	const createAlbum = useCallback(
+		( { title, galleries } ) =>
+			mutate( {
+				path: 'shaped-gallery/v1/albums',
+				method: 'POST',
+				data: { title, galleries: galleries.map( Number ) },
+			} ),
+		[ mutate ]
+	);
+
+	/**
+	 * One action on a set of rows (`POST /galleries/bulk`): `trash`, `restore`,
+	 * `delete` (for good) or `duplicate`. A single row goes the same way, so one
+	 * route answers every Delete, Restore and Undo.
+	 *
+	 * @param {string}        action Action.
+	 * @param {Array<number>} ids    Post ids.
+	 * @return {Promise<Object>} `{ action, done, failed, deleted }`.
+	 */
 	const bulk = useCallback(
 		( action, ids ) =>
 			mutate( {
@@ -140,23 +294,77 @@ export default function useGalleries() {
 		[ mutate ]
 	);
 
+	/**
+	 * Empty the Trash: the server deletes in batches, so ask again while it says more
+	 * remain — and stop if a round deleted nothing, so a post the server cannot delete
+	 * never loops. The list is refreshed once, at the end.
+	 *
+	 * @return {Promise<number>} How many were deleted.
+	 */
+	const emptyTrash = useCallback( async () => {
+		setBusy( true );
+		let deleted = 0;
+		try {
+			for ( ;; ) {
+				const response = await apiFetch( { path: `${ BASE }/trash`, method: 'DELETE' } );
+				const round = Array.isArray( response?.deleted ) ? response.deleted.length : 0;
+				deleted += round;
+				if ( ! response?.remaining || ! round ) {
+					break;
+				}
+			}
+		} finally {
+			await reload();
+			setBusy( false );
+		}
+		return deleted;
+	}, [ reload ] );
+
+	/**
+	 * The rows for some posts, whatever their status — how the screen names posts
+	 * trashed from their own editor. A read, so it never touches the busy state.
+	 *
+	 * @param {Array<number>} ids Post ids.
+	 * @return {Promise<Array<Object>>} Rows.
+	 */
+	const rowsOf = useCallback(
+		( ids ) =>
+			ids.length
+				? apiFetch( { path: addQueryArgs( BASE, { include: ids.map( Number ) } ) } ).then( ( response ) =>
+					Array.isArray( response?.items ) ? response.items : []
+				)
+				: Promise.resolve( [] ),
+		[]
+	);
+
 	return {
 		items,
 		total,
 		totalAll,
-		/** Whether the site has any saved gallery at all, search notwithstanding. */
-		hasAny: totalAll > 0,
+		/**
+		 * Whether the site has any saved gallery or album at all, search and tab
+		 * notwithstanding: an empty Albums tab is the table's own empty row, not the
+		 * first-run banner — the Trash included, so it stays reachable.
+		 */
+		hasAny: totalAll > 0 || kinds.gallery + kinds.album + kinds.trash > 0,
 		totalPages,
 		page,
 		search,
+		kind,
+		kinds,
 		loading,
 		error,
 		busy,
 		setPage,
 		setSearch,
-		reload: load,
-		remove,
+		setKind,
+		view,
+		setView,
+		reload,
 		duplicate,
 		bulk,
+		emptyTrash,
+		rowsOf,
+		createAlbum,
 	};
 }

@@ -22,6 +22,7 @@
  * - Emits `sp-shaped-gallery:page-loaded` / `sp-shaped-gallery:pagination-done` on the
  *   box so add-ons can react to loaded content.
  */
+import { withQuery } from '@shaped-gallery/lib/ajax-window';
 import { deviceKey } from '@shaped-gallery/lib/responsive';
 
 /** Localized config (REST endpoint + nonce + live-region strings). */
@@ -111,7 +112,7 @@ function requestUrl( ctx, galleryId, offset, device, seed = 0 ) {
 	if ( seed ) {
 		params.set( 'seed', String( seed ) );
 	}
-	return `${ CFG.restUrl }?${ params.toString() }`;
+	return withQuery( CFG.restUrl, params );
 }
 
 /**

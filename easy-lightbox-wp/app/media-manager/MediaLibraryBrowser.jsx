@@ -3,12 +3,48 @@
  * `GET /shaped-gallery/v1/media` (provider/type/month/search), renders the
  * selectable card grid, and paginates client-stop (load until a page returns
  * fewer than per_page). Replaces the native wp.media frame for browsing.
+ *
+ * A page that is loading draws as placeholder tiles in the grid itself — the
+ * tiles' own size and name strip, a light sweeping across them — rather than a
+ * spinner under it: a fresh query opens on a row of them, and Load more adds a
+ * row after the tiles already shown, where the page will land. They are hidden
+ * from assistive tech; the live region says the grid is loading.
  */
 import { __, sprintf, _n } from '@wordpress/i18n';
-import { Spinner } from '@wordpress/components';
 import MediaCard from './MediaCard';
 import useMediaLibrary from './useMediaLibrary';
 import { isSelected, resolveSelection } from './selection';
+
+/*
+ * Placeholders while a page loads: one row, not a page. How many items the answer
+ * holds is unknown until it arrives, and a guess past one row over-promises on a
+ * small library — a Videos tab of four opened on twenty-four tiles. A seen query
+ * never shows them at all: the module cache paints it at once.
+ *
+ * - A fresh query: the grid holds nothing else, so CSS clips them to the columns
+ *   that fit (`is-loading`). Enough for the widest row, then: the block's media
+ *   window fits seven, New Gallery six, a wide screen more, and each shows a full
+ *   row with nothing spilling onto a second.
+ * - Load more: they follow the tiles already shown and cannot be clipped without
+ *   hiding those, so one row at the usual six columns.
+ */
+const SKELETONS_FIRST = 12;
+const SKELETONS_MORE = 6;
+
+/**
+ * Placeholder tiles, inert: no role, no focus, no pointer.
+ *
+ * @param {Object} props
+ * @param {number} props.count How many.
+ * @return {Array<JSX.Element>} Tiles.
+ */
+function SkeletonTiles( { count } ) {
+	return Array.from( { length: count }, ( _, index ) => (
+		<div key={ `skeleton-${ index }` } className="sp-shaped-gallery-mediacard is-skeleton" aria-hidden="true">
+			<span className="sp-shaped-gallery-mediacard__name" />
+		</div>
+	) );
+}
 
 /**
  * @param {Object}           props
@@ -54,11 +90,12 @@ export default function MediaLibraryBrowser( {
 		<div className="sp-shaped-gallery-media-modal__browser">
 			{ error && <p className="sp-shaped-gallery-browser__error">{ error }</p> }
 
-			{ ! error && media.length > 0 && (
+			{ ! error && ( media.length > 0 || loading ) && (
 				<div
-					className="sp-shaped-gallery-mediagrid2"
+					className={ `sp-shaped-gallery-mediagrid2${ loading && ! media.length ? ' is-loading' : '' }` }
 					role="group"
 					aria-label={ __( 'Media library', 'easy-lightbox-wp' ) }
+					aria-busy={ loading }
 				>
 					{ media.map( ( item ) => (
 						<MediaCard
@@ -70,12 +107,7 @@ export default function MediaLibraryBrowser( {
 							onActivate={ onActivate }
 						/>
 					) ) }
-				</div>
-			) }
-
-			{ loading && (
-				<div className="sp-shaped-gallery-browser__loading">
-					<Spinner />
+					{ loading && <SkeletonTiles count={ media.length ? SKELETONS_MORE : SKELETONS_FIRST } /> }
 				</div>
 			) }
 
@@ -92,11 +124,13 @@ export default function MediaLibraryBrowser( {
 			) }
 
 			<div className="screen-reader-text" aria-live="polite">
-				{ sprintf(
-					/* translators: %d: number of media items shown. */
-					_n( '%d item shown', '%d items shown', media.length, 'easy-lightbox-wp' ),
-					media.length
-				) }
+				{ loading
+					? __( 'Loading media…', 'easy-lightbox-wp' )
+					: sprintf(
+						/* translators: %d: number of media items shown. */
+						_n( '%d item shown', '%d items shown', media.length, 'easy-lightbox-wp' ),
+						media.length
+					) }
 			</div>
 		</div>
 	);

@@ -20,6 +20,12 @@
  * - Per-key request de-duplication replaces the old `requestRef` stale-guard:
  *   a superseded response still safely writes its OWN key's bucket (keys never
  *   cross-contaminate) but only the current key touches loading/UI.
+ * - A page answered across an invalidation of its provider is NOT written: it
+ *   predates the change, and page 1 is asked for again (`generations`). The media
+ *   window opens on this grid and an upload is one tab away, so a request still on
+ *   the wire when the upload lands is the ordinary case on a slow site, not an
+ *   edge — and writing its answer put a cached page without the upload in front of
+ *   the hand-off, the upload selected and nowhere in the grid.
  */
 import { useEffect, useReducer, useRef, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
@@ -54,6 +60,25 @@ const inflight = new Map();
  * @type {Set<Function>}
  */
 const listeners = new Set();
+
+/**
+ * Invalidations so far, per provider. A fetch notes its provider's count when it
+ * goes out; a different count when it answers means the library changed while it
+ * was on the wire, and invalidating an empty cache could not have reached it.
+ *
+ * @type {Map<string, number>}
+ */
+const generations = new Map();
+
+/**
+ * A provider's invalidation count.
+ *
+ * @param {string} provider Provider id.
+ * @return {number} Count.
+ */
+function generationOf( provider ) {
+	return generations.get( provider ) || 0;
+}
 
 /** Stable empty list so an empty render doesn't churn a new array identity. */
 const EMPTY = [];
@@ -127,6 +152,7 @@ function fetchInto( key, params, page, replace ) {
 	if ( inflight.has( dedupKey ) ) {
 		return inflight.get( dedupKey );
 	}
+	const sentAt = generationOf( params.provider );
 	const promise = apiFetch( {
 		path: addQueryArgs( '/shaped-gallery/v1/media', {
 			...params,
@@ -135,6 +161,12 @@ function fetchInto( key, params, page, replace ) {
 		} ),
 	} )
 		.then( ( results ) => {
+			if ( generationOf( params.provider ) !== sentAt ) {
+				// Answered across an invalidation: this page predates the change.
+				// Page 1 again, chained, so whoever awaits this one waits for that.
+				inflight.delete( dedupKey );
+				return fetchInto( key, params, 1, true );
+			}
 			const list = Array.isArray( results ) ? results : [];
 			const prev = replace ? [] : cache.get( key )?.items || [];
 			let items = replace ? list : [ ...prev, ...list ];
@@ -218,6 +250,8 @@ function patchItemInCache( id, next ) {
  * @return {void}
  */
 export function invalidateProvider( provider ) {
+	// Counted even when no bucket is held: a page on the wire is the one that must hear.
+	generations.set( provider, generationOf( provider ) + 1 );
 	let changed = false;
 	cache.forEach( ( _entry, key ) => {
 		// key = version|provider|type|month|search

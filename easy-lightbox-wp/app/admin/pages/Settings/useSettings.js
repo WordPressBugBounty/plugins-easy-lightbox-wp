@@ -46,10 +46,31 @@ export const SETTINGS_DEFAULTS = {
 	browserCaching: true,
 	debugPerformance: false,
 	retinaImages: true,
+	liveChatSupport: true,
 };
 
 /** @type {?Object} Survives a panel unmount; see the note above. */
 let cache = null;
+
+/** @type {Set<Function>} Listeners told about every confirmed save. */
+const savedListeners = new Set();
+
+/**
+ * Be told whenever a save is confirmed by the server.
+ *
+ * For the parts of the dashboard that live OUTSIDE the Settings screen but act on a
+ * setting — the support bubble acting on Live Chat Support. Their copy of the value
+ * comes from the page-load config, so without this a saved change would only show
+ * after a reload. They receive the server's answer, never the draft, so an unsaved
+ * edit cannot leak out of the screen.
+ *
+ * @param {Function} listener Called with the confirmed settings object.
+ * @return {Function} Unsubscribe.
+ */
+export function subscribeSaved( listener ) {
+	savedListeners.add( listener );
+	return () => savedListeners.delete( listener );
+}
 
 /**
  * The patch that restores a panel's own rows to the plugin's shipped defaults.
@@ -247,6 +268,7 @@ export default function useSettings( settings, ownKeys ) {
 			cache = { saved: confirmed, draft: nextDraft };
 			setSaved( confirmed );
 			setDraft( nextDraft );
+			savedListeners.forEach( ( listener ) => listener( confirmed ) );
 			report( { type: 'success', message: __( 'Settings saved.', 'easy-lightbox-wp' ) } );
 		} catch ( error ) {
 			report( {

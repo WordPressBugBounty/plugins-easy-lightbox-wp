@@ -68,8 +68,8 @@ class Menu {
 		// since removing it from the list entirely brings the duplicate back.
 		add_submenu_page(
 			self::SLUG,
-			__( 'Saved Galleries', 'easy-lightbox-wp' ),
-			__( 'Saved Galleries', 'easy-lightbox-wp' ),
+			DashboardConfig::manage_label(),
+			DashboardConfig::manage_label(),
 			self::CAPABILITY,
 			self::SLUG,
 			array( $this, 'render_dashboard' )
