@@ -11,9 +11,17 @@
  * the switch it stands for — off, a PRO pill, the map's upgrade card on hover,
  * focus or click — and never written. A Pro album's stored `stacked: true` is kept as it is and drawn
  * flat, by the server and the canvas alike.
+ *
+ * On a placement, the album's name comes first. It is what a visitor reads on the
+ * way back from one of its galleries ("Back to Summer album"), and a placement has
+ * no other place to change it. It sat at the top of the sidebar, between the block
+ * card and the panels, where a field set once took the space the settings need;
+ * here it sits with the album's other settings, as in Pro. The album's own editor
+ * has core's title for it, so there `name` is omitted and no field shows.
  */
+import { decodeEntities } from '@wordpress/html-entities';
 import { __ } from '@wordpress/i18n';
-import { ChildPanelBody, Toggle } from '@shaped-gallery/components';
+import { ChildPanelBody, InputControl, Toggle } from '@shaped-gallery/components';
 import { ProLock } from '@shaped-gallery/components/pro';
 import { FEATURE, isLocked } from '@shaped-gallery/components/pro/features';
 
@@ -21,9 +29,11 @@ import { FEATURE, isLocked } from '@shaped-gallery/components/pro/features';
  * @param {Object}   props
  * @param {Object}   props.attributes    Block attributes.
  * @param {Function} props.setAttributes setAttributes.
+ * @param {?Object}  [props.name]        The album's name, on a placement:
+ *                                       `{ value, onChange }`. Omitted: no field.
  * @return {JSX.Element} Panel.
  */
-export default function AlbumSettings( { attributes, setAttributes } ) {
+export default function AlbumSettings( { attributes, setAttributes, name = null } ) {
 	const content = attributes.content || {};
 	const album = attributes.album || {};
 
@@ -31,6 +41,17 @@ export default function AlbumSettings( { attributes, setAttributes } ) {
 
 	return (
 		<ChildPanelBody title={ __( 'Album Settings', 'easy-lightbox-wp' ) } initialOpen={ false }>
+			{ name && (
+				<InputControl
+					label={ __( 'Album name', 'easy-lightbox-wp' ) }
+					// A post title is stored with its entities ("Nature &amp; Wildlife"),
+					// as core's own title field holds it; shown as it reads.
+					value={ decodeEntities( name.value || '' ) }
+					placeholder={ __( 'Untitled Album', 'easy-lightbox-wp' ) }
+					help={ __( 'Visitors see it in the link back to the album.', 'easy-lightbox-wp' ) }
+					onChange={ ( value ) => name.onChange( value ?? '' ) }
+				/>
+			) }
 			<Toggle
 				label={ __( 'Show photo count', 'easy-lightbox-wp' ) }
 				checked={ !! content.imageMeta }

@@ -385,6 +385,10 @@ class GalleryCache {
 			 * something this button can actually reach.
 			 */
 			'shaped_gallery_patterns_',
+
+			// The dashboard's changelog: WordPress.org's copy, refetched on the next
+			// open, so clearing it shows a just-published release's notes at once.
+			\ShapedPlugin\ShapedGallery\Admin\Changelog::TRANSIENT,
 		);
 	}
 

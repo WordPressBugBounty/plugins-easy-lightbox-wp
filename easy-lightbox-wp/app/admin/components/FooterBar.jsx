@@ -10,6 +10,7 @@
  * admin page already has one, and a second would make the landmark ambiguous. It sits
  * outside `<main>` so route changes never move focus into it.
  */
+import { createInterpolateElement } from '@wordpress/element';
 import {
 	HeartIcon,
 	LinkedInIcon,
@@ -19,6 +20,7 @@ import {
 	YouTubeIcon,
 } from '@shaped-gallery/icons';
 import { useConfig } from '../ConfigContext';
+import { legacyCredit } from '../utils/legacy-copy';
 
 /**
  * `socials[].id` ⇒ glyph. An unknown id renders no icon rather than a broken one, so
@@ -40,24 +42,46 @@ const SOCIAL_ICONS = {
 export default function FooterBar() {
 	const { footer } = useConfig();
 	const socials = footer?.socials || [];
+	// A pre-1.1.1 filter's three-piece credit (utils/legacy-copy.js), drawn as it was.
+	const legacy = legacyCredit( footer );
 
-	if ( ! footer?.creditLinkLabel && ! socials.length ) {
+	if ( ! footer?.credit && ! legacy && ! socials.length ) {
 		return null;
 	}
 
 	return (
 		<footer className="sp-shaped-gallery-dash__footer">
 			<div className="sp-shaped-gallery-dash-footer">
-				<p className="sp-shaped-gallery-dash-footer__credit">
-					{ footer.creditPrefix }{ ' ' }
-					<span className="sp-shaped-gallery-dash-footer__heart" aria-hidden="true">
-						<HeartIcon />
-					</span>{ ' ' }
-					{ footer.creditMiddle }{ ' ' }
-					<a href={ footer.creditLinkUrl } target="_blank" rel="noreferrer">
-						{ footer.creditLinkLabel }
-					</a>
-				</p>
+				{ /*
+				 * One translated sentence (DashboardConfig::footer()), so a translator can
+				 * move the heart and the link; text stays text, and only these two tags
+				 * become elements.
+				 */ }
+				{ legacy && (
+					<p className="sp-shaped-gallery-dash-footer__credit">
+						{ legacy.prefix }{ ' ' }
+						<span className="sp-shaped-gallery-dash-footer__heart" aria-hidden="true">
+							<HeartIcon />
+						</span>{ ' ' }
+						{ legacy.middle }{ ' ' }
+						<a href={ footer.creditLinkUrl } target="_blank" rel="noreferrer">
+							{ legacy.label }
+						</a>
+					</p>
+				) }
+				{ ! legacy && footer?.credit && (
+					<p className="sp-shaped-gallery-dash-footer__credit">
+						{ createInterpolateElement( footer.credit, {
+							heart: (
+								<span className="sp-shaped-gallery-dash-footer__heart" aria-hidden="true">
+									<HeartIcon />
+								</span>
+							),
+							// eslint-disable-next-line jsx-a11y/anchor-has-content -- the sentence fills it.
+							link: <a href={ footer.creditLinkUrl } target="_blank" rel="noreferrer" />,
+						} ) }
+					</p>
+				) }
 
 				{ !! socials.length && (
 					<div className="sp-shaped-gallery-dash-footer__social">

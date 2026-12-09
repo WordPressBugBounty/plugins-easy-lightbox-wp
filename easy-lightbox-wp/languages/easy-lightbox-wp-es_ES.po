@@ -1,0 +1,4540 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ShapedGallery 1.2.5\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easy-lightbox-wp\n"
+"Last-Translator: ShapedPlugin LLC <support@shapedplugin.com>\n"
+"Language-Team: Spanish (Spain)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-08T11:20:05+00:00\n"
+"PO-Revision-Date: 2026-12-08 11:43+0000\n"
+"Language: es_ES\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: easy-lightbox-wp\n"
+
+#. Plugin Name of the plugin
+#: plugin-main.php
+#: src/Admin/DashboardConfig.php:134
+#: src/Admin/Menu.php:54
+#: src/Admin/Menu.php:55
+#: src/Blocks/BlocksInit.php:78
+#: src/Core/PostType.php:217
+#: src/Integrations/BeaverGalleryModule.php:35
+#: src/Integrations/BeaverGalleryModule.php:37
+#: src/Integrations/BricksGalleryElement.php:55
+#: src/Integrations/DiviGalleryModule.php:66
+#: src/Integrations/ElementorGalleryWidget.php:48
+#: src/Integrations/ElementorIntegration.php:81
+#: src/Integrations/OxygenGalleryElement.php:32
+#: src/Integrations/WPBakeryIntegration.php:90
+#: src/Integrations/WPBakeryIntegration.php:93
+#: app/admin/components/HeaderBar.jsx:27
+#: app/admin/components/TabNav.jsx:68
+#: app/picker/LayoutPicker.jsx:50
+msgid "ShapedGallery"
+msgstr "ShapedGallery"
+
+#. Plugin URI of the plugin
+#: plugin-main.php
+msgid "https://shapedgallery.com/"
+msgstr "https://shapedgallery.com/"
+
+#. Description of the plugin
+#: plugin-main.php
+msgid "Create responsive image, photo and video galleries with justified, grid and masonry layouts, one-click Ready Patterns and a built-in lightbox."
+msgstr "Crea galerías adaptables de imágenes, fotos y vídeos con diseños justificado, cuadrícula y masonry, patrones prediseñados con un clic y un lightbox integrado."
+
+#. Author of the plugin
+#: plugin-main.php
+msgid "ShapedPlugin"
+msgstr "ShapedPlugin"
+
+#. Author URI of the plugin
+#: plugin-main.php
+msgid "https://shapedplugin.com"
+msgstr "https://shapedplugin.com"
+
+#: plugin-main.php:62
+msgid "ShapedGallery requires PHP 8.1 or higher. Please upgrade PHP to use this plugin."
+msgstr "ShapedGallery necesita PHP 8.1 o superior. Actualiza PHP para usar este plugin."
+
+#: src/Admin/Admin.php:167
+msgid "Getting Started"
+msgstr "Primeros pasos"
+
+#: src/Admin/Admin.php:180
+msgid "Go Pro"
+msgstr "Hazte Pro"
+
+#. translators: %d: discount percentage for new customers, e.g. 75.
+#: src/Admin/Admin.php:221
+#: app/components/pro/ProNotice.jsx:101
+#, php-format,js-format
+msgid "Up to %d%% off"
+msgstr "Hasta un %d%% de descuento"
+
+#: src/Admin/DashboardConfig.php:149
+#: app/admin/pages/ManageGalleries/index.jsx:435
+#: app/admin/pages/ManageGalleries/TrashBar.jsx:28
+#: app/admin/routes.js:31
+msgid "Galleries & Albums"
+msgstr "Galerías y álbumes"
+
+#: src/Admin/DashboardConfig.php:150
+#: app/admin/pages/ManageGalleries/index.jsx:131
+msgid "Galleries"
+msgstr "Galerías"
+
+#: src/Admin/DashboardConfig.php:162
+#: src/Admin/Menu.php:99
+#: src/Admin/Menu.php:100
+#: app/admin/pages/GettingStarted/index.jsx:38
+#: app/admin/routes.js:30
+msgid "Dashboard"
+msgstr "Escritorio"
+
+#: src/Admin/DashboardConfig.php:174
+#: src/Admin/DashboardConfig.php:352
+#: src/Admin/Menu.php:108
+#: src/Admin/Menu.php:109
+#: app/admin/pages/Settings/index.jsx:94
+#: app/admin/routes.js:32
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:252
+#: app/blocks/gallery/panels/ContentSettings.jsx:346
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:275
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/Admin/DashboardConfig.php:179
+#: src/Admin/Menu.php:119
+#: src/Admin/Menu.php:120
+#: app/admin/pages/AboutUs/index.jsx:66
+#: app/admin/routes.js:33
+msgid "About Us"
+msgstr "Sobre nosotros"
+
+#: src/Admin/DashboardConfig.php:253
+#: app/admin/pages/ManageGalleries/index.jsx:468
+msgid "Create Reusable Saved Galleries"
+msgstr "Crea galerías guardadas reutilizables"
+
+#: src/Admin/DashboardConfig.php:254
+msgid "Build a gallery once and reuse it anywhere with a shortcode — pages, posts, widgets, or page builders like Elementor and Divi."
+msgstr "Crea una galería una vez y reutilízala en cualquier sitio con un shortcode: páginas, entradas, widgets o maquetadores como Elementor y Divi."
+
+#: src/Admin/DashboardConfig.php:255
+#: app/admin/pages/ManageGalleries/index.jsx:483
+msgid "Create a Saved Gallery"
+msgstr "Crear una galería guardada"
+
+#: src/Admin/DashboardConfig.php:257
+msgid "A grid of sample gallery photos with a shortcode tag"
+msgstr "Una cuadrícula de fotos de galería de ejemplo con una etiqueta de shortcode"
+
+#: src/Admin/DashboardConfig.php:259
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:190
+msgid "Search.."
+msgstr "Buscar..."
+
+#: src/Admin/DashboardConfig.php:260
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:184
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:593
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:600
+msgid "Search galleries"
+msgstr "Buscar galerías"
+
+#: src/Admin/DashboardConfig.php:261
+msgid "Bulk Action"
+msgstr "Acción en lote"
+
+#: src/Admin/DashboardConfig.php:262
+msgid "Apply"
+msgstr "Aplicar"
+
+#: src/Admin/DashboardConfig.php:272
+#: src/Admin/DashboardConfig.php:298
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:59
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:83
+msgid "Move to Trash"
+msgstr "Mover a la papelera"
+
+#: src/Admin/DashboardConfig.php:276
+#: src/Admin/DashboardConfig.php:299
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:62
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:61
+msgid "Restore"
+msgstr "Restaurar"
+
+#: src/Admin/DashboardConfig.php:280
+#: src/Admin/DashboardConfig.php:300
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:61
+#: app/admin/pages/ManageGalleries/index.jsx:355
+#: app/admin/pages/ManageGalleries/index.jsx:611
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:70
+msgid "Delete Permanently"
+msgstr "Borrar permanentemente"
+
+#: src/Admin/DashboardConfig.php:284
+#: src/Admin/DashboardConfig.php:296
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:208
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:217
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:121
+msgid "Duplicate"
+msgstr "Duplicar"
+
+#: src/Admin/DashboardConfig.php:287
+#: src/Admin/Menu.php:85
+#: src/Admin/Menu.php:86
+#: src/Core/PostType.php:219
+#: src/Core/PostType.php:220
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:67
+msgid "Add New Gallery"
+msgstr "Añadir nueva galería"
+
+#: src/Admin/DashboardConfig.php:289
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:129
+#: app/blocks/gallery/album/EditAlbumModal.jsx:272
+#: app/media-manager/AttachmentDetails.jsx:188
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:146
+msgid "Title"
+msgstr "Título"
+
+#: src/Admin/DashboardConfig.php:290
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:244
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:130
+#: app/blocks/gallery/document-panel.jsx:81
+#: app/components/shortcodeField/index.jsx:102
+msgid "Shortcode"
+msgstr "Shortcode"
+
+#: src/Admin/DashboardConfig.php:291
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:131
+msgid "Date"
+msgstr "Fecha"
+
+#: src/Admin/DashboardConfig.php:292
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:132
+#: app/blocks/gallery/album/AlbumWindow.jsx:96
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:25
+#: app/media-manager/MediaSidebar.jsx:82
+msgid "Actions"
+msgstr "Acciones"
+
+#: src/Admin/DashboardConfig.php:295
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:195
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:202
+msgid "Edit"
+msgstr "Editar"
+
+#: src/Admin/DashboardConfig.php:297
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:60
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:83
+msgid "Delete"
+msgstr "Borrar"
+
+#: src/Admin/DashboardConfig.php:312
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:125
+msgid "Select all galleries"
+msgstr "Seleccionar todas las galerías"
+
+#: src/Admin/DashboardConfig.php:313
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:50
+msgid "(no title)"
+msgstr "(sin título)"
+
+#: src/Admin/DashboardConfig.php:314
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:249
+#: app/blocks/gallery/album/ReferenceInfo.jsx:158
+#: app/blocks/gallery/document-panel.jsx:90
+#: app/blocks/gallery/panels/GalleryInfo.jsx:119
+#: app/components/shortcodeField/index.jsx:103
+msgid "Copy shortcode"
+msgstr "Copiar shortcode"
+
+#: src/Admin/DashboardConfig.php:315
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:250
+#: app/blocks/gallery/album/ReferenceInfo.jsx:159
+#: app/blocks/gallery/document-panel.jsx:91
+#: app/blocks/gallery/panels/GalleryInfo.jsx:120
+#: app/components/shortcodeField/index.jsx:163
+msgid "Copied"
+msgstr "Copiado"
+
+#: src/Admin/DashboardConfig.php:316
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:107
+msgid "No galleries yet."
+msgstr "Aún no hay galerías."
+
+#: src/Admin/DashboardConfig.php:317
+msgid "Create your first gallery, then paste its shortcode anywhere on your site."
+msgstr "Crea tu primera galería y pega su shortcode en cualquier parte de tu sitio."
+
+#: src/Admin/DashboardConfig.php:318
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:102
+msgid "No galleries match your search."
+msgstr "Ninguna galería coincide con tu búsqueda."
+
+#: src/Admin/DashboardConfig.php:319
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:62
+#: app/admin/pages/ManageGalleries/index.jsx:458
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:622
+msgid "Loading galleries…"
+msgstr "Cargando galerías…"
+
+#: src/Admin/DashboardConfig.php:320
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:70
+#: app/admin/pages/ManageGalleries/index.jsx:567
+msgid "Could not load galleries. Please reload the page."
+msgstr "No se han podido cargar las galerías. Recarga la página."
+
+#: src/Admin/DashboardConfig.php:327
+#: app/admin/pages/ManageGalleries/index.jsx:285
+msgid "Delete Gallery"
+msgstr "Borrar galería"
+
+#: src/Admin/DashboardConfig.php:328
+#: app/admin/pages/ManageGalleries/index.jsx:293
+msgid "Permanently delete this gallery? It will stop working everywhere its shortcode is used, and this cannot be undone."
+msgstr "¿Borrar permanentemente esta galería? Dejará de funcionar en todos los sitios donde se use su shortcode, y esta acción no se puede deshacer."
+
+#. translators: %d: number of selected galleries.
+#: src/Admin/DashboardConfig.php:330
+#: app/admin/pages/ManageGalleries/index.jsx:362
+#, php-format,js-format
+msgid "Permanently delete %d selected galleries? They will stop working everywhere their shortcodes are used, and this cannot be undone."
+msgstr "¿Borrar permanentemente las %d galerías seleccionadas? Dejarán de funcionar en todos los sitios donde se usen sus shortcodes, y esta acción no se puede deshacer."
+
+#: src/Admin/DashboardConfig.php:331
+#: app/admin/pages/ManageGalleries/index.jsx:336
+msgid "Select at least one gallery first."
+msgstr "Selecciona primero al menos una galería."
+
+#: src/Admin/DashboardConfig.php:332
+#: app/admin/pages/ManageGalleries/index.jsx:213
+#: app/admin/pages/ManageGalleries/index.jsx:421
+msgid "Gallery deleted."
+msgstr "Galería borrada."
+
+#: src/Admin/DashboardConfig.php:333
+#: app/admin/pages/ManageGalleries/index.jsx:165
+#: app/admin/pages/ManageGalleries/index.jsx:377
+msgid "Gallery duplicated."
+msgstr "Galería duplicada."
+
+#: src/Admin/DashboardConfig.php:353
+#: app/admin/pages/Settings/index.jsx:102
+msgid "Settings sections"
+msgstr "Secciones de ajustes"
+
+#: src/Admin/DashboardConfig.php:357
+#: app/admin/pages/Settings/sections.js:34
+msgid "Advanced Controls"
+msgstr "Controles avanzados"
+
+#: src/Admin/DashboardConfig.php:361
+#: app/admin/pages/Settings/sections.js:39
+msgid "Integrations"
+msgstr "Integraciones"
+
+#: src/Admin/DashboardConfig.php:365
+#: app/admin/pages/Settings/sections.js:44
+msgid "Modules"
+msgstr "Módulos"
+
+#: src/Admin/DashboardConfig.php:372
+#: src/Admin/DashboardConfig.php:437
+msgid "Clean-up Data on Deletion"
+msgstr "Limpiar datos al borrar"
+
+#: src/Admin/DashboardConfig.php:373
+msgid "Completely remove all plugin data when the plugin is uninstalled."
+msgstr "Elimina por completo todos los datos del plugin cuando se desinstale."
+
+#: src/Admin/DashboardConfig.php:377
+msgid "Clear Cache Timeout"
+msgstr "Tiempo de vaciado de la caché"
+
+#: src/Admin/DashboardConfig.php:378
+msgid "Sets the cache timeout in hours, defining how often cached resources are cleared."
+msgstr "Establece el tiempo de caché en horas, que define cada cuánto se vacían los recursos almacenados en caché."
+
+#: src/Admin/DashboardConfig.php:379
+msgid "hours"
+msgstr "horas"
+
+#: src/Admin/DashboardConfig.php:383
+msgid "Enable Browser Caching"
+msgstr "Activar la caché del navegador"
+
+#: src/Admin/DashboardConfig.php:384
+msgid "Allow browsers to cache gallery assets for faster repeat visits. (Only affects plugin assets.)"
+msgstr "Permite que los navegadores almacenen en caché los recursos de la galería para que las visitas repetidas sean más rápidas. (Solo afecta a los recursos del plugin)."
+
+#: src/Admin/DashboardConfig.php:388
+msgid "Clear Gallery Cache"
+msgstr "Vaciar la caché de galerías"
+
+#: src/Admin/DashboardConfig.php:389
+msgid "Instantly clear all cached gallery data."
+msgstr "Vacía al instante todos los datos de galerías almacenados en caché."
+
+#: src/Admin/DashboardConfig.php:390
+msgid "Clear Cache"
+msgstr "Vaciar caché"
+
+#: src/Admin/DashboardConfig.php:394
+#: app/admin/pages/Settings/AdvancedControls.jsx:283
+msgid "Clearing…"
+msgstr "Vaciando…"
+
+#: src/Admin/DashboardConfig.php:398
+msgid "Debug Performance"
+msgstr "Depurar rendimiento"
+
+#: src/Admin/DashboardConfig.php:399
+msgid "Display performance logs and loading information for troubleshooting."
+msgstr "Muestra registros de rendimiento e información de carga para solucionar problemas."
+
+#: src/Admin/DashboardConfig.php:403
+msgid "Retina Images"
+msgstr "Imágenes Retina"
+
+#: src/Admin/DashboardConfig.php:404
+msgid "Deliver high-resolution images on Retina and HiDPI displays."
+msgstr "Sirve imágenes de alta resolución en pantallas Retina y HiDPI."
+
+#: src/Admin/DashboardConfig.php:408
+msgid "Live Chat Support"
+msgstr "Soporte por chat en directo"
+
+#: src/Admin/DashboardConfig.php:409
+msgid "Show the live chat support widget on the plugin dashboard. When off, no chat script is loaded."
+msgstr "Muestra el widget de soporte por chat en directo en el escritorio del plugin. Si está desactivado, no se carga ningún script de chat."
+
+#: src/Admin/DashboardConfig.php:412
+#: app/admin/pages/Settings/AdvancedControls.jsx:309
+msgid "Reset to Default"
+msgstr "Restablecer valores por defecto"
+
+#: src/Admin/DashboardConfig.php:438
+#: app/admin/pages/Settings/AdvancedControls.jsx:248
+msgid "Deleting the plugin will permanently remove all ShapedGallery data, including galleries, settings and caches. Nothing is removed now, and this cannot be undone."
+msgstr "Al borrar el plugin se eliminarán permanentemente todos los datos de ShapedGallery, incluidos galerías, ajustes y cachés. Ahora no se elimina nada, y esta acción no se puede deshacer."
+
+#: src/Admin/DashboardConfig.php:439
+#: app/admin/pages/Settings/AdvancedControls.jsx:255
+msgid "Enable Clean-up"
+msgstr "Activar la limpieza"
+
+#: src/Admin/DashboardConfig.php:440
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:186
+#: app/admin/pages/ManageGalleries/index.jsx:601
+#: app/admin/pages/Settings/AdvancedControls.jsx:259
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:724
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/Admin/DashboardConfig.php:444
+msgid "Control Page Builder Addons"
+msgstr "Controlar complementos de maquetadores"
+
+#: src/Admin/DashboardConfig.php:445
+#: src/Admin/DashboardConfig.php:451
+msgid "Enable only the modules you need to keep your site fast and optimized."
+msgstr "Activa solo los módulos que necesites para que tu sitio siga siendo rápido y optimizado."
+
+#: src/Admin/DashboardConfig.php:446
+#: src/Admin/DashboardConfig.php:452
+msgid "Docs"
+msgstr "Documentación"
+
+#: src/Admin/DashboardConfig.php:450
+msgid "Manage Modules"
+msgstr "Gestionar módulos"
+
+#: src/Admin/DashboardConfig.php:471
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:59
+msgid "Lightbox"
+msgstr "Lightbox"
+
+#: src/Admin/DashboardConfig.php:472
+msgid "Display images in a beautiful lightbox with smooth navigation, zoom, and mobile-friendly touch gestures for everyone."
+msgstr "Muestra las imágenes en un lightbox atractivo con navegación fluida, zoom y gestos táctiles adaptados a móviles para todos."
+
+#: src/Admin/DashboardConfig.php:475
+msgid "Image Custom URL"
+msgstr "URL personalizada de imagen"
+
+#: src/Admin/DashboardConfig.php:476
+msgid "Assign custom links to gallery images, directing visitors to products, pages, or external websites seamlessly."
+msgstr "Asigna enlaces personalizados a las imágenes de la galería para llevar a los visitantes a productos, páginas o sitios web externos sin complicaciones."
+
+#: src/Admin/DashboardConfig.php:479
+#: app/admin/pages/ManageGalleries/index.jsx:132
+msgid "Albums"
+msgstr "Álbumes"
+
+#: src/Admin/DashboardConfig.php:480
+msgid "Group saved galleries into albums of cover tiles that open each gallery in place. Off hides albums from the editor, the dashboard and every page."
+msgstr "Agrupa galerías guardadas en álbumes de mosaicos de portada que abren cada galería en el mismo lugar. Si está desactivado, los álbumes se ocultan del editor, del escritorio y de todas las páginas."
+
+#: src/Admin/DashboardConfig.php:483
+msgid "Ready Patterns"
+msgstr "Patrones prediseñados"
+
+#: src/Admin/DashboardConfig.php:484
+msgid "Browse and insert ready-made gallery patterns straight from the block editor. Off removes the library button; patterns already inserted keep showing."
+msgstr "Explora e inserta patrones de galería prediseñados directamente desde el editor de bloques. Si está desactivado, se quita el botón de la biblioteca; los patrones ya insertados se siguen mostrando."
+
+#. translators: %s: module name, e.g. "Lightbox".
+#. translators: %s: module name, e.g. "Watermark".
+#: src/Admin/DashboardConfig.php:498
+#: src/Admin/DashboardConfig.php:558
+#, php-format
+msgid "%s documentation"
+msgstr "Documentación de %s"
+
+#. translators: %s: module name, e.g. "Lightbox".
+#: src/Admin/DashboardConfig.php:503
+#, php-format
+msgid "%s settings"
+msgstr "Ajustes de %s"
+
+#: src/Admin/DashboardConfig.php:537
+msgid "Watermark"
+msgstr "Marca de agua"
+
+#: src/Admin/DashboardConfig.php:538
+msgid "Add customizable watermarks to gallery images to boost brand identity and prevent unauthorized use."
+msgstr "Añade marcas de agua personalizables a las imágenes de la galería para reforzar la identidad de marca y evitar usos no autorizados."
+
+#: src/Admin/DashboardConfig.php:541
+msgid "Image Protection"
+msgstr "Protección de imágenes"
+
+#: src/Admin/DashboardConfig.php:542
+msgid "Secure images with right-click blocks, drag prevention."
+msgstr "Protege las imágenes bloqueando el clic derecho y evitando que se arrastren."
+
+#: src/Admin/DashboardConfig.php:545
+msgid "Lazy Load"
+msgstr "Carga diferida"
+
+#: src/Admin/DashboardConfig.php:546
+msgid "Load images only when needed to boost page speed and create smoother browsing experiences."
+msgstr "Carga las imágenes solo cuando hacen falta para mejorar la velocidad de la página y ofrecer una navegación más fluida."
+
+#: src/Admin/DashboardConfig.php:566
+msgid "Unlock Powerful Features with Pro!"
+msgstr "¡Desbloquea funciones potentes con Pro!"
+
+#: src/Admin/DashboardConfig.php:567
+msgid "Protect your work and brand every image with the Pro modules."
+msgstr "Protege tu trabajo y añade tu marca a cada imagen con los módulos Pro."
+
+#: src/Admin/DashboardConfig.php:568
+#: app/components/pro/ProBadge.jsx:39
+msgid "PRO"
+msgstr "PRO"
+
+#: src/Admin/DashboardConfig.php:569
+#: src/Admin/Menu.php:141
+#: src/Admin/Menu.php:142
+#: app/components/pro/features.js:398
+#: app/components/pro/ProCardBadge.jsx:48
+#: app/components/pro/ProNotice.jsx:164
+#: app/ready-patterns/PreviewDrawer.jsx:471
+msgid "Upgrade to Pro"
+msgstr "Pásate a Pro"
+
+#: src/Admin/DashboardConfig.php:602
+#: app/admin/pages/Settings/modulePanels/ModulePanel.jsx:107
+#: app/admin/pages/Settings/SettingsActions.jsx:55
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:727
+msgid "Save Changes"
+msgstr "Guardar cambios"
+
+#: src/Admin/DashboardConfig.php:603
+#: app/admin/pages/Settings/modulePanels/ModulePanel.jsx:97
+#: app/admin/pages/Settings/SettingsActions.jsx:64
+msgid "Reset Changes"
+msgstr "Descartar cambios"
+
+#: src/Admin/DashboardConfig.php:606
+msgid "General Setting"
+msgstr "Ajustes generales"
+
+#: src/Admin/DashboardConfig.php:610
+msgid "Close When Click Outside"
+msgstr "Cerrar al hacer clic fuera"
+
+#: src/Admin/DashboardConfig.php:614
+msgid "Item Counter"
+msgstr "Contador de elementos"
+
+#: src/Admin/DashboardConfig.php:615
+msgid "Show the position of the current image, for example 3 / 12."
+msgstr "Muestra la posición de la imagen actual, por ejemplo 3 / 12."
+
+#: src/Admin/DashboardConfig.php:621
+#: app/components/pro/ProNotice.jsx:122
+#: app/components/pro/ProPanel.jsx:30
+msgid "Unlock Pro Features!"
+msgstr "¡Desbloquea las funciones Pro!"
+
+#: src/Admin/DashboardConfig.php:622
+msgid "Get 20+ lightbox options with ShapedGallery Pro, including:"
+msgstr "Consigue más de 20 opciones de lightbox con ShapedGallery Pro, entre ellas:"
+
+#: src/Admin/DashboardConfig.php:624
+msgid "Light & Dark Themes"
+msgstr "Temas claro y oscuro"
+
+#: src/Admin/DashboardConfig.php:625
+msgid "Slider AutoPlay & Loop"
+msgstr "Reproducción automática y bucle del carrusel"
+
+#: src/Admin/DashboardConfig.php:626
+msgid "Transition Effects"
+msgstr "Efectos de transición"
+
+#: src/Admin/DashboardConfig.php:627
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:150
+msgid "Image Title & Caption"
+msgstr "Título y leyenda de la imagen"
+
+#: src/Admin/DashboardConfig.php:628
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:151
+msgid "Lightbox Toolbar (zoom, share, download)"
+msgstr "Barra de herramientas del lightbox (zoom, compartir, descargar)"
+
+#: src/Admin/DashboardConfig.php:629
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:152
+msgid "Thumbnail Navigation"
+msgstr "Navegación por miniaturas"
+
+#: src/Admin/DashboardConfig.php:630
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:285
+msgid "Right Click Protection"
+msgstr "Protección contra clic derecho"
+
+#. translators: 1: plugin name. 2: page builder name, e.g. "Elementor".
+#: src/Admin/DashboardConfig.php:672
+#, php-format
+msgid "It allows using %1$s galleries in %2$s via the gallery shortcode."
+msgstr "Permite usar galerías de %1$s en %2$s mediante el shortcode de la galería."
+
+#. translators: %s: page builder name, e.g. "Elementor".
+#: src/Admin/DashboardConfig.php:681
+#, php-format
+msgid "%s integration documentation"
+msgstr "Documentación de la integración con %s"
+
+#. translators: Keep the <strong> tags around the lead-in.
+#: src/Admin/DashboardConfig.php:855
+msgid "<strong>Exclusive early-bird</strong> Pro access is open"
+msgstr "El acceso Pro <strong>exclusivo anticipado</strong> está abierto"
+
+#: src/Admin/DashboardConfig.php:1005
+#: app/admin/pages/GettingStarted/index.jsx:41
+msgid "Build Beautiful Galleries in Minutes"
+msgstr "Crea galerías atractivas en minutos"
+
+#. translators: %s: plugin name.
+#: src/Admin/DashboardConfig.php:1008
+#, php-format
+msgid "Add the %s block to any page, drop in your images, and pick a layout — no shortcode needed."
+msgstr "Añade el bloque %s a cualquier página, suelta tus imágenes y elige un diseño, sin necesidad de shortcode."
+
+#: src/Admin/DashboardConfig.php:1011
+#: app/admin/pages/GettingStarted/index.jsx:54
+msgid "Create New Gallery"
+msgstr "Crear nueva galería"
+
+#: src/Admin/DashboardConfig.php:1013
+#: app/admin/pages/GettingStarted/index.jsx:66
+msgid "Use Ready Patterns"
+msgstr "Usar patrones prediseñados"
+
+#: src/Admin/DashboardConfig.php:1022
+msgid "A grid of sample gallery photos"
+msgstr "Una cuadrícula de fotos de galería de ejemplo"
+
+#. translators: %s: the team name. <heart/> is a heart glyph and <link>…</link> links the name to the team page; keep both tags.
+#: src/Admin/DashboardConfig.php:1045
+#, php-format
+msgid "Made with <heart/> by the <link>%s</link>"
+msgstr "Hecho con <heart/> por el <link>%s</link>"
+
+#: src/Admin/DashboardConfig.php:1046
+msgid "ShapedPlugin LLC Team"
+msgstr "equipo de ShapedPlugin LLC"
+
+#: src/Admin/DashboardConfig.php:1049
+msgid "Get Connected with"
+msgstr "Conecta con"
+
+#: src/Admin/DashboardConfig.php:1108
+msgid "Help Center"
+msgstr "Centro de ayuda"
+
+#: src/Admin/DashboardConfig.php:1112
+msgid "What's New"
+msgstr "Novedades"
+
+#: src/Admin/DashboardConfig.php:1117
+#: app/blocks/gallery/album/ReferenceInfo.jsx:140
+#: app/blocks/gallery/panels/GalleryInfo.jsx:92
+msgid "Documentation"
+msgstr "Documentación"
+
+#: src/Admin/DashboardConfig.php:1122
+msgid "Technical Support"
+msgstr "Soporte técnico"
+
+#: src/Admin/DashboardConfig.php:1127
+msgid "Video Tutorials"
+msgstr "Videotutoriales"
+
+#: src/Admin/DashboardConfig.php:1132
+msgid "Request a Feature"
+msgstr "Solicitar una función"
+
+#: src/Admin/DashboardConfig.php:1137
+msgid "Blog: Latest News"
+msgstr "Blog: últimas noticias"
+
+#: src/Admin/DashboardConfig.php:1142
+msgid "Join Community"
+msgstr "Únete a la comunidad"
+
+#. translators: %s: plugin name. <mark>…</mark> is drawn in the accent colour; keep the tags.
+#: src/Admin/DashboardConfig.php:1171
+#, php-format
+msgid "Beautiful Gallery Showcase Solution for WordPress by <mark>%s Team</mark>"
+msgstr "Solución para mostrar galerías atractivas en WordPress, del <mark>equipo de %s</mark>"
+
+#. translators: %s: plugin name.
+#: src/Admin/DashboardConfig.php:1186
+#, php-format
+msgid "Explore %s"
+msgstr "Descubre %s"
+
+#: src/Admin/DashboardConfig.php:1192
+msgid "More About Us"
+msgstr "Más sobre nosotros"
+
+#: src/Admin/DashboardConfig.php:1203
+msgid "The ShapedPlugin LLC team"
+msgstr "El equipo de ShapedPlugin LLC"
+
+#. translators: %s: plugin name.
+#: src/Admin/DashboardConfig.php:1206
+#, php-format
+msgid "The Creative Minds Behind the %s Plugin"
+msgstr "Las mentes creativas detrás del plugin %s"
+
+#: src/Admin/DashboardConfig.php:1210
+msgid "Your Website Deserves More Than Typical - Go Premium Today!"
+msgstr "Tu web merece algo más que lo típico: ¡pásate a Premium hoy!"
+
+#: src/Admin/DashboardConfig.php:1211
+msgid "Unlock powerful plugins built to boost performance, elevate design, and grow your business."
+msgstr "Desbloquea plugins potentes creados para mejorar el rendimiento, elevar el diseño y hacer crecer tu negocio."
+
+#: src/Admin/DashboardConfig.php:1232
+msgid "WP Carousel"
+msgstr "WP Carousel"
+
+#: src/Admin/DashboardConfig.php:1233
+msgid "The most powerful and user-friendly multi-purpose carousel, slider, & gallery plugin for WordPress."
+msgstr "El plugin multiusos de carrusel, slider y galería más potente y fácil de usar para WordPress."
+
+#: src/Admin/DashboardConfig.php:1239
+msgid "Easy Accordion"
+msgstr "Easy Accordion"
+
+#: src/Admin/DashboardConfig.php:1240
+msgid "Minimize customer support by offering comprehensive FAQs and increasing conversions."
+msgstr "Reduce las consultas de soporte ofreciendo preguntas frecuentes completas y aumenta las conversiones."
+
+#: src/Admin/DashboardConfig.php:1246
+msgid "Real Testimonials"
+msgstr "Real Testimonials"
+
+#: src/Admin/DashboardConfig.php:1247
+msgid "Simply collect, manage, and display testimonials on your website and boost conversions."
+msgstr "Recopila, gestiona y muestra testimonios en tu web de forma sencilla y aumenta las conversiones."
+
+#: src/Admin/DashboardConfig.php:1253
+msgid "Smart Post"
+msgstr "Smart Post"
+
+#: src/Admin/DashboardConfig.php:1254
+msgid "Filter and display posts (any post types), pages, taxonomy, custom taxonomy, and custom field, in beautiful layouts."
+msgstr "Filtra y muestra entradas (de cualquier tipo de contenido), páginas, taxonomías, taxonomías personalizadas y campos personalizados en diseños atractivos."
+
+#: src/Admin/DashboardConfig.php:1260
+msgid "Smart Team"
+msgstr "Smart Team"
+
+#: src/Admin/DashboardConfig.php:1261
+msgid "Simply collect, manage, and display your team members on your website."
+msgstr "Recopila, gestiona y muestra a los miembros de tu equipo en tu web de forma sencilla."
+
+#: src/Admin/DashboardConfig.php:1267
+msgid "Location Weather"
+msgstr "Location Weather"
+
+#: src/Admin/DashboardConfig.php:1268
+msgid "Add customizable, real-time weather forecasts with multi-day views and current conditions to your WordPress site."
+msgstr "Añade a tu sitio WordPress previsiones meteorológicas personalizables y en tiempo real, con vistas de varios días y condiciones actuales."
+
+#: src/Admin/DashboardConfig.php:1274
+msgid "Smart Tabs"
+msgstr "Smart Tabs"
+
+#: src/Admin/DashboardConfig.php:1275
+msgid "Best WooCommerce custom product tabs & WordPress tabs builder plugin to create responsive tabs."
+msgstr "El mejor plugin de pestañas de producto personalizadas para WooCommerce y de creación de pestañas para WordPress para crear pestañas adaptables."
+
+#: src/Admin/DashboardConfig.php:1281
+msgid "Reno Product Gallery"
+msgstr "Reno Product Gallery"
+
+#: src/Admin/DashboardConfig.php:1282
+msgid "Product gallery slider and additional variation images gallery for WooCommerce and boost your sales."
+msgstr "Slider de galería de productos y galería de imágenes adicionales por variación para WooCommerce, para aumentar tus ventas."
+
+#: src/Admin/DashboardConfig.php:1288
+msgid "Reno Product Slider"
+msgstr "Reno Product Slider"
+
+#: src/Admin/DashboardConfig.php:1289
+msgid "Boost sales by interactive product Slider, Grid, and Table in your WooCommerce website or store."
+msgstr "Aumenta las ventas con sliders, cuadrículas y tablas de productos interactivos en tu web o tienda WooCommerce."
+
+#: src/Admin/DashboardConfig.php:1295
+msgid "Reno Product Category"
+msgstr "Reno Product Category"
+
+#: src/Admin/DashboardConfig.php:1296
+msgid "Display by filtering the list of categories aesthetically and boosting sales."
+msgstr "Muestra la lista de categorías filtrada de forma atractiva y aumenta las ventas."
+
+#: src/Admin/DashboardConfig.php:1301
+msgid "Smart Swatch"
+msgstr "Smart Swatch"
+
+#: src/Admin/DashboardConfig.php:1302
+msgid "Smart Swatches is a best product variation swatches for WooCommerce to boost your store sales."
+msgstr "Smart Swatches es el mejor plugin de muestras de variaciones de producto para WooCommerce para aumentar las ventas de tu tienda."
+
+#: src/Admin/DashboardConfig.php:1308
+msgid "Styble"
+msgstr "Styble"
+
+#: src/Admin/DashboardConfig.php:1309
+msgid "Enhance web design with fast, modern Gutenberg blocks like accordions, buttons, info boxes, and tabs—no coding needed."
+msgstr "Mejora el diseño web con bloques de Gutenberg rápidos y modernos, como acordeones, botones, cajas de información y pestañas, sin necesidad de programar."
+
+#: src/Admin/DashboardConfig.php:1346
+msgid "Support"
+msgstr "Soporte"
+
+#: src/Admin/DashboardConfig.php:1347
+msgid "Chat with support"
+msgstr "Chatear con soporte"
+
+#. translators: %s: gallery shortcode, e.g. [shaped_gallery id="12"].
+#: src/Admin/GalleryEditor.php:549
+#, php-format
+msgid "Gallery saved. Use %s to place it anywhere."
+msgstr "Galería guardada. Usa %s para colocarla en cualquier parte."
+
+#: src/Admin/GalleryEditor.php:552
+#: src/Admin/GalleryEditor.php:562
+#: src/Core/PostType.php:231
+msgid "Gallery saved."
+msgstr "Galería guardada."
+
+#: src/Admin/GalleryEditor.php:557
+msgid "Custom field updated."
+msgstr "Campo personalizado actualizado."
+
+#: src/Admin/GalleryEditor.php:558
+msgid "Custom field deleted."
+msgstr "Campo personalizado borrado."
+
+#: src/Admin/GalleryEditor.php:559
+#: src/Core/PostType.php:235
+msgid "Gallery updated."
+msgstr "Galería actualizada."
+
+#: src/Admin/GalleryEditor.php:560
+msgid "Gallery restored to revision."
+msgstr "Galería restaurada a una revisión."
+
+#: src/Admin/GalleryEditor.php:563
+msgid "Gallery submitted."
+msgstr "Galería enviada."
+
+#: src/Admin/GalleryEditor.php:564
+#: src/Core/PostType.php:233
+msgid "Gallery scheduled."
+msgstr "Galería programada."
+
+#: src/Admin/GalleryEditor.php:565
+msgid "Gallery draft updated."
+msgstr "Borrador de la galería actualizado."
+
+#: src/Blocks/BlocksInit.php:174
+msgid "Loading more images…"
+msgstr "Cargando más imágenes…"
+
+#: src/Blocks/BlocksInit.php:175
+msgid "More images loaded."
+msgstr "Se han cargado más imágenes."
+
+#: src/Blocks/BlocksInit.php:176
+msgid "Could not load more images. Please try again."
+msgstr "No se han podido cargar más imágenes. Inténtalo de nuevo."
+
+#: src/Blocks/BlocksInit.php:186
+msgid "Image lightbox"
+msgstr "Lightbox de imagen"
+
+#: src/Blocks/BlocksInit.php:187
+#: app/blocks/gallery/album/TileToolbar.jsx:67
+#: app/components/modal/index.jsx:172
+msgid "Close"
+msgstr "Cerrar"
+
+#: src/Blocks/BlocksInit.php:188
+msgid "Previous image"
+msgstr "Imagen anterior"
+
+#: src/Blocks/BlocksInit.php:189
+msgid "Next image"
+msgstr "Imagen siguiente"
+
+#: src/Blocks/BlocksInit.php:190
+msgid "This image could not be loaded."
+msgstr "No se ha podido cargar esta imagen."
+
+#. translators: 1: current image number, 2: total number of images.
+#: src/Blocks/BlocksInit.php:192
+#, php-format
+msgid "%1$d / %2$d"
+msgstr "%1$d / %2$d"
+
+#: src/Blocks/BlocksInit.php:198
+msgid "Video player"
+msgstr "Reproductor de vídeo"
+
+#: src/Blocks/BlocksInit.php:199
+msgid "Close video"
+msgstr "Cerrar vídeo"
+
+#: src/Blocks/ProOnlyBlocks.php:131
+#: src/Blocks/ProOnlyBlocks.php:139
+msgid "This album is password protected"
+msgstr "Este álbum está protegido con contraseña"
+
+#: src/Blocks/ProOnlyBlocks.php:132
+msgid "Password-protected albums are a ShapedGallery Pro feature, so visitors see nothing in its place. Set the album’s Visibility to Public or Private, or activate ShapedGallery Pro. Only people who can edit this site see this message."
+msgstr "Los álbumes protegidos con contraseña son una función de ShapedGallery Pro, así que los visitantes no ven nada en su lugar. Cambia la visibilidad del álbum a Pública o Privada, o activa ShapedGallery Pro. Solo quienes pueden editar este sitio ven este mensaje."
+
+#: src/Blocks/ProOnlyBlocks.php:135
+#: app/blocks/gallery/album/AlbumsOff.jsx:46
+msgid "Albums are switched off"
+msgstr "Los álbumes están desactivados"
+
+#: src/Blocks/ProOnlyBlocks.php:136
+msgid "This album is hidden because the Albums module is off, so visitors see nothing in its place. Turn it back on in ShapedGallery → Settings → Modules. Only people who can edit this site see this message."
+msgstr "Este álbum está oculto porque el módulo Álbumes está desactivado, así que los visitantes no ven nada en su lugar. Vuelve a activarlo en ShapedGallery → Ajustes → Módulos. Solo quienes pueden editar este sitio ven este mensaje."
+
+#: src/Blocks/ProOnlyBlocks.php:140
+msgid "This album has a WordPress post password, and password-protected albums are a ShapedGallery Pro feature, so visitors see nothing in its place. Remove the password, or activate ShapedGallery Pro. Only people who can edit this site see this message."
+msgstr "Este álbum tiene una contraseña de entrada de WordPress, y los álbumes protegidos con contraseña son una función de ShapedGallery Pro, así que los visitantes no ven nada en su lugar. Quita la contraseña o activa ShapedGallery Pro. Solo quienes pueden editar este sitio ven este mensaje."
+
+#: src/Blocks/ProOnlyBlocks.php:143
+msgid "This album needs ShapedGallery Pro"
+msgstr "Este álbum necesita ShapedGallery Pro"
+
+#: src/Blocks/ProOnlyBlocks.php:144
+msgid "It uses a ShapedGallery Pro feature this version cannot show, so visitors see nothing in its place. Only people who can edit this site see this message."
+msgstr "Usa una función de ShapedGallery Pro que esta versión no puede mostrar, así que los visitantes no ven nada en su lugar. Solo quienes pueden editar este sitio ven este mensaje."
+
+#. translators: %s: the page title.
+#: src/Core/AlbumNaming.php:137
+#: app/blocks/gallery/album/AlbumSetup.jsx:75
+#, php-format,js-format
+msgid "%s album"
+msgstr "Álbum de %s"
+
+#: src/Core/AlbumNaming.php:171
+#: src/Patterns/AlbumImport.php:115
+#: src/Rest/GalleryController.php:1568
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:177
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:208
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:171
+#: app/blocks/gallery/album/AlbumPicker.jsx:73
+#: app/blocks/gallery/album/AlbumSetup.jsx:76
+#: app/blocks/gallery/album/CopyChoice.jsx:44
+#: app/blocks/gallery/album/EditAlbumModal.jsx:319
+#: app/blocks/gallery/album/ReferenceEdit.jsx:217
+#: app/blocks/gallery/panels/AlbumSettings.jsx:50
+msgid "Untitled Album"
+msgstr "Álbum sin título"
+
+#: src/Core/GalleryTrash.php:104
+msgid "It is already in the Trash."
+msgstr "Ya está en la papelera."
+
+#: src/Core/GalleryTrash.php:126
+msgid "It is not in the Trash."
+msgstr "No está en la papelera."
+
+#: src/Core/GalleryTrash.php:197
+msgid "That could not be done. Please try again."
+msgstr "No se ha podido hacer. Inténtalo de nuevo."
+
+#: src/Core/PostType.php:152
+msgid "Sorry, you are not allowed to browse galleries."
+msgstr "Lo siento, no tienes permiso para explorar galerías."
+
+#: src/Core/PostType.php:215
+msgctxt "post type general name"
+msgid "Photo Galleries"
+msgstr "Galerías de fotos"
+
+#: src/Core/PostType.php:216
+msgctxt "post type singular name"
+msgid "ShapedGallery"
+msgstr "ShapedGallery"
+
+#: src/Core/PostType.php:218
+#: src/Providers/GalleriesProvider.php:75
+msgid "Saved Galleries"
+msgstr "Galerías guardadas"
+
+#: src/Core/PostType.php:221
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:465
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:851
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:914
+#: app/blocks/gallery/album/EditAlbumModal.jsx:260
+#: app/blocks/gallery/album/ReferenceEdit.jsx:386
+#: app/blocks/gallery/album/TileToolbar.jsx:84
+#: app/blocks/gallery/edit.jsx:229
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:120
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:131
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:36
+#: app/media-manager/MediaModal.jsx:317
+#: app/media-manager/MediaSidebar.jsx:24
+msgid "Edit Gallery"
+msgstr "Editar galería"
+
+#: src/Core/PostType.php:222
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:658
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:854
+msgid "New Gallery"
+msgstr "Nueva galería"
+
+#: src/Core/PostType.php:223
+msgid "View Gallery"
+msgstr "Ver galería"
+
+#: src/Core/PostType.php:224
+msgid "Search Galleries"
+msgstr "Buscar galerías"
+
+#: src/Core/PostType.php:225
+msgid "No galleries found."
+msgstr "No se han encontrado galerías."
+
+#: src/Core/PostType.php:226
+msgid "No galleries found in Trash."
+msgstr "No se han encontrado galerías en la papelera."
+
+#: src/Core/PostType.php:232
+msgid "Gallery saved privately."
+msgstr "Galería guardada de forma privada."
+
+#: src/Core/PostType.php:234
+msgid "Gallery reverted to draft."
+msgstr "Galería devuelta a borrador."
+
+#: src/Core/PostType.php:236
+msgid "Gallery moved to the Trash."
+msgstr "Galería movida a la papelera."
+
+#: src/Core/ProFeatures.php:286
+msgid "This feature needs ShapedGallery Pro."
+msgstr "Esta función necesita ShapedGallery Pro."
+
+#. translators: %s: album title.
+#. translators: %s: post type name, e.g. "Page".
+#: src/Frontend/AlbumView.php:262
+#: app/blocks/gallery/album/ReturnBar.jsx:41
+#, php-format,js-format
+msgid "Back to %s"
+msgstr "Volver a %s"
+
+#: src/Frontend/AlbumView.php:263
+msgid "Back to album"
+msgstr "Volver al álbum"
+
+#: src/Frontend/AlbumView.php:267
+#: src/Patterns/AlbumImport.php:93
+#: src/Providers/GalleriesProvider.php:295
+#: src/Rest/GalleryController.php:1680
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:496
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:559
+#: app/blocks/gallery/album/entries.js:330
+msgid "Untitled Gallery"
+msgstr "Galería sin título"
+
+#. translators: %s: number of items in the gallery.
+#: src/Frontend/AlbumView.php:280
+#: src/Providers/GalleriesProvider.php:312
+#: app/blocks/gallery/album/entries.js:438
+#, php-format,js-format
+msgid "%s photo"
+msgid_plural "%s photos"
+msgstr[0] "%s foto"
+msgstr[1] "%s fotos"
+
+#: src/Frontend/AlbumView.php:308
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:99
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:107
+#: app/blocks/gallery/album/AlbumCanvas.jsx:44
+#: app/blocks/gallery/album/AlbumSetup.jsx:92
+#: app/blocks/gallery/index.js:129
+#: app/ready-patterns/Library.jsx:326
+msgid "Album"
+msgstr "Álbum"
+
+#: src/Frontend/GalleryPassword.php:1136
+msgid "This gallery is password protected. Enter the password to view it."
+msgstr "Esta galería está protegida con contraseña. Introduce la contraseña para verla."
+
+#: src/Frontend/GalleryPassword.php:1142
+msgid "That password was not correct. Please try again."
+msgstr "La contraseña no es correcta. Inténtalo de nuevo."
+
+#: src/Frontend/GalleryPassword.php:1155
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:108
+msgid "Password"
+msgstr "Contraseña"
+
+#: src/Frontend/GalleryPassword.php:1166
+msgid "Submit"
+msgstr "Enviar"
+
+#: src/Includes/Functions.php:31
+msgid "Automatic Justified"
+msgstr "Justificado automático"
+
+#: src/Includes/Functions.php:32
+#: app/picker/layouts.data.js:41
+msgid "Grid"
+msgstr "Cuadrícula"
+
+#: src/Includes/Functions.php:33
+#: app/picker/layouts.data.js:46
+msgid "Masonry"
+msgstr "Masonry"
+
+#: src/Integrations/BeaverGalleryModule.php:36
+#: src/Integrations/WPBakeryIntegration.php:92
+msgid "Display a saved ShapedGallery."
+msgstr "Muestra una galería guardada de ShapedGallery."
+
+#: src/Integrations/BeaverIntegration.php:73
+#: app/components/tabControls/index.jsx:49
+msgid "General"
+msgstr "General"
+
+#: src/Integrations/BeaverIntegration.php:76
+#: src/Integrations/DiviGalleryModule.php:73
+#: src/Integrations/ElementorGalleryWidget.php:120
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:99
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:103
+#: app/blocks/gallery/edit.jsx:167
+#: app/blocks/gallery/index.js:61
+#: app/ready-patterns/Library.jsx:318
+msgid "Gallery"
+msgstr "Galería"
+
+#: src/Integrations/BeaverIntegration.php:80
+#: src/Integrations/BricksGalleryElement.php:66
+#: src/Integrations/DiviGalleryModule.php:89
+#: src/Integrations/ElementorGalleryWidget.php:128
+#: src/Integrations/OxygenGalleryElement.php:74
+#: src/Integrations/WPBakeryIntegration.php:98
+msgid "Select Gallery"
+msgstr "Seleccionar galería"
+
+#: src/Integrations/BeaverIntegration.php:82
+#: src/Integrations/BricksGalleryElement.php:68
+#: src/Integrations/DiviGalleryModule.php:92
+#: src/Integrations/ElementorGalleryWidget.php:132
+#: src/Integrations/OxygenGalleryElement.php:78
+#: src/Integrations/WPBakeryIntegration.php:103
+msgid "Select a gallery…"
+msgstr "Selecciona una galería…"
+
+#: src/Integrations/BeaverIntegration.php:83
+#: src/Integrations/BricksGalleryElement.php:72
+#: src/Integrations/DiviGalleryModule.php:94
+#: src/Integrations/ElementorGalleryWidget.php:133
+#: src/Integrations/WPBakeryIntegration.php:105
+msgid "Galleries are created and styled in ShapedGallery. Every placement of a gallery shows the same gallery, so editing it updates them all."
+msgstr "Las galerías se crean y se les da estilo en ShapedGallery. Cada inserción de una galería muestra la misma galería, así que al editarla se actualizan todas."
+
+#: src/Integrations/ElementorGalleryWidget.php:195
+msgid "Manage galleries"
+msgstr "Gestionar galerías"
+
+#: src/Integrations/ElementorGalleryWidget.php:197
+msgid "Add new gallery"
+msgstr "Añadir nueva galería"
+
+#. translators: %d: gallery post id.
+#: src/Integrations/GalleryEmbed.php:157
+#, php-format
+msgid "Gallery #%d"
+msgstr "Galería n.º %d"
+
+#. translators: 1: gallery title. 2: gallery post id.
+#: src/Integrations/GalleryEmbed.php:188
+#, php-format
+msgid "%1$s (#%2$d)"
+msgstr "%1$s (n.º %2$d)"
+
+#: src/Integrations/GalleryEmbed.php:211
+msgid "Select a gallery to display here."
+msgstr "Selecciona una galería para mostrarla aquí."
+
+#: src/Integrations/GalleryEmbed.php:222
+msgid "This gallery is empty, unavailable, or has been deleted."
+msgstr "Esta galería está vacía, no está disponible o se ha borrado."
+
+#: src/Patterns/AlbumImport.php:82
+msgid "That album demo has no galleries to insert."
+msgstr "Esa demo de álbum no tiene galerías que insertar."
+
+#: src/Patterns/AlbumImport.php:160
+msgid "The album could not be saved on this site."
+msgstr "No se ha podido guardar el álbum en este sitio."
+
+#: src/Patterns/PatternLibrary.php:417
+msgid "A pattern id is required."
+msgstr "Se necesita un ID de patrón."
+
+#: src/Patterns/PatternLibrary.php:441
+msgid "That pattern could not be checked. Refresh the library and try again."
+msgstr "No se ha podido comprobar ese patrón. Actualiza la biblioteca e inténtalo de nuevo."
+
+#: src/Patterns/PatternLibrary.php:451
+msgid "That pattern is not available in this version of ShapedGallery."
+msgstr "Ese patrón no está disponible en esta versión de ShapedGallery."
+
+#: src/Patterns/PatternLibrary.php:459
+msgid "That pattern is available in ShapedGallery Pro."
+msgstr "Ese patrón está disponible en ShapedGallery Pro."
+
+#: src/Patterns/PatternLibrary.php:475
+msgid "That pattern could not be imported."
+msgstr "No se ha podido importar ese patrón."
+
+#: src/Patterns/PatternLibrary.php:499
+#: src/Patterns/PatternLibrary.php:561
+msgid "An album demo id is required."
+msgstr "Se necesita un ID de demo de álbum."
+
+#: src/Patterns/PatternLibrary.php:523
+#: app/ready-patterns/useShowcases.js:155
+#: app/ready-patterns/useShowcases.js:174
+msgid "That album style could not be loaded."
+msgstr "No se ha podido cargar ese estilo de álbum."
+
+#: src/Patterns/PatternLibrary.php:613
+msgid "That album could not be loaded."
+msgstr "No se ha podido cargar ese álbum."
+
+#: src/Patterns/PatternLibrary.php:696
+msgid "That album demo could not be checked. Refresh the library and try again."
+msgstr "No se ha podido comprobar esa demo de álbum. Actualiza la biblioteca e inténtalo de nuevo."
+
+#: src/Patterns/PatternLibrary.php:709
+msgid "That album demo is not available in this version of ShapedGallery."
+msgstr "Esa demo de álbum no está disponible en esta versión de ShapedGallery."
+
+#: src/Patterns/PatternLibrary.php:810
+msgid "That album demo is available in ShapedGallery Pro."
+msgstr "Esa demo de álbum está disponible en ShapedGallery Pro."
+
+#: src/Patterns/PatternLibrary.php:1028
+msgid "The pattern library could not be reached. Please try again."
+msgstr "No se ha podido contactar con la biblioteca de patrones. Inténtalo de nuevo."
+
+#. translators: %d: HTTP status code.
+#: src/Patterns/PatternLibrary.php:1039
+#, php-format
+msgid "The pattern library answered with an error (HTTP %d)."
+msgstr "La biblioteca de patrones ha respondido con un error (HTTP %d)."
+
+#: src/Patterns/PatternLibrary.php:1057
+msgid "The pattern library returned an unreadable response."
+msgstr "La biblioteca de patrones ha devuelto una respuesta ilegible."
+
+#: src/Providers/GalleriesProvider.php:310
+#: app/blocks/gallery/album/entries.js:502
+#: app/blocks/gallery/album/useAlbumTiles.jsx:238
+msgid "Password protected"
+msgstr "Protegida con contraseña"
+
+#: src/Providers/MediaLibraryProvider.php:34
+#: app/blocks/gallery/album/NewGalleryView.jsx:137
+#: app/media-manager/MediaModal.jsx:31
+msgid "Media Library"
+msgstr "Biblioteca de medios"
+
+#: src/Providers/MediaLibraryProvider.php:41
+msgid "Add images and videos from your WordPress Media Library."
+msgstr "Añade imágenes y vídeos desde tu biblioteca de medios de WordPress."
+
+#: src/Render/LayoutRenderer.php:288
+#: app/blocks/gallery/PaginationPreview.jsx:37
+msgid "Gallery pagination"
+msgstr "Paginación de la galería"
+
+#: src/Render/LayoutRenderer.php:292
+#: app/blocks/gallery/PaginationPreview.jsx:43
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:96
+msgid "Load More"
+msgstr "Cargar más"
+
+#: src/Render/LayoutRenderer.php:293
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:103
+msgid "No more images available"
+msgstr "No hay más imágenes disponibles"
+
+#. translators: %s: video title.
+#: src/Render/LayoutRenderer.php:536
+#, php-format
+msgid "Play video: %s"
+msgstr "Reproducir vídeo: %s"
+
+#: src/Render/LayoutRenderer.php:537
+msgid "Play video"
+msgstr "Reproducir vídeo"
+
+#: src/Render/LayoutRenderer.php:668
+#: app/blocks/gallery/LockBadge.jsx:18
+msgctxt "badge on a password-protected gallery"
+msgid "Protected"
+msgstr "Protegida"
+
+#: src/Rest/AlbumEdits.php:99
+msgid "Changes to the saved albums this post places, saved with it."
+msgstr "Cambios en los álbumes guardados que inserta esta entrada, guardados junto con ella."
+
+#: src/Rest/AlbumEdits.php:167
+msgid "This page was saved, but an album on it was changed somewhere else after the page was opened, so saving it here would undo that change. The album was not saved. Reload the editor, then make your album changes again."
+msgstr "Esta página se ha guardado, pero uno de sus álbumes se modificó en otro lugar después de abrir la página, así que guardarlo aquí desharía ese cambio. El álbum no se ha guardado. Recarga el editor y vuelve a hacer los cambios en el álbum."
+
+#: src/Rest/AlbumEdits.php:274
+#: src/Rest/GalleryController.php:101
+#: src/Rest/PatternController.php:123
+msgid "The Albums module is switched off."
+msgstr "El módulo Álbumes está desactivado."
+
+#: src/Rest/AlbumEdits.php:283
+msgid "That album no longer exists."
+msgstr "Ese álbum ya no existe."
+
+#: src/Rest/AlbumEdits.php:291
+msgid "You are not allowed to change this album."
+msgstr "No tienes permiso para modificar este álbum."
+
+#: src/Rest/AlbumHome.php:68
+msgid "The post this album was made on, the one page where its placement edits it (0: none)."
+msgstr "La entrada en la que se creó este álbum, la única página donde su inserción lo edita (0: ninguna)."
+
+#: src/Rest/GalleryController.php:512
+msgid "Media provider is not available."
+msgstr "El proveedor de medios no está disponible."
+
+#: src/Rest/GalleryController.php:559
+msgid "This gallery view is no longer available. Please reload the page."
+msgstr "Esta vista de la galería ya no está disponible. Recarga la página."
+
+#: src/Rest/GalleryController.php:568
+msgid "Pagination is not enabled for this gallery."
+msgstr "La paginación no está activada para esta galería."
+
+#. translators: %s: number of cache entries cleared so far.
+#: src/Rest/GalleryController.php:653
+#, php-format
+msgid "Cleared %s cache entries so far…"
+msgstr "Se han vaciado %s entradas de caché hasta ahora…"
+
+#: src/Rest/GalleryController.php:658
+#: app/admin/pages/Settings/AdvancedControls.jsx:285
+msgid "Gallery cache cleared."
+msgstr "Caché de galerías vaciada."
+
+#: src/Rest/GalleryController.php:1203
+msgid "You are not allowed to delete this gallery."
+msgstr "No tienes permiso para borrar esta galería."
+
+#: src/Rest/GalleryController.php:1269
+msgid "No galleries were selected."
+msgstr "No se ha seleccionado ninguna galería."
+
+#: src/Rest/GalleryController.php:1354
+msgid "Gallery not found."
+msgstr "Galería no encontrada."
+
+#: src/Rest/GalleryController.php:1620
+msgid "Adding galleries to an existing album is not available in this version."
+msgstr "Añadir galerías a un álbum existente no está disponible en esta versión."
+
+#: src/Rest/GalleryController.php:1651
+msgid "An album can only hold saved galleries that exist."
+msgstr "Un álbum solo puede contener galerías guardadas que existan."
+
+#. translators: %s: source gallery title.
+#: src/Rest/GalleryController.php:1700
+#, php-format
+msgid "%s (Copy)"
+msgstr "%s (copia)"
+
+#: src/Rest/PatternController.php:88
+msgid "The Ready Patterns module is switched off."
+msgstr "El módulo Patrones prediseñados está desactivado."
+
+#: src/Rest/PatternController.php:96
+msgid "You are not allowed to browse the pattern library."
+msgstr "No tienes permiso para explorar la biblioteca de patrones."
+
+#: src/Rest/PatternController.php:150
+msgid "Only administrators can add an album and its galleries to this site."
+msgstr "Solo los administradores pueden añadir un álbum y sus galerías a este sitio."
+
+#: app/admin/components/ChangelogDrawer.jsx:135
+msgid "Latest Updates"
+msgstr "Últimas actualizaciones"
+
+#: app/admin/components/ChangelogDrawer.jsx:142
+msgid "Loading the changelog…"
+msgstr "Cargando el registro de cambios…"
+
+#: app/admin/components/ChangelogDrawer.jsx:156
+msgid "The changelog could not be loaded right now."
+msgstr "Ahora mismo no se ha podido cargar el registro de cambios."
+
+#: app/admin/components/ChangelogDrawer.jsx:158
+msgid "Read it on WordPress.org"
+msgstr "Léelo en WordPress.org"
+
+#: app/admin/components/ExternalLink.jsx:47
+#: app/components/pro/ProNotice.jsx:71
+msgid "(opens in a new tab)"
+msgstr "(se abre en una nueva pestaña)"
+
+#. translators: %s: plugin version number, shown in the header pill as e.g. "v1.2.0".
+#: app/admin/components/HeaderBar.jsx:48
+#, js-format
+msgctxt "short version label"
+msgid "v%s"
+msgstr "v%s"
+
+#. translators: %s: plugin version number.
+#: app/admin/components/HeaderBar.jsx:55
+#, js-format
+msgid "Version %s — see what’s new"
+msgstr "Versión %s: descubre las novedades"
+
+#. translators: %d: discount percentage for new customers, e.g. 75. Keep the <small> tags around "up to" and the <strong> tags around the discount.
+#: app/admin/components/OfferBar.jsx:62
+#, js-format
+msgid "<small>up to</small> <strong>%d%% off</strong> lifetime offer"
+msgstr "<small>hasta un</small> <strong>%d%% de descuento</strong> en la oferta de por vida"
+
+#: app/admin/components/OfferBar.jsx:70
+msgid "Get it now"
+msgstr "Consíguelo ya"
+
+#. translators: %d: number of days.
+#: app/admin/pages/ManageGalleries/chips.js:28
+#, js-format
+msgid "Deleted permanently in %d day"
+msgid_plural "Deleted permanently in %d days"
+msgstr[0] "Se borrará permanentemente en %d día"
+msgstr[1] "Se borrará permanentemente en %d días"
+
+#: app/admin/pages/ManageGalleries/chips.js:31
+msgid "Deleted permanently today"
+msgstr "Se borrará permanentemente hoy"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:77
+#: app/blocks/gallery/album/AlbumSetup.jsx:83
+msgid "The album could not be created."
+msgstr "No se ha podido crear el álbum."
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:154
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:190
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:102
+msgid "Create Album"
+msgstr "Crear álbum"
+
+#. translators: %d: number of selected galleries.
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:159
+#, js-format
+msgid "An album of the %d selected gallery, in the order listed."
+msgid_plural "An album of the %d selected galleries, in the order listed."
+msgstr[0] "Un álbum con la galería seleccionada, en el orden indicado."
+msgstr[1] "Un álbum con las %d galerías seleccionadas, en el orden indicado."
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:175
+#: app/blocks/gallery/panels/AlbumSettings.jsx:46
+msgid "Album name"
+msgstr "Nombre del álbum"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:178
+msgid "You can rename it, reorder its galleries or add more later."
+msgstr "Puedes cambiarle el nombre, reordenar sus galerías o añadir más después."
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:190
+msgid "Creating…"
+msgstr "Creando…"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:221
+msgid "Album Created"
+msgstr "Álbum creado"
+
+#. translators: 1: album name, 2: number of galleries in it.
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:227
+#, js-format
+msgid "<name>%1$s</name> is ready with %2$d gallery."
+msgid_plural "<name>%1$s</name> is ready with %2$d galleries."
+msgstr[0] "<name>%1$s</name> está listo con %2$d galería."
+msgstr[1] "<name>%1$s</name> está listo con %2$d galerías."
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:248
+msgid "Album shortcode"
+msgstr "Shortcode del álbum"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:253
+msgid "Paste it into any page, post or widget."
+msgstr "Pégalo en cualquier página, entrada o widget."
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:262
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:843
+#: app/blocks/gallery/album/AlbumToolbar.jsx:63
+#: app/blocks/gallery/album/EditAlbumModal.jsx:331
+#: app/blocks/gallery/album/EditAlbumModal.jsx:337
+#: app/blocks/gallery/album/EditAlbumModal.jsx:339
+msgid "Edit Album"
+msgstr "Editar álbum"
+
+#. translators: %s: title of the item being selected.
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:53
+#: app/media-manager/MediaCard.jsx:67
+#, js-format
+msgid "Select %s"
+msgstr "Seleccionar %s"
+
+#. translators: %d: number of galleries in the album.
+#. translators: %d: number of selected galleries.
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:107
+#: app/admin/pages/ManageGalleries/selection.js:64
+#: app/blocks/gallery/album/AlbumPicker.jsx:77
+#: app/blocks/gallery/album/EditAlbumModal.jsx:358
+#, js-format
+msgid "%d gallery"
+msgid_plural "%d galleries"
+msgstr[0] "%d galería"
+msgstr[1] "%d galerías"
+
+#. translators: %d: number of images in the gallery.
+#. translators: %d: number of photos in a gallery.
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:112
+#: app/blocks/gallery/album/DetailsPanel.jsx:31
+#, js-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d elemento"
+msgstr[1] "%d elementos"
+
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:132
+msgid "Not shown while in the Trash"
+msgstr "No se muestra mientras está en la papelera"
+
+#. translators: %s: gallery title.
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:139
+#, js-format
+msgid "Shortcode for %s"
+msgstr "Shortcode de %s"
+
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:150
+msgid "Trashed"
+msgstr "En la papelera"
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:85
+msgid "The Trash is empty."
+msgstr "La papelera está vacía."
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:87
+msgid "Galleries and albums you move to the Trash wait here until they are restored or deleted permanently."
+msgstr "Las galerías y los álbumes que muevas a la papelera esperan aquí hasta que se restauren o se borren permanentemente."
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:156
+msgid "Galleries pagination"
+msgstr "Paginación de galerías"
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:163
+msgid "Previous"
+msgstr "Anterior"
+
+#. translators: 1: current page, 2: total pages, 3: total galleries.
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:168
+#, js-format
+msgid "Page %1$d of %2$d (%3$d galleries)"
+msgstr "Página %1$d de %2$d (%3$d galerías)"
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:180
+#: app/ready-patterns/PreviewDrawer.jsx:582
+msgid "Next"
+msgstr "Siguiente"
+
+#: app/admin/pages/ManageGalleries/index.jsx:128
+#: app/blocks/gallery/album/SourceFilter.jsx:36
+#: app/ready-patterns/Sidebar.jsx:116
+msgid "All"
+msgstr "Todo"
+
+#: app/admin/pages/ManageGalleries/index.jsx:155
+msgid "That action could not be completed."
+msgstr "No se ha podido completar esa acción."
+
+#. translators: %s: gallery or album title.
+#: app/admin/pages/ManageGalleries/index.jsx:191
+#, js-format
+msgid "“%s” restored."
+msgstr "«%s» restaurado."
+
+#. translators: %d: number of items restored.
+#: app/admin/pages/ManageGalleries/index.jsx:196
+#, js-format
+msgid "%d item restored."
+msgid_plural "%d items restored."
+msgstr[0] "%d elemento restaurado."
+msgstr[1] "%d elementos restaurados."
+
+#. translators: %s: gallery or album title.
+#: app/admin/pages/ManageGalleries/index.jsx:223
+#, js-format
+msgid "“%s” moved to the Trash."
+msgstr "«%s» movido a la papelera."
+
+#. translators: %d: number of items.
+#: app/admin/pages/ManageGalleries/index.jsx:228
+#, js-format
+msgid "%d item moved to the Trash."
+msgid_plural "%d items moved to the Trash."
+msgstr[0] "%d elemento movido a la papelera."
+msgstr[1] "%d elementos movidos a la papelera."
+
+#: app/admin/pages/ManageGalleries/index.jsx:231
+#: app/blocks/gallery/album/ReferenceEdit.jsx:243
+#: app/blocks/gallery/album/useAlbumTiles.jsx:202
+msgid "Undo"
+msgstr "Deshacer"
+
+#: app/admin/pages/ManageGalleries/index.jsx:284
+msgid "Delete Album"
+msgstr "Borrar álbum"
+
+#: app/admin/pages/ManageGalleries/index.jsx:288
+msgid "Permanently delete this album? It will stop showing everywhere it is placed. Its galleries are not deleted. This cannot be undone."
+msgstr "¿Borrar permanentemente este álbum? Dejará de mostrarse en todos los sitios donde esté insertado. Sus galerías no se borran. Esta acción no se puede deshacer."
+
+#: app/admin/pages/ManageGalleries/index.jsx:312
+#: app/admin/pages/ManageGalleries/index.jsx:610
+#: app/admin/pages/ManageGalleries/TrashBar.jsx:61
+msgid "Empty Trash"
+msgstr "Vaciar papelera"
+
+#. translators: %d: number of items in the Trash.
+#: app/admin/pages/ManageGalleries/index.jsx:315
+#, js-format
+msgid "Permanently delete the %d item in the Trash? This cannot be undone."
+msgid_plural "Permanently delete all %d items in the Trash? This cannot be undone."
+msgstr[0] "¿Borrar permanentemente el elemento de la papelera? Esta acción no se puede deshacer."
+msgstr[1] "¿Borrar permanentemente los %d elementos de la papelera? Esta acción no se puede deshacer."
+
+#. translators: %d: number of items deleted.
+#: app/admin/pages/ManageGalleries/index.jsx:400
+#: app/admin/pages/ManageGalleries/index.jsx:424
+#, js-format
+msgid "%d item deleted permanently."
+msgid_plural "%d items deleted permanently."
+msgstr[0] "%d elemento borrado permanentemente."
+msgstr[1] "%d elementos borrados permanentemente."
+
+#. translators: 1: "2 galleries", 2: "1 album".
+#: app/admin/pages/ManageGalleries/selection.js:62
+#, js-format
+msgid "%1$s, %2$s selected"
+msgstr "%1$s y %2$s seleccionados"
+
+#. translators: %d: number of selected albums.
+#: app/admin/pages/ManageGalleries/selection.js:66
+#, js-format
+msgid "%d album"
+msgid_plural "%d albums"
+msgstr[0] "%d álbum"
+msgstr[1] "%d álbumes"
+
+#. translators: %d: number of selected albums.
+#: app/admin/pages/ManageGalleries/selection.js:71
+#, js-format
+msgid "%d album selected"
+msgid_plural "%d albums selected"
+msgstr[0] "%d álbum seleccionado"
+msgstr[1] "%d álbumes seleccionados"
+
+#. translators: %d: number of selected galleries.
+#: app/admin/pages/ManageGalleries/selection.js:73
+#, js-format
+msgid "%d gallery selected"
+msgid_plural "%d galleries selected"
+msgstr[0] "%d galería seleccionada"
+msgstr[1] "%d galerías seleccionadas"
+
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:73
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:143
+msgid "Clear Selection"
+msgstr "Limpiar selección"
+
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:108
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:832
+msgid "Add to Album"
+msgstr "Añadir al álbum"
+
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:135
+msgid "Select only galleries to create an album."
+msgstr "Selecciona solo galerías para crear un álbum."
+
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:137
+msgid "Deselect Albums"
+msgstr "Deseleccionar álbumes"
+
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:67
+msgid "Add New Album"
+msgstr "Añadir nuevo álbum"
+
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:72
+msgid "Add New"
+msgstr "Añadir nuevo"
+
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:149
+#: app/blocks/gallery/album/SourceFilter.jsx:42
+msgid "Show"
+msgstr "Mostrar"
+
+#. translators: %d: number of items in the Trash.
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:173
+#, js-format
+msgid "Trash, %d item"
+msgid_plural "Trash, %d items"
+msgstr[0] "Papelera, %d elemento"
+msgstr[1] "Papelera, %d elementos"
+
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:178
+#: app/admin/pages/ManageGalleries/TrashBar.jsx:33
+msgid "Trash"
+msgstr "Papelera"
+
+#. translators: %d: number of days.
+#: app/admin/pages/ManageGalleries/TrashBar.jsx:40
+#, js-format
+msgid "Items in the Trash are deleted permanently after %d day. Restore one to show it again wherever it was placed."
+msgid_plural "Items in the Trash are deleted permanently after %d days. Restore one to show it again wherever it was placed."
+msgstr[0] "Los elementos de la papelera se borran permanentemente después de %d día. Restaura uno para que vuelva a mostrarse allí donde estaba insertado."
+msgstr[1] "Los elementos de la papelera se borran permanentemente después de %d días. Restaura uno para que vuelva a mostrarse allí donde estaba insertado."
+
+#: app/admin/pages/Settings/AdvancedControls.jsx:244
+msgid "Are you sure?"
+msgstr "¿Estás seguro?"
+
+#: app/admin/pages/Settings/AdvancedControls.jsx:289
+msgid "Could not clear the gallery cache."
+msgstr "No se ha podido vaciar la caché de galerías."
+
+#: app/admin/pages/Settings/Integrations.jsx:62
+msgid "Integration has been saved."
+msgstr "La integración se ha guardado."
+
+#: app/admin/pages/Settings/Integrations.jsx:63
+msgid "Could not update the integration. Please try again."
+msgstr "No se ha podido actualizar la integración. Inténtalo de nuevo."
+
+#: app/admin/pages/Settings/modulePanels/ModulePanel.jsx:106
+#: app/admin/pages/Settings/SettingsActions.jsx:54
+msgid "Saving…"
+msgstr "Guardando…"
+
+#: app/admin/pages/Settings/modulePanels/useModuleDraft.js:52
+#: app/admin/pages/Settings/useSettings.js:272
+msgid "Settings saved."
+msgstr "Ajustes guardados."
+
+#: app/admin/pages/Settings/modulePanels/useModuleDraft.js:206
+msgid "Could not save these settings."
+msgstr "No se han podido guardar estos ajustes."
+
+#: app/admin/pages/Settings/modulePanels/useModuleToggles.js:22
+msgid "Modules has been saved."
+msgstr "Los módulos se han guardado."
+
+#: app/admin/pages/Settings/modulePanels/useModuleToggles.js:23
+msgid "Could not update the module. Please try again."
+msgstr "No se ha podido actualizar el módulo. Inténtalo de nuevo."
+
+#: app/admin/pages/Settings/useSectionToggles.js:157
+msgid "Could not save the change. Please try again."
+msgstr "No se ha podido guardar el cambio. Inténtalo de nuevo."
+
+#: app/admin/pages/Settings/useSettings.js:276
+msgid "Could not save the settings."
+msgstr "No se han podido guardar los ajustes."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:79
+#: app/blocks/gallery/album/EditAlbumModal.jsx:72
+msgid "Published"
+msgstr "Publicada"
+
+#. translators: %d: number of galleries that failed to save.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:385
+#, js-format
+msgid "%d gallery couldn’t be saved. Retry, or remove it. Nothing was added to the album yet."
+msgid_plural "%d galleries couldn’t be saved. Retry, or remove them. Nothing was added to the album yet."
+msgstr[0] "No se ha podido guardar %d galería. Reinténtalo o quítala. Todavía no se ha añadido nada al álbum."
+msgstr[1] "No se han podido guardar %d galerías. Reinténtalo o quítalas. Todavía no se ha añadido nada al álbum."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:409
+msgid "The galleries could not be added to the album."
+msgstr "No se han podido añadir las galerías al álbum."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:410
+msgid "The galleries could not be added. Nothing was changed."
+msgstr "No se han podido añadir las galerías. No se ha cambiado nada."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:454
+msgid "Reusable gallery"
+msgstr "Galería reutilizable"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:455
+msgid "New, saved when you add it"
+msgstr "Nueva, se guarda al añadirla"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:457
+msgid "Couldn’t save. Retry from the bar below, or remove it."
+msgstr "No se ha podido guardar. Reinténtalo desde la barra inferior o quítala."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:477
+#: app/media-manager/MediaGrid.jsx:60
+msgid "Remove"
+msgstr "Quitar"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:490
+msgid "Already in this album."
+msgstr "Ya está en este álbum."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:492
+#: app/blocks/gallery/album/EditAlbumModal.jsx:58
+msgid "Visitors see it once it’s published."
+msgstr "Los visitantes la verán cuando se publique."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:505
+msgid "Remove from Selection"
+msgstr "Quitar de la selección"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:505
+msgid "Add to Selection"
+msgstr "Añadir a la selección"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:521
+msgid "Tick galleries on the left, or make a new one. They take the sample galleries’ place, in the order you pick them."
+msgstr "Marca galerías a la izquierda o crea una nueva. Ocuparán el lugar de las galerías de ejemplo, en el orden en que las elijas."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:524
+msgid "Click a gallery to see its details. The ones you tick join the end of the album; reorder them in Edit Album."
+msgstr "Haz clic en una galería para ver sus detalles. Las que marques se añaden al final del álbum; reordénalas en Editar álbum."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:525
+msgid "Tick galleries on the left, or make a new one. They join the album in the order you pick them."
+msgstr "Marca galerías a la izquierda o crea una nueva. Se unen al álbum en el orden en que las elijas."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:540
+msgid "No galleries of your own yet. Make one with New Gallery."
+msgstr "Aún no tienes galerías propias. Crea una con Nueva galería."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:541
+msgid "No galleries yet. Make one with New Gallery."
+msgstr "Aún no hay galerías. Crea una con Nueva galería."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:543
+msgid "No galleries match."
+msgstr "Ninguna galería coincide."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:546
+msgid "No saved galleries of your own yet. Make one with New Gallery."
+msgstr "Aún no tienes galerías guardadas propias. Crea una con Nueva galería."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:547
+msgid "No saved galleries yet. Make one with New Gallery."
+msgstr "Aún no hay galerías guardadas. Crea una con Nueva galería."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:560
+msgid "Already in this album"
+msgstr "Ya está en este álbum"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:608
+msgid "Saved galleries could not be loaded."
+msgstr "No se han podido cargar las galerías guardadas."
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:610
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:742
+#: app/blocks/gallery/album/AlbumCanvas.jsx:71
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:52
+msgid "Retry"
+msgstr "Reintentar"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:659
+msgid "From your photos or new uploads"
+msgstr "Con tus fotos o nuevas subidas"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:671
+#: app/blocks/gallery/album/DetailsPanel.jsx:163
+#: app/ready-patterns/PatternCard.jsx:46
+msgid "New"
+msgstr "Nueva"
+
+#. translators: %s: gallery name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:681
+#, js-format
+msgid "%s, new, show details"
+msgstr "%s, nueva, mostrar detalles"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:696
+#: app/media-manager/MediaLibraryBrowser.jsx:121
+msgid "Load more"
+msgstr "Cargar más"
+
+#. translators: %d: number of photos picked.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:713
+#, js-format
+msgid "%d photo selected"
+msgid_plural "%d photos selected"
+msgstr[0] "%d foto seleccionada"
+msgstr[1] "%d fotos seleccionadas"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:719
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:795
+#: app/blocks/gallery/album/picks.js:193
+#: app/media-manager/edit-gallery/BulkActionBar.jsx:31
+msgid "Clear"
+msgstr "Limpiar"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:727
+msgid "Create Gallery"
+msgstr "Crear galería"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:736
+msgid "Saving. The album updates when everything is saved."
+msgstr "Guardando. El álbum se actualiza cuando todo se haya guardado."
+
+#. translators: %s: gallery name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:771
+#, js-format
+msgid "%s, couldn’t save"
+msgstr "%s, no se ha podido guardar"
+
+#. translators: %d: number of picked galleries.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:788
+#, js-format
+msgid "%d selected"
+msgstr "%d seleccionadas"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:791
+msgid "Nothing selected"
+msgstr "Nada seleccionado"
+
+#. translators: 1: gallery being saved, 2: galleries to save.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:811
+#, js-format
+msgid "Adding %1$d of %2$d…"
+msgstr "Añadiendo %1$d de %2$d…"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:816
+#: app/media-manager/ExternalMediaPane.jsx:203
+msgid "Adding…"
+msgstr "Añadiendo…"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:817
+msgid "Replacing…"
+msgstr "Sustituyendo…"
+
+#. translators: %d: number of picked galleries.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:821
+#, js-format
+msgid "Add %d to Album"
+msgid_plural "Add %d to Album"
+msgstr[0] "Añadir %d al álbum"
+msgstr[1] "Añadir %d al álbum"
+
+#. translators: %d: number of picked galleries.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:828
+#, js-format
+msgid "Replace with %d Gallery"
+msgid_plural "Replace with %d Galleries"
+msgstr[0] "Sustituir por %d galería"
+msgstr[1] "Sustituir por %d galerías"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:833
+msgid "Replace Samples"
+msgstr "Sustituir ejemplos"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:845
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:880
+#: app/blocks/gallery/album/AlbumCanvas.jsx:49
+#: app/blocks/gallery/album/AlbumSetup.jsx:104
+#: app/blocks/gallery/album/AlbumToolbar.jsx:56
+#: app/blocks/gallery/album/EditAlbumModal.jsx:332
+msgid "Add Galleries"
+msgstr "Añadir galerías"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:858
+#, js-format
+msgid "for %s"
+msgstr "para %s"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:867
+msgid "Replace Sample Galleries"
+msgstr "Sustituir galerías de ejemplo"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:871
+#, js-format
+msgid "in %s"
+msgstr "en %s"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:884
+#, js-format
+msgid "to %s"
+msgstr "a %s"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:904
+#, js-format
+msgid "Replace Sample Galleries in %s"
+msgstr "Sustituir galerías de ejemplo en %s"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:909
+#, js-format
+msgid "Add Galleries to %s"
+msgstr "Añadir galerías a %s"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:917
+#, js-format
+msgid "New Gallery for %s"
+msgstr "Nueva galería para %s"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:929
+msgid "Back to Add Galleries"
+msgstr "Volver a Añadir galerías"
+
+#: app/blocks/gallery/album/AlbumCanvas.jsx:45
+msgid "Add saved galleries. Each one shows as a cover that opens the gallery on the same page."
+msgstr "Añade galerías guardadas. Cada una se muestra como una portada que abre la galería en la misma página."
+
+#: app/blocks/gallery/album/AlbumCanvas.jsx:73
+msgid "This album’s galleries couldn’t be loaded, so their covers, titles and status may be missing here. The album itself is unchanged."
+msgstr "No se han podido cargar las galerías de este álbum, así que aquí podrían faltar sus portadas, títulos y estados. El álbum en sí no ha cambiado."
+
+#: app/blocks/gallery/album/AlbumPicker.jsx:56
+#: app/blocks/gallery/album/AlbumPicker.jsx:57
+msgid "Search albums"
+msgstr "Buscar álbumes"
+
+#: app/blocks/gallery/album/AlbumPicker.jsx:61
+msgid "Albums could not be loaded."
+msgstr "No se han podido cargar los álbumes."
+
+#: app/blocks/gallery/album/AlbumPicker.jsx:63
+msgid "No saved albums yet."
+msgstr "Aún no hay álbumes guardados."
+
+#: app/blocks/gallery/album/AlbumPicker.jsx:105
+msgid "Use a Saved Album"
+msgstr "Usar un álbum guardado"
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:92
+msgid "Saved gallery or album not found"
+msgstr "No se ha encontrado la galería o el álbum guardado"
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:95
+msgid "The saved gallery or album this block showed has been deleted. Visitors see nothing here. Add galleries to make a new album, choose a saved album, or remove the block."
+msgstr "La galería o el álbum guardado que mostraba este bloque se ha borrado. Los visitantes no ven nada aquí. Añade galerías para crear un nuevo álbum, elige un álbum guardado o quita el bloque."
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:99
+msgid "Add galleries to build a new album, or use one you’ve already made."
+msgstr "Añade galerías para crear un nuevo álbum o usa uno que ya hayas creado."
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:106
+msgid "Choose Another Album"
+msgstr "Elegir otro álbum"
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:109
+msgid "Remove Block"
+msgstr "Quitar bloque"
+
+#: app/blocks/gallery/album/AlbumsOff.jsx:48
+msgid "This album is hidden because the Albums module is off, so visitors see nothing in its place. Turn the module back on to show and edit it — nothing about the album was changed."
+msgstr "Este álbum está oculto porque el módulo Álbumes está desactivado, así que los visitantes no ven nada en su lugar. Vuelve a activar el módulo para mostrarlo y editarlo; no se ha cambiado nada del álbum."
+
+#: app/blocks/gallery/album/AlbumsOff.jsx:58
+msgid "Manage modules"
+msgstr "Gestionar módulos"
+
+#: app/blocks/gallery/album/AlbumToolbar.jsx:46
+#: app/blocks/gallery/edit.jsx:220
+#: app/blocks/gallery/LayoutSource.jsx:53
+msgid "Change Layout"
+msgstr "Cambiar diseño"
+
+#: app/blocks/gallery/album/AlbumWindow.jsx:94
+msgid "Album actions"
+msgstr "Acciones del álbum"
+
+#: app/blocks/gallery/album/AlbumWindow.jsx:134
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:166
+#: app/media-manager/MediaModal.jsx:323
+msgid "Close dialog"
+msgstr "Cerrar diálogo"
+
+#: app/blocks/gallery/album/AlbumWindow.jsx:190
+msgid "Keep Editing"
+msgstr "Seguir editando"
+
+#: app/blocks/gallery/album/api.js:122
+msgid "The gallery could not be saved."
+msgstr "No se ha podido guardar la galería."
+
+#. translators: %s: the album's name.
+#: app/blocks/gallery/album/CopyChoice.jsx:50
+#, js-format
+msgid "Change “%s”?"
+msgstr "¿Cambiar «%s»?"
+
+#: app/blocks/gallery/album/CopyChoice.jsx:61
+msgid "This album is shared. Edit the original to update it on every page that shows it, or make a copy to change it on this page only."
+msgstr "Este álbum es compartido. Edita el original para actualizarlo en todas las páginas que lo muestran, o haz una copia para cambiarlo solo en esta página."
+
+#: app/blocks/gallery/album/CopyChoice.jsx:72
+#: app/blocks/gallery/album/ReferenceEdit.jsx:386
+#: app/blocks/gallery/album/ReferenceInfo.jsx:166
+msgid "Edit Original"
+msgstr "Editar original"
+
+#: app/blocks/gallery/album/CopyChoice.jsx:75
+msgid "Make a Copy"
+msgstr "Hacer una copia"
+
+#: app/blocks/gallery/album/CoverUpload.jsx:32
+msgid "Upload an image"
+msgstr "Subir una imagen"
+
+#: app/blocks/gallery/album/CoverUpload.jsx:33
+msgid "or drop one here"
+msgstr "o suéltala aquí"
+
+#: app/blocks/gallery/album/CoverUpload.jsx:37
+msgid "The gallery’s first photo is the cover until you upload one."
+msgstr "La primera foto de la galería es la portada hasta que subas una."
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:85
+msgid "Album Details"
+msgstr "Detalles del álbum"
+
+#. translators: 1: number of galleries, 2: layout name, 3: number of columns.
+#: app/blocks/gallery/album/DetailsPanel.jsx:93
+#, js-format
+msgid "%1$d gallery · %2$s, %3$d columns"
+msgid_plural "%1$d galleries · %2$s, %3$d columns"
+msgstr[0] "%1$d galería · %2$s, %3$d columnas"
+msgstr[1] "%1$d galerías · %2$s, %3$d columnas"
+
+#. translators: 1: layout name, 2: number of columns.
+#: app/blocks/gallery/album/DetailsPanel.jsx:100
+#, js-format
+msgid "No galleries yet · %1$s, %2$d columns"
+msgstr "Aún no hay galerías · %1$s, %2$d columnas"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:145
+msgid "Gallery Details"
+msgstr "Detalles de la galería"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:166
+#: app/blocks/gallery/album/NewGalleryView.jsx:182
+msgid "Photos"
+msgstr "Fotos"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:168
+msgid "Layout"
+msgstr "Diseño"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:173
+msgid "Status"
+msgstr "Estado"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:177
+msgid "Used on"
+msgstr "Usada en"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:52
+msgid "This gallery was deleted, so visitors don’t see it in the album."
+msgstr "Esta galería se ha borrado, así que los visitantes no la ven en el álbum."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:54
+msgid "It’s in Trash, so visitors don’t see it in the album."
+msgstr "Está en la papelera, así que los visitantes no la ven en el álbum."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:56
+msgid "This is an album, not a gallery, so visitors don’t see it here."
+msgstr "Esto es un álbum, no una galería, así que los visitantes no lo ven aquí."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:70
+msgid "Deleted"
+msgstr "Borrada"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:178
+msgid "The album could not be updated."
+msgstr "No se ha podido actualizar el álbum."
+
+#. translators: %s: gallery title.
+#: app/blocks/gallery/album/EditAlbumModal.jsx:198
+#, js-format
+msgid "%s removed from the album."
+msgstr "%s quitada del álbum."
+
+#. translators: 1: gallery title, 2: its new position, 3: galleries in the album.
+#: app/blocks/gallery/album/EditAlbumModal.jsx:224
+#, js-format
+msgid "%1$s moved to position %2$d of %3$d."
+msgstr "%1$s movida a la posición %2$d de %3$d."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:234
+msgid "Galleries sorted by title, A to Z."
+msgstr "Galerías ordenadas por título, de la A a la Z."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:239
+msgid "Gallery order reversed."
+msgstr "Orden de las galerías invertido."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:264
+msgid "Remove from Album"
+msgstr "Quitar del álbum"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:273
+msgid "Shown in this album only. The gallery keeps its own title everywhere else."
+msgstr "Solo se muestra en este álbum. La galería conserva su propio título en todos los demás sitios."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:287
+msgid "Use the gallery’s title"
+msgstr "Usar el título de la galería"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:294
+#: app/media-manager/AttachmentDetails.jsx:207
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:168
+msgid "Description"
+msgstr "Descripción"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:295
+msgid "Shown under the cover when Show description is on."
+msgstr "Se muestra bajo la portada cuando Mostrar descripción está activado."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:303
+msgid "Add a short description"
+msgstr "Añade una breve descripción"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:310
+msgid "Custom Cover"
+msgstr "Portada personalizada"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:324
+msgid "Click a gallery to see its details. Drag the cards to reorder."
+msgstr "Haz clic en una galería para ver sus detalles. Arrastra las tarjetas para reordenarlas."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:330
+#: app/blocks/gallery/album/ReturnBar.jsx:31
+#: app/blocks/gallery/album/ReturnBar.jsx:44
+msgid "Back"
+msgstr "Volver"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:345
+#: app/blocks/gallery/album/picks.js:202
+msgid "Discard your changes to this album?"
+msgstr "¿Descartar los cambios en este álbum?"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:346
+msgid "The order, removals and the titles, descriptions and covers you changed here are lost. The album stays as it was."
+msgstr "Se perderán el orden, las eliminaciones y los títulos, descripciones y portadas que hayas cambiado aquí. El álbum se queda como estaba."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:347
+#: app/blocks/gallery/album/picks.js:204
+msgid "Discard Changes"
+msgstr "Descartar cambios"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:367
+msgid "Update Album"
+msgstr "Actualizar álbum"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:374
+msgid "Drag and drop to reorder galleries."
+msgstr "Arrastra y suelta para reordenar las galerías."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:376
+msgid "Press Alt and an arrow key to move the focused gallery."
+msgstr "Pulsa Alt y una tecla de flecha para mover la galería enfocada."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:385
+msgid "Sort A–Z"
+msgstr "Ordenar A–Z"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:388
+#: app/media-manager/edit-gallery/ReorderHintBar.jsx:23
+msgid "Reverse Order"
+msgstr "Invertir orden"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:393
+msgid "This album has no galleries."
+msgstr "Este álbum no tiene galerías."
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:395
+msgid "Galleries in this album"
+msgstr "Galerías de este álbum"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:438
+msgid "Alt + arrow keys move it"
+msgstr "Alt + flechas para moverla"
+
+#. translators: %s: gallery title.
+#: app/blocks/gallery/album/EditAlbumModal.jsx:454
+#, js-format
+msgid "Remove %s"
+msgstr "Quitar %s"
+
+#: app/blocks/gallery/album/entries.js:305
+msgid "Deleted gallery"
+msgstr "Galería borrada"
+
+#: app/blocks/gallery/album/entries.js:307
+msgid "An album, not a gallery"
+msgstr "Un álbum, no una galería"
+
+#: app/blocks/gallery/album/entries.js:309
+msgid "In the trash — hidden from visitors"
+msgstr "En la papelera: oculta para los visitantes"
+
+#: app/blocks/gallery/album/entries.js:311
+msgid "Private — hidden from visitors"
+msgstr "Privada: oculta para los visitantes"
+
+#: app/blocks/gallery/album/entries.js:313
+msgid "Not published — hidden from visitors"
+msgstr "Sin publicar: oculta para los visitantes"
+
+#: app/blocks/gallery/album/layoutPicker.js:23
+msgid "Albums use Grid on the Free plan. Metro is part of Pro."
+msgstr "En el plan gratuito, los álbumes usan Cuadrícula. Metro forma parte de Pro."
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:37
+msgid "Justified"
+msgstr "Justificado"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:136
+#: app/media-manager/MediaModal.jsx:30
+msgid "Upload Files"
+msgstr "Subir archivos"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:142
+msgid "Pick at least one photo."
+msgstr "Elige al menos una foto."
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:148
+msgid "Photo source"
+msgstr "Origen de las fotos"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:184
+msgid "· Shift-click selects a range"
+msgstr "· Mayús + clic selecciona un rango"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:228
+msgid "Gallery Settings"
+msgstr "Ajustes de la galería"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:234
+msgid "Name"
+msgstr "Nombre"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:239
+msgid "Required"
+msgstr "Obligatorio"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:248
+msgid "e.g. Coastal Mornings"
+msgstr "p. ej. Mañanas en la costa"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:262
+msgid "Gallery Layout"
+msgstr "Diseño de la galería"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:264
+msgid "How photos look when a visitor opens this gallery."
+msgstr "Cómo se ven las fotos cuando un visitante abre esta galería."
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:265
+msgid "About gallery layout"
+msgstr "Acerca del diseño de la galería"
+
+#. translators: %d: number of photos picked.
+#: app/blocks/gallery/album/NewGalleryView.jsx:324
+#, js-format
+msgid "Desktop · %d photo"
+msgid_plural "Desktop · %d photos"
+msgstr[0] "Escritorio · %d foto"
+msgstr[1] "Escritorio · %d fotos"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:327
+msgid "Pick photos to preview"
+msgstr "Elige fotos para previsualizarlas"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:332
+msgid "Open a large preview"
+msgstr "Abrir una vista previa grande"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:358
+msgid "New gallery"
+msgstr "Nueva galería"
+
+#. translators: 1: layout name, 2: number of photos.
+#: app/blocks/gallery/album/NewGalleryView.jsx:362
+#, js-format
+msgid "%1$s · %2$d photo · as visitors see it on a desktop"
+msgid_plural "%1$s · %2$d photos · as visitors see it on a desktop"
+msgstr[0] "%1$s · %2$d foto · tal como la ven los visitantes en un ordenador"
+msgstr[1] "%1$s · %2$d fotos · tal como la ven los visitantes en un ordenador"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:374
+#: app/ready-patterns/PreviewDrawer.jsx:499
+#: app/ready-patterns/PreviewDrawer.jsx:500
+msgid "Close preview"
+msgstr "Cerrar vista previa"
+
+#: app/blocks/gallery/album/picks.js:146
+msgid "They take the sample galleries’ place, in the order you picked them."
+msgstr "Ocupan el lugar de las galerías de ejemplo, en el orden en que las elegiste."
+
+#: app/blocks/gallery/album/picks.js:147
+msgid "It takes the sample galleries’ place."
+msgstr "Ocupa el lugar de las galerías de ejemplo."
+
+#: app/blocks/gallery/album/picks.js:150
+msgid "They join the end of the album, in the order you picked them."
+msgstr "Se añaden al final del álbum, en el orden en que las elegiste."
+
+#: app/blocks/gallery/album/picks.js:151
+msgid "It joins the end of the album."
+msgstr "Se añade al final del álbum."
+
+#: app/blocks/gallery/album/picks.js:170
+msgid "Discard this gallery?"
+msgstr "¿Descartar esta galería?"
+
+#: app/blocks/gallery/album/picks.js:171
+msgid "Its name and photo selection will be lost."
+msgstr "Se perderán su nombre y su selección de fotos."
+
+#: app/blocks/gallery/album/picks.js:172
+#: app/blocks/gallery/album/picks.js:222
+msgid "Discard"
+msgstr "Descartar"
+
+#: app/blocks/gallery/album/picks.js:179
+msgid "Clear the selection?"
+msgstr "¿Limpiar la selección?"
+
+#: app/blocks/gallery/album/picks.js:182
+msgid "The new gallery you made here will be lost. Nothing else changes."
+msgstr "Se perderá la nueva galería que has creado aquí. No cambia nada más."
+
+#. translators: %d: number of galleries made in the window.
+#: app/blocks/gallery/album/picks.js:185
+#, js-format
+msgid "The %d new gallery you made here will be lost. Nothing else changes."
+msgid_plural "The %d new galleries you made here will be lost. Nothing else changes."
+msgstr[0] "Se perderá la nueva galería que has creado aquí. No cambia nada más."
+msgstr[1] "Se perderán las %d nuevas galerías que has creado aquí. No cambia nada más."
+
+#: app/blocks/gallery/album/picks.js:203
+msgid "Your changes in Edit Album are lost. The album stays as it was."
+msgstr "Se pierden tus cambios en Editar álbum. El álbum se queda como estaba."
+
+#: app/blocks/gallery/album/picks.js:208
+msgid "Nothing is added to the album."
+msgstr "No se añade nada al álbum."
+
+#: app/blocks/gallery/album/picks.js:210
+msgid "Edit Album opens without them."
+msgstr "Editar álbum se abre sin ellas."
+
+#: app/blocks/gallery/album/picks.js:212
+msgid "Nothing is added to the album, and your changes in Edit Album are lost too."
+msgstr "No se añade nada al álbum y también se pierden tus cambios en Editar álbum."
+
+#. translators: %d: number of picked galleries.
+#: app/blocks/gallery/album/picks.js:218
+#, js-format
+msgid "Discard %d selected gallery?"
+msgid_plural "Discard %d selected galleries?"
+msgstr[0] "¿Descartar la galería seleccionada?"
+msgstr[1] "¿Descartar las %d galerías seleccionadas?"
+
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:31
+msgid "Saved gallery or album"
+msgstr "Galería o álbum guardado"
+
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:33
+msgid "This block shows a saved gallery or album that you don’t have permission to edit. It stays on the page as it is; ask an administrator to change it."
+msgstr "Este bloque muestra una galería o un álbum guardado que no tienes permiso para editar. Se queda en la página tal cual; pide a un administrador que lo cambie."
+
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:47
+msgid "Couldn’t load this gallery or album"
+msgstr "No se ha podido cargar esta galería o álbum"
+
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:49
+msgid "The saved gallery or album this block shows didn’t load. Nothing on the page was changed."
+msgstr "No se ha cargado la galería o el álbum guardado que muestra este bloque. No se ha cambiado nada en la página."
+
+#. translators: %s: the album's name.
+#: app/blocks/gallery/album/ReferenceEdit.jsx:236
+#, js-format
+msgid "This page now has its own copy of “%s”. Other pages keep the original."
+msgstr "Esta página tiene ahora su propia copia de «%s». Las demás páginas conservan el original."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:248
+msgid "The copy could not be made. The album is unchanged."
+msgstr "No se ha podido hacer la copia. El álbum no ha cambiado."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:336
+msgid "This album is in the trash. Visitors see nothing here."
+msgstr "Este álbum está en la papelera. Los visitantes no ven nada aquí."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:337
+msgid "This album is a draft. Visitors see nothing here until it is published."
+msgstr "Este álbum es un borrador. Los visitantes no verán nada aquí hasta que se publique."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:338
+msgid "This album is pending review. Visitors see nothing here until it is published."
+msgstr "Este álbum está pendiente de revisión. Los visitantes no verán nada aquí hasta que se publique."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:339
+msgid "This album is scheduled. Visitors see nothing here until it is published."
+msgstr "Este álbum está programado. Los visitantes no verán nada aquí hasta que se publique."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:340
+msgid "This album is private. Visitors see nothing here."
+msgstr "Este álbum es privado. Los visitantes no ven nada aquí."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:343
+msgid "This gallery is in the trash. Visitors see nothing here."
+msgstr "Esta galería está en la papelera. Los visitantes no ven nada aquí."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:344
+msgid "This gallery is a draft. Visitors see nothing here until it is published."
+msgstr "Esta galería es un borrador. Los visitantes no verán nada aquí hasta que se publique."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:345
+msgid "This gallery is pending review. Visitors see nothing here until it is published."
+msgstr "Esta galería está pendiente de revisión. Los visitantes no verán nada aquí hasta que se publique."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:346
+msgid "This gallery is scheduled. Visitors see nothing here until it is published."
+msgstr "Esta galería está programada. Los visitantes no verán nada aquí hasta que se publique."
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:347
+msgid "This gallery is private. Visitors see nothing here."
+msgstr "Esta galería es privada. Los visitantes no ven nada aquí."
+
+#: app/blocks/gallery/album/ReferenceInfo.jsx:56
+msgid "More album actions"
+msgstr "Más acciones del álbum"
+
+#: app/blocks/gallery/album/ReferenceInfo.jsx:107
+msgid "Make a Copy for This Page"
+msgstr "Hacer una copia para esta página"
+
+#: app/blocks/gallery/album/ReferenceInfo.jsx:112
+msgid "Replace Album…"
+msgstr "Sustituir álbum…"
+
+#. translators: %d: album id.
+#: app/blocks/gallery/album/ReferenceInfo.jsx:150
+#, js-format
+msgid "Shortcode for album %d"
+msgstr "Shortcode del álbum %d"
+
+#. translators: %d: gallery id.
+#: app/blocks/gallery/album/ReferenceInfo.jsx:155
+#: app/blocks/gallery/document-panel.jsx:87
+#: app/blocks/gallery/panels/GalleryInfo.jsx:116
+#, js-format
+msgid "Shortcode for gallery %d"
+msgstr "Shortcode de la galería %d"
+
+#: app/blocks/gallery/album/ReturnBar.jsx:35
+msgid "Back to Album"
+msgstr "Volver al álbum"
+
+#: app/blocks/gallery/album/ReturnBar.jsx:72
+msgid "this album"
+msgstr "este álbum"
+
+#: app/blocks/gallery/album/ReturnBar.jsx:72
+msgid "this gallery"
+msgstr "esta galería"
+
+#. translators: %s: album title.
+#: app/blocks/gallery/album/ReturnBar.jsx:77
+#, js-format
+msgid "You’re editing the album “%s” itself. Every page that shows it updates when you save."
+msgstr "Estás editando el propio álbum «%s». Todas las páginas que lo muestran se actualizan al guardar."
+
+#. translators: %s: gallery title.
+#: app/blocks/gallery/album/ReturnBar.jsx:82
+#, js-format
+msgid "You’re editing the gallery “%s” itself. Changes show wherever it’s used."
+msgstr "Estás editando la propia galería «%s». Los cambios se muestran allí donde se use."
+
+#. translators: %d: number of sample galleries in the album.
+#: app/blocks/gallery/album/SampleNotice.jsx:34
+#, js-format
+msgid "This album shows %d sample gallery from a Ready Pattern. Replace it with your own galleries. The album’s design stays."
+msgid_plural "This album shows %d sample galleries from a Ready Pattern. Replace them with your own galleries. The album’s design stays."
+msgstr[0] "Este álbum muestra %d galería de ejemplo de un patrón prediseñado. Sustitúyela por tus propias galerías. El diseño del álbum se mantiene."
+msgstr[1] "Este álbum muestra %d galerías de ejemplo de un patrón prediseñado. Sustitúyelas por tus propias galerías. El diseño del álbum se mantiene."
+
+#: app/blocks/gallery/album/SampleNotice.jsx:48
+msgid "Replace with My Galleries"
+msgstr "Sustituir por mis galerías"
+
+#: app/blocks/gallery/album/SampleNotice.jsx:53
+#: app/ready-patterns/Library.jsx:432
+msgid "Dismiss"
+msgstr "Descartar"
+
+#: app/blocks/gallery/album/SourceFilter.jsx:37
+msgctxt "Add Galleries filter: saved galleries"
+msgid "Saved"
+msgstr "Guardadas"
+
+#: app/blocks/gallery/album/SourceFilter.jsx:60
+msgid "On Pages"
+msgstr "En páginas"
+
+#: app/blocks/gallery/album/TileToolbar.jsx:50
+msgid "Change Cover"
+msgstr "Cambiar portada"
+
+#: app/blocks/gallery/album/TileToolbar.jsx:58
+msgid "Choose cover"
+msgstr "Elegir portada"
+
+#. translators: %s: gallery title.
+#: app/blocks/gallery/album/TileToolbar.jsx:63
+#, js-format
+msgid "Cover for %s"
+msgstr "Portada de %s"
+
+#: app/blocks/gallery/album/TileToolbar.jsx:76
+msgid "Rename in Album"
+msgstr "Renombrar en el álbum"
+
+#. translators: %d: number of sample galleries replaced.
+#: app/blocks/gallery/album/useAlbumModals.jsx:48
+#, js-format
+msgid "%d sample gallery replaced. Save to keep the change. The sample is still in Galleries & Albums, where you can move it to the Trash."
+msgid_plural "%d sample galleries replaced. Save to keep the change. The samples are still in Galleries & Albums, where you can move them to the Trash."
+msgstr[0] "%d galería de ejemplo sustituida. Guarda para conservar el cambio. El ejemplo sigue en Galerías y álbumes, donde puedes moverlo a la papelera."
+msgstr[1] "%d galerías de ejemplo sustituidas. Guarda para conservar el cambio. Los ejemplos siguen en Galerías y álbumes, donde puedes moverlos a la papelera."
+
+#: app/blocks/gallery/album/useAlbumTiles.jsx:79
+msgid "Title in this album"
+msgstr "Título en este álbum"
+
+#. translators: 1: the title in this album, 2: the gallery's own title.
+#: app/blocks/gallery/album/useAlbumTiles.jsx:194
+#, js-format
+msgid "Shown as “%1$s” in this album. The gallery keeps “%2$s”."
+msgstr "Se muestra como «%1$s» en este álbum. La galería conserva «%2$s»."
+
+#: app/blocks/gallery/album/useAlbumTiles.jsx:198
+msgid "Back to the gallery’s own title."
+msgstr "Volver al título propio de la galería."
+
+#. translators: 1: gallery title, 2: position in the album, 3: galleries in the album.
+#: app/blocks/gallery/album/useAlbumTiles.jsx:231
+#, js-format
+msgid "%1$s, %2$d of %3$d"
+msgstr "%1$s, %2$d de %3$d"
+
+#. translators: 1: gallery title and its position ("Trips, 2 of 5"), 2: why visitors don't see it, or that it needs a password.
+#: app/blocks/gallery/album/useAlbumTiles.jsx:251
+#, js-format
+msgid "%1$s. %2$s"
+msgstr "%1$s. %2$s"
+
+#: app/blocks/gallery/document-panel.jsx:69
+msgid "Album Information"
+msgstr "Información del álbum"
+
+#: app/blocks/gallery/document-panel.jsx:69
+msgid "Gallery Information"
+msgstr "Información de la galería"
+
+#: app/blocks/gallery/document-panel.jsx:74
+msgid "Album ID"
+msgstr "ID del álbum"
+
+#: app/blocks/gallery/document-panel.jsx:74
+msgid "Gallery ID"
+msgstr "ID de la galería"
+
+#: app/blocks/gallery/document-panel.jsx:97
+msgid "Paste this shortcode into any page, post or page-builder widget, or add the Album block and choose this album. Editing this album updates every place it appears."
+msgstr "Pega este shortcode en cualquier página, entrada o widget de maquetador, o añade el bloque Álbum y elige este álbum. Al editar este álbum se actualizan todos los lugares donde aparece."
+
+#: app/blocks/gallery/document-panel.jsx:101
+msgid "Paste this shortcode into any page, post or page-builder widget. Editing this gallery updates every place it appears."
+msgstr "Pega este shortcode en cualquier página, entrada o widget de maquetador. Al editar esta galería se actualizan todos los lugares donde aparece."
+
+#: app/blocks/gallery/document-panel.jsx:108
+msgid "The Excerpt is this gallery’s description: albums show it under the gallery’s cover unless the album gives it a description of its own."
+msgstr "El extracto es la descripción de esta galería: los álbumes lo muestran bajo la portada de la galería, salvo que el álbum le dé una descripción propia."
+
+#: app/blocks/gallery/edit.jsx:98
+#: app/components/responsive/index.jsx:19
+#: app/ready-patterns/PreviewDrawer.jsx:165
+msgid "Desktop"
+msgstr "Escritorio"
+
+#: app/blocks/gallery/edit.jsx:99
+#: app/components/responsive/index.jsx:20
+#: app/ready-patterns/PreviewDrawer.jsx:160
+msgid "Tablet"
+msgstr "Tableta"
+
+#: app/blocks/gallery/edit.jsx:100
+msgid "Mobile Portrait"
+msgstr "Móvil vertical"
+
+#: app/blocks/gallery/edit.jsx:101
+msgid "Mobile Landscape"
+msgstr "Móvil horizontal"
+
+#: app/blocks/gallery/edit.jsx:142
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:38
+#: app/media-manager/MediaModal.jsx:293
+#: app/media-manager/MediaModal.jsx:318
+#: app/media-manager/MediaSidebar.jsx:25
+msgid "Add to Gallery"
+msgstr "Añadir a la galería"
+
+#: app/blocks/gallery/edit.jsx:143
+#: app/media-manager/MediaModal.jsx:72
+msgid "Create a New Gallery"
+msgstr "Crear una nueva galería"
+
+#: app/blocks/gallery/edit.jsx:168
+msgid "Add images or videos to build your gallery."
+msgstr "Añade imágenes o vídeos para crear tu galería."
+
+#: app/blocks/gallery/edit.jsx:171
+msgid "Add Media"
+msgstr "Añadir medios"
+
+#. translators: %s: comma-separated device list, e.g. "Desktop, Mobile Portrait".
+#: app/blocks/gallery/edit.jsx:255
+#, js-format
+msgid "Hidden on %s"
+msgstr "Oculto en %s"
+
+#: app/blocks/gallery/EditableGalleryPreview.jsx:329
+#: app/blocks/gallery/GalleryPreview.jsx:71
+msgid "No images yet."
+msgstr "Aún no hay imágenes."
+
+#: app/blocks/gallery/index.js:63
+msgid "Showcase your Images, Videos beautifully and keep visitors engaged."
+msgstr "Muestra tus imágenes y vídeos de forma atractiva y mantén a los visitantes interesados."
+
+#: app/blocks/gallery/index.js:130
+msgid "Showcase several galleries as one album that visitors browse without leaving the page."
+msgstr "Muestra varias galerías como un único álbum que los visitantes exploran sin salir de la página."
+
+#: app/blocks/gallery/Inspector.jsx:113
+msgid "Layout Settings"
+msgstr "Ajustes de diseño"
+
+#: app/blocks/gallery/Inspector.jsx:123
+msgid "Horizontal Gap"
+msgstr "Espacio horizontal"
+
+#: app/blocks/gallery/Inspector.jsx:136
+msgid "Vertical Gap"
+msgstr "Espacio vertical"
+
+#: app/blocks/gallery/Inspector.jsx:150
+msgid "Order"
+msgstr "Orden"
+
+#: app/blocks/gallery/Inspector.jsx:155
+#: app/components/boxShadow/index.jsx:210
+#: app/components/selectField/index.jsx:48
+msgid "Default"
+msgstr "Por defecto"
+
+#: app/blocks/gallery/Inspector.jsx:156
+msgid "Random"
+msgstr "Aleatorio"
+
+#: app/blocks/gallery/Inspector.jsx:163
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:248
+msgid "Ajax Pagination"
+msgstr "Paginación Ajax"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:70
+#: app/blocks/gallery/panels/ContentSettings.jsx:322
+msgid "Padding"
+msgstr "Relleno"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:78
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:227
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:251
+msgid "Margin"
+msgstr "Margen"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:107
+msgid "Public"
+msgstr "Pública"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:109
+msgid "Private"
+msgstr "Privada"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:123
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:132
+#: app/components/tabControls/index.jsx:71
+msgid "Visibility"
+msgstr "Visibilidad"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:141
+msgid "This album is password protected, and password-protected albums are a ShapedGallery Pro feature, so visitors see nothing in its place. Choose Public or Private, or activate ShapedGallery Pro."
+msgstr "Este álbum está protegido con contraseña, y los álbumes protegidos con contraseña son una función de ShapedGallery Pro, así que los visitantes no ven nada en su lugar. Elige Pública o Privada, o activa ShapedGallery Pro."
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:147
+msgid "Set Password"
+msgstr "Establecer contraseña"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:154
+msgid "Hide on Desktop"
+msgstr "Ocultar en escritorio"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:159
+msgid "Hide on Tablet"
+msgstr "Ocultar en tableta"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:164
+msgid "Hide on Mobile Portrait"
+msgstr "Ocultar en móvil vertical"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:169
+msgid "Hide on Mobile Landscape"
+msgstr "Ocultar en móvil horizontal"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:195
+msgid "Additional CSS Class(es)"
+msgstr "Clase(s) CSS adicional(es)"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:202
+msgid "Additional CSS ID"
+msgstr "ID CSS adicional"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:223
+msgid "Advanced Settings"
+msgstr "Ajustes avanzados"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:53
+#: app/blocks/gallery/panels/ContentSettings.jsx:55
+msgid "Left"
+msgstr "Izquierda"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:54
+#: app/blocks/gallery/panels/ContentSettings.jsx:56
+#: app/components/positionPicker/index.jsx:35
+msgid "Center"
+msgstr "Centro"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:55
+#: app/blocks/gallery/panels/ContentSettings.jsx:57
+msgid "Right"
+msgstr "Derecha"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:82
+msgid "Show Per View"
+msgstr "Elementos por vista"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:93
+msgid "Button Label"
+msgstr "Texto del botón"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:100
+msgid "Ending Message"
+msgstr "Mensaje final"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:107
+msgid "Alignment"
+msgstr "Alineación"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:159
+#: app/components/typography/index.jsx:174
+#: app/components/typography/index.jsx:253
+msgid "Typography"
+msgstr "Tipografía"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:175
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:209
+msgid "Normal"
+msgstr "Normal"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:176
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:210
+#: app/components/boxShadow/index.jsx:211
+msgid "Hover"
+msgstr "Al pasar el cursor"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:181
+msgid "Text Color"
+msgstr "Color del texto"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:188
+#: app/components/background/index.jsx:65
+msgid "Background Type"
+msgstr "Tipo de fondo"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:189
+#: app/blocks/gallery/panels/ContentSettings.jsx:295
+#: app/components/background/index.jsx:66
+msgid "Background Color"
+msgstr "Color de fondo"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:198
+#: app/blocks/gallery/panels/ContentSettings.jsx:304
+msgid "Border"
+msgstr "Borde"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:208
+#: app/blocks/gallery/panels/ContentSettings.jsx:312
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:223
+msgid "Border Radius"
+msgstr "Radio del borde"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:218
+msgid "Inner Padding"
+msgstr "Relleno interior"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:260
+msgid "Number Pagination"
+msgstr "Paginación numérica"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:261
+msgid "Infinity Load (on scroll)"
+msgstr "Carga infinita (al desplazarse)"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:262
+msgid "Page Number Styling"
+msgstr "Estilo de los números de página"
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:43
+msgid "Album Settings"
+msgstr "Ajustes del álbum"
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:51
+msgid "Visitors see it in the link back to the album."
+msgstr "Los visitantes lo ven en el enlace para volver al álbum."
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:56
+msgid "Show photo count"
+msgstr "Mostrar número de fotos"
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:61
+msgid "Show description"
+msgstr "Mostrar descripción"
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:68
+#: app/blocks/gallery/panels/AlbumSettings.jsx:74
+msgid "Stacked covers"
+msgstr "Portadas apiladas"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:60
+msgid "URL"
+msgstr "URL"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:61
+#: app/components/border/index.jsx:49
+msgid "None"
+msgstr "Ninguno"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:106
+msgid "Image Click Action"
+msgstr "Acción al hacer clic en la imagen"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:108
+msgid "Click Action Type"
+msgstr "Tipo de acción al hacer clic"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:122
+msgid "<b>Note:</b> <a>Configure Lightbox Settings</a> globally from Module Settings."
+msgstr "<b>Nota:</b> <a>Configura los ajustes del lightbox</a> de forma global desde los ajustes de módulos."
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:149
+msgid "Lightbox Icon on Hover"
+msgstr "Icono del lightbox al pasar el ratón"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:44
+msgid "H1"
+msgstr "H1"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:45
+msgid "H2"
+msgstr "H2"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:46
+msgid "H3"
+msgstr "H3"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:47
+msgid "H4"
+msgstr "H4"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:48
+msgid "H5"
+msgstr "H5"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:49
+msgid "H6"
+msgstr "H6"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:50
+msgid "Span"
+msgstr "Span"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:94
+msgid "Image Title"
+msgstr "Título de la imagen"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:101
+msgid "Image Title Source"
+msgstr "Origen del título de la imagen"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:105
+msgid "Attachment Title"
+msgstr "Título del adjunto"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:106
+#: app/blocks/gallery/panels/ContentSettings.jsx:132
+msgid "Attachment Caption"
+msgstr "Leyenda del adjunto"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:110
+msgid "HTML Tag"
+msgstr "Etiqueta HTML"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:121
+msgid "Image Description"
+msgstr "Descripción de la imagen"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:128
+msgid "Image Description Source"
+msgstr "Origen de la descripción de la imagen"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:134
+msgid "Attachment Description"
+msgstr "Descripción del adjunto"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:140
+msgid "Description Limit"
+msgstr "Límite de la descripción"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:158
+msgid "Content Display Style"
+msgstr "Estilo de visualización del contenido"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:162
+msgid "Classic"
+msgstr "Clásico"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:163
+msgid "Overlay"
+msgstr "Superpuesto"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:168
+msgid "Content Positions"
+msgstr "Posiciones del contenido"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:172
+msgid "Top"
+msgstr "Arriba"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:173
+msgid "Bottom"
+msgstr "Abajo"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:178
+msgid "Content Alignment"
+msgstr "Alineación del contenido"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:188
+msgid "Title to Desc. Gap"
+msgstr "Espacio título-descripción"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:244
+msgid "Title Typography"
+msgstr "Tipografía del título"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:256
+msgid "Title Color"
+msgstr "Color del título"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:267
+msgid "Description Typography"
+msgstr "Tipografía de la descripción"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:279
+msgid "Description Color"
+msgstr "Color de la descripción"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:294
+msgid "Content Background Style"
+msgstr "Estilo de fondo del contenido"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:342
+msgid "Content Settings"
+msgstr "Ajustes de contenido"
+
+#: app/blocks/gallery/panels/GalleryInfo.jsx:101
+msgid "You can use this shortcode anywhere and manage it from <a>Galleries & Albums</a>."
+msgstr "Puedes usar este shortcode en cualquier parte y gestionarlo desde <a>Galerías y álbumes</a>."
+
+#: app/blocks/gallery/panels/GalleryInfo.jsx:110
+msgid "You can use this shortcode anywhere."
+msgstr "Puedes usar este shortcode en cualquier parte."
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:90
+msgid "Resolution"
+msgstr "Resolución"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:95
+msgid "Thumbnail"
+msgstr "Miniatura"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:96
+msgid "Medium"
+msgstr "Mediana"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:97
+msgid "Large"
+msgstr "Grande"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:98
+msgid "Full"
+msgstr "Completo"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:106
+msgid "Image Preloader"
+msgstr "Precargador de imágenes"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:114
+msgid "Video Play Mode"
+msgstr "Modo de reproducción del vídeo"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:118
+msgid "Inline"
+msgstr "En línea"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:119
+msgid "Popup"
+msgstr "Ventana emergente"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:124
+msgid "AutoPlay"
+msgstr "Reproducción automática"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:131
+msgid "Note: Autoplay may be affected by <a>Google’s autoplay policy</a> on Chrome."
+msgstr "Nota: la reproducción automática puede verse afectada por la <a>política de reproducción automática de Google</a> en Chrome."
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:151
+msgid "Play Icon Size"
+msgstr "Tamaño del icono de reproducción"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:161
+msgid "Display Icon on Hover"
+msgstr "Mostrar el icono al pasar el cursor"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:215
+msgid "Image Border"
+msgstr "Borde de la imagen"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:271
+msgid "Image & Video Settings"
+msgstr "Ajustes de imagen y vídeo"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:283
+msgid "Aspect Ratio"
+msgstr "Relación de aspecto"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:284
+msgid "Image Watermark"
+msgstr "Marca de agua en la imagen"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:286
+msgid "Hover Animations"
+msgstr "Animaciones al pasar el cursor"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:287
+msgid "Image Filter & Overlay"
+msgstr "Filtro de imagen y superposición"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:24
+msgid "Image Filter & Search"
+msgstr "Filtro y búsqueda de imágenes"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:25
+msgid "Help visitors find the right image in large galleries:"
+msgstr "Ayuda a los visitantes a encontrar la imagen adecuada en galerías grandes:"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:27
+msgid "Category Filter"
+msgstr "Filtro por categoría"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:28
+msgid "Live Image Search"
+msgstr "Búsqueda de imágenes en directo"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:29
+msgid "Filter Item Count"
+msgstr "Recuento de elementos del filtro"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:30
+msgid "Filter & Search Styling"
+msgstr "Estilo de filtro y búsqueda"
+
+#: app/components/background/index.jsx:57
+#: app/components/border/index.jsx:50
+msgid "Solid"
+msgstr "Sólido"
+
+#: app/components/background/index.jsx:58
+msgid "Gradient"
+msgstr "Degradado"
+
+#: app/components/batchAction/index.js:116
+msgid "Done."
+msgstr "Hecho."
+
+#: app/components/batchAction/index.js:124
+msgid "The action could not be completed."
+msgstr "No se ha podido completar la acción."
+
+#: app/components/batchAction/index.js:139
+msgid "Working…"
+msgstr "Procesando…"
+
+#: app/components/border/index.jsx:51
+msgid "Dashed"
+msgstr "Discontinuo"
+
+#: app/components/border/index.jsx:52
+msgid "Dotted"
+msgstr "Punteado"
+
+#: app/components/border/index.jsx:53
+msgid "Double"
+msgstr "Doble"
+
+#: app/components/border/index.jsx:88
+msgid "Border Width"
+msgstr "Ancho del borde"
+
+#: app/components/border/index.jsx:103
+msgid "Border Hover Color"
+msgstr "Color del borde al pasar el cursor"
+
+#: app/components/border/index.jsx:104
+msgid "Border Color"
+msgstr "Color del borde"
+
+#: app/components/boxShadow/index.jsx:111
+msgid "Box Shadow"
+msgstr "Sombra de caja"
+
+#: app/components/boxShadow/index.jsx:121
+msgid "Shadow Type"
+msgstr "Tipo de sombra"
+
+#: app/components/boxShadow/index.jsx:144
+msgid "Switch to presets"
+msgstr "Cambiar a preajustes"
+
+#: app/components/boxShadow/index.jsx:145
+msgid "Switch to custom"
+msgstr "Cambiar a personalizado"
+
+#: app/components/boxShadow/index.jsx:199
+msgid "X Offset"
+msgstr "Desplazamiento X"
+
+#: app/components/boxShadow/index.jsx:200
+msgid "Y Offset"
+msgstr "Desplazamiento Y"
+
+#: app/components/boxShadow/index.jsx:201
+msgid "Blur"
+msgstr "Desenfoque"
+
+#: app/components/boxShadow/index.jsx:202
+msgid "Spread"
+msgstr "Extensión"
+
+#: app/components/boxShadow/index.jsx:207
+#: app/components/boxShadow/index.jsx:217
+msgid "Shadow Color"
+msgstr "Color de la sombra"
+
+#. translators: %s: option name, e.g. "Number".
+#: app/components/buttonGroup/index.jsx:102
+#, js-format
+msgid "%s (Pro)"
+msgstr "%s (Pro)"
+
+#: app/components/color/index.jsx:58
+msgid "Select colour"
+msgstr "Seleccionar color"
+
+#: app/components/dualRange/index.jsx:172
+msgid "Range start"
+msgstr "Inicio del rango"
+
+#: app/components/dualRange/index.jsx:173
+msgid "Range end"
+msgstr "Final del rango"
+
+#: app/components/infoTip/index.jsx:33
+msgid "More information"
+msgstr "Más información"
+
+#: app/components/modal/index.jsx:164
+msgid "Dialog"
+msgstr "Diálogo"
+
+#: app/components/popover/index.jsx:28
+msgid "Popover"
+msgstr "Ventana emergente"
+
+#: app/components/positionPicker/index.jsx:31
+msgid "Top left"
+msgstr "Arriba a la izquierda"
+
+#: app/components/positionPicker/index.jsx:32
+msgid "Top center"
+msgstr "Arriba en el centro"
+
+#: app/components/positionPicker/index.jsx:33
+msgid "Top right"
+msgstr "Arriba a la derecha"
+
+#: app/components/positionPicker/index.jsx:34
+msgid "Center left"
+msgstr "Centro a la izquierda"
+
+#: app/components/positionPicker/index.jsx:36
+msgid "Center right"
+msgstr "Centro a la derecha"
+
+#: app/components/positionPicker/index.jsx:37
+msgid "Bottom left"
+msgstr "Abajo a la izquierda"
+
+#: app/components/positionPicker/index.jsx:38
+msgid "Bottom center"
+msgstr "Abajo en el centro"
+
+#: app/components/positionPicker/index.jsx:39
+msgid "Bottom right"
+msgstr "Abajo a la derecha"
+
+#: app/components/positionPicker/index.jsx:54
+msgid "Position"
+msgstr "Posición"
+
+#: app/components/pro/features.js:342
+msgid "Metro layout is a Pro feature"
+msgstr "El diseño Metro es una función Pro"
+
+#: app/components/pro/features.js:343
+msgid "Mix large and small covers in a mosaic."
+msgstr "Combina portadas grandes y pequeñas en un mosaico."
+
+#: app/components/pro/features.js:347
+msgid "Custom cover images are a Pro feature"
+msgstr "Las imágenes de portada personalizadas son una función Pro"
+
+#: app/components/pro/features.js:348
+msgid "Choose your own cover for each gallery."
+msgstr "Elige tu propia portada para cada galería."
+
+#: app/components/pro/features.js:352
+msgid "Stacked covers is a Pro feature"
+msgstr "Las portadas apiladas son una función Pro"
+
+#: app/components/pro/features.js:353
+msgid "Show each cover as a stack of photos."
+msgstr "Muestra cada portada como una pila de fotos."
+
+#: app/components/pro/features.js:357
+msgid "Password-protected albums are a Pro feature"
+msgstr "Los álbumes protegidos con contraseña son una función Pro"
+
+#: app/components/pro/features.js:358
+msgid "Ask for a password before the album opens."
+msgstr "Pide una contraseña antes de abrir el álbum."
+
+#: app/components/pro/features.js:362
+msgid "Add to Album is a Pro feature"
+msgstr "Añadir al álbum es una función Pro"
+
+#: app/components/pro/features.js:363
+msgid "Add the selection to an existing album."
+msgstr "Añade la selección a un álbum existente."
+
+#: app/components/pro/features.js:367
+msgid "Galleries on pages are a Pro feature"
+msgstr "Las galerías de páginas son una función Pro"
+
+#: app/components/pro/features.js:368
+msgid "Add galleries built on your pages to an album."
+msgstr "Añade a un álbum las galerías creadas en tus páginas."
+
+#. translators: %s: layout name, e.g. "Metro".
+#: app/components/pro/features.js:375
+#, js-format
+msgid "%s layout is a Pro feature"
+msgstr "El diseño %s es una función Pro"
+
+#: app/components/pro/features.js:378
+msgid "This layout is a Pro feature"
+msgstr "Este diseño es una función Pro"
+
+#: app/components/pro/features.js:379
+msgid "Get Metro, Thumbnails, Staggered and Perspective."
+msgstr "Consigue Metro, Miniaturas, Escalonado y Perspectiva."
+
+#: app/components/pro/features.js:382
+msgid "This is a Pro feature"
+msgstr "Esta es una función Pro"
+
+#: app/components/pro/ProCardBadge.jsx:36
+#: app/components/pro/ProLock.jsx:103
+msgid "Upgrade"
+msgstr "Mejorar"
+
+#: app/components/pro/ProLock.jsx:105
+msgid "(Pro feature)"
+msgstr "(función Pro)"
+
+#: app/components/pro/ProNotice.jsx:175
+msgid "Upgrade to Pro!"
+msgstr "¡Pásate a Pro!"
+
+#: app/components/pro/ProTag.jsx:17
+msgid "(Pro)"
+msgstr "(Pro)"
+
+#: app/components/pro/ProTag.jsx:29
+msgid "Available in Pro — upgrade (opens in a new tab)"
+msgstr "Disponible en Pro: mejora tu plan (se abre en una nueva pestaña)"
+
+#: app/components/rangeControl/index.jsx:286
+#: app/components/spacing/index.jsx:208
+msgid "Toggle step presets"
+msgstr "Mostrar u ocultar los pasos predefinidos"
+
+#: app/components/resetButton/index.jsx:18
+msgid "Reset to default"
+msgstr "Restablecer valores por defecto"
+
+#: app/components/responsive/index.jsx:21
+#: app/ready-patterns/PreviewDrawer.jsx:163
+msgid "Mobile"
+msgstr "Móvil"
+
+#: app/components/spacing/index.jsx:354
+msgid "Unlink sides"
+msgstr "Desvincular lados"
+
+#: app/components/spacing/index.jsx:355
+msgid "Link all sides"
+msgstr "Vincular todos los lados"
+
+#: app/components/tabControls/index.jsx:60
+msgid "Style"
+msgstr "Estilo"
+
+#: app/components/tabControls/index.jsx:82
+msgid "Advanced"
+msgstr "Avanzado"
+
+#: app/components/typography/index.jsx:78
+msgid "Thin 100"
+msgstr "Fina 100"
+
+#: app/components/typography/index.jsx:79
+msgid "Extra Light 200"
+msgstr "Extrafina 200"
+
+#: app/components/typography/index.jsx:80
+msgid "Light 300"
+msgstr "Ligera 300"
+
+#: app/components/typography/index.jsx:81
+msgid "Regular 400"
+msgstr "Normal 400"
+
+#: app/components/typography/index.jsx:82
+msgid "Medium 500"
+msgstr "Media 500"
+
+#: app/components/typography/index.jsx:83
+msgid "Semi Bold 600"
+msgstr "Seminegrita 600"
+
+#: app/components/typography/index.jsx:84
+msgid "Bold 700"
+msgstr "Negrita 700"
+
+#: app/components/typography/index.jsx:85
+msgid "Extra Bold 800"
+msgstr "Extranegrita 800"
+
+#: app/components/typography/index.jsx:86
+msgid "Black 900"
+msgstr "Negra 900"
+
+#: app/components/typography/index.jsx:95
+msgid "Italic"
+msgstr "Cursiva"
+
+#: app/components/typography/index.jsx:96
+msgid "Underline"
+msgstr "Subrayado"
+
+#: app/components/typography/index.jsx:97
+msgid "Strikethrough"
+msgstr "Tachado"
+
+#: app/components/typography/index.jsx:98
+msgid "Uppercase"
+msgstr "Mayúsculas"
+
+#: app/components/typography/index.jsx:99
+msgid "Lowercase"
+msgstr "Minúsculas"
+
+#: app/components/typography/index.jsx:100
+msgid "Capitalize"
+msgstr "Capitalizar"
+
+#: app/components/typography/index.jsx:155
+#: app/components/typography/index.jsx:295
+msgid "PX"
+msgstr "PX"
+
+#: app/components/typography/index.jsx:265
+msgid "Font Family"
+msgstr "Familia tipográfica"
+
+#: app/components/typography/index.jsx:277
+msgid "Font Style"
+msgstr "Estilo de fuente"
+
+#: app/components/typography/index.jsx:286
+msgid "Font Size"
+msgstr "Tamaño de fuente"
+
+#: app/components/typography/index.jsx:298
+msgid "Line Height"
+msgstr "Altura de línea"
+
+#: app/components/typography/index.jsx:314
+msgid "Letter Spacing"
+msgstr "Espaciado entre letras"
+
+#: app/components/typography/index.jsx:323
+msgid "Word Spacing"
+msgstr "Espaciado entre palabras"
+
+#: app/components/typography/index.jsx:335
+msgid "Text Format"
+msgstr "Formato del texto"
+
+#: app/layouts/controls/ColumnsControls.jsx:20
+#: app/layouts/controls/MasonryControls.jsx:29
+msgid "Columns"
+msgstr "Columnas"
+
+#: app/layouts/controls/ColumnsControls.jsx:28
+#: app/layouts/controls/MasonryControls.jsx:37
+msgid "Set per device using the device switcher."
+msgstr "Configúralo para cada dispositivo con el selector de dispositivos."
+
+#: app/layouts/controls/JustifiedControls.jsx:24
+msgid "Maximum Row Height"
+msgstr "Altura máxima de fila"
+
+#: app/layouts/controls/JustifiedControls.jsx:29
+msgid "Auto"
+msgstr "Automático"
+
+#: app/layouts/controls/JustifiedControls.jsx:30
+msgid "Custom"
+msgstr "Personalizado"
+
+#: app/layouts/controls/JustifiedControls.jsx:35
+msgid "Row Height (px)"
+msgstr "Altura de fila (px)"
+
+#. translators: %d: number of galleries.
+#: app/lib/saved-note.js:46
+#, js-format
+msgid "%d gallery was already saved as a reusable gallery."
+msgid_plural "%d galleries were already saved as reusable galleries."
+msgstr[0] "%d galería ya estaba guardada como galería reutilizable."
+msgstr[1] "%d galerías ya estaban guardadas como galerías reutilizables."
+
+#: app/lib/saved-note.js:58
+msgid "Retry adds it to the album without saving it again."
+msgid_plural "Retry adds them to the album without saving them again."
+msgstr[0] "Reintentar la añade al álbum sin volver a guardarla."
+msgstr[1] "Reintentar las añade al álbum sin volver a guardarlas."
+
+#: app/lib/saved-note.js:67
+msgid "Create Album again uses it without saving it again."
+msgid_plural "Create Album again uses them without saving them again."
+msgstr[0] "Volver a usar Crear álbum la usa sin guardarla de nuevo."
+msgstr[1] "Volver a usar Crear álbum las usa sin guardarlas de nuevo."
+
+#: app/lib/saved-note.js:76
+msgid "It is in the list now: select it and add it to the album again."
+msgid_plural "They are in the list now: select them and add them to the album again."
+msgstr[0] "Ya está en la lista: selecciónala y vuelve a añadirla al álbum."
+msgstr[1] "Ya están en la lista: selecciónalas y vuelve a añadirlas al álbum."
+
+#: app/media-manager/AttachmentDetails.jsx:84
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:74
+msgid "Attachment Details"
+msgstr "Detalles del adjunto"
+
+#: app/media-manager/AttachmentDetails.jsx:87
+msgid "Video Details"
+msgstr "Detalles del vídeo"
+
+#: app/media-manager/AttachmentDetails.jsx:88
+msgid "Image Details"
+msgstr "Detalles de la imagen"
+
+#: app/media-manager/AttachmentDetails.jsx:101
+msgid "No item selected. Select an item to see its details."
+msgstr "No hay ningún elemento seleccionado. Selecciona uno para ver sus detalles."
+
+#. translators: %s: host name the external media is loaded from, e.g. images.pexels.com.
+#: app/media-manager/AttachmentDetails.jsx:124
+#, js-format
+msgid "Source: %s"
+msgstr "Origen: %s"
+
+#: app/media-manager/AttachmentDetails.jsx:134
+msgid "View original"
+msgstr "Ver original"
+
+#: app/media-manager/AttachmentDetails.jsx:139
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:91
+msgid "Original image:"
+msgstr "Imagen original:"
+
+#: app/media-manager/AttachmentDetails.jsx:150
+#: app/media-manager/edit-gallery/BulkActionBar.jsx:34
+msgid "Remove from gallery"
+msgstr "Quitar de la galería"
+
+#: app/media-manager/AttachmentDetails.jsx:162
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:106
+msgid "Edit Image"
+msgstr "Editar imagen"
+
+#: app/media-manager/AttachmentDetails.jsx:170
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:110
+msgid "Delete permanently"
+msgstr "Borrar permanentemente"
+
+#: app/media-manager/AttachmentDetails.jsx:179
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:124
+msgid "Alt Text"
+msgstr "Texto alternativo"
+
+#: app/media-manager/AttachmentDetails.jsx:198
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:157
+msgid "Caption"
+msgstr "Leyenda"
+
+#: app/media-manager/AttachmentDetails.jsx:216
+msgid "File URL"
+msgstr "URL del archivo"
+
+#: app/media-manager/AttachmentDetails.jsx:231
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:189
+msgid "Copied!"
+msgstr "¡Copiado!"
+
+#: app/media-manager/AttachmentDetails.jsx:232
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:190
+msgid "Copy URL to clipboard"
+msgstr "Copiar URL al portapapeles"
+
+#: app/media-manager/AttachmentDetails.jsx:237
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:195
+msgid "Custom URL"
+msgstr "URL personalizada"
+
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:120
+msgid "Select an image to view its details."
+msgstr "Selecciona una imagen para ver sus detalles."
+
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:140
+msgid "Learn how to describe the purpose of the image."
+msgstr "Aprende a describir el propósito de la imagen."
+
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:142
+msgid "Leave empty if the image is purely decorative."
+msgstr "Déjalo vacío si la imagen es puramente decorativa."
+
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:179
+msgid "File URL:"
+msgstr "URL del archivo:"
+
+#: app/media-manager/edit-gallery/BulkActionBar.jsx:20
+msgid "Bulk actions"
+msgstr "Acciones en lote"
+
+#. translators: %d: number of selected images.
+#: app/media-manager/edit-gallery/BulkActionBar.jsx:24
+#, js-format
+msgid "%d image selected"
+msgid_plural "%d images selected"
+msgstr[0] "%d imagen seleccionada"
+msgstr[1] "%d imágenes seleccionadas"
+
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:152
+#: app/media-manager/edit-gallery/EditMediaGrid.jsx:30
+msgid "No media to display."
+msgstr "No hay medios que mostrar."
+
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:184
+msgid "Update Gallery"
+msgstr "Actualizar galería"
+
+#. translators: %s: media title.
+#: app/media-manager/edit-gallery/EditMediaCard.jsx:66
+#: app/media-manager/MediaCard.jsx:65
+#, js-format
+msgid "View details for %s"
+msgstr "Ver detalles de %s"
+
+#. translators: %s: media title.
+#: app/media-manager/edit-gallery/EditMediaCard.jsx:93
+#, js-format
+msgid "Remove %s from the gallery"
+msgstr "Quitar %s de la galería"
+
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:22
+msgid "Gallery actions"
+msgstr "Acciones de la galería"
+
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:29
+msgid "Cancel Gallery"
+msgstr "Cancelar galería"
+
+#: app/media-manager/edit-gallery/ReorderHintBar.jsx:19
+msgid "Drag and drop to reorder media files."
+msgstr "Arrastra y suelta para reordenar los archivos multimedia."
+
+#: app/media-manager/ExternalMediaPane.jsx:34
+msgid "Add Images"
+msgstr "Añadir imágenes"
+
+#: app/media-manager/ExternalMediaPane.jsx:35
+msgid "Paste image URLs to embed them in your gallery. You can add several at once."
+msgstr "Pega URL de imágenes para incrustarlas en tu galería. Puedes añadir varias a la vez."
+
+#: app/media-manager/ExternalMediaPane.jsx:36
+msgid "Image Link"
+msgstr "Enlace de la imagen"
+
+#: app/media-manager/ExternalMediaPane.jsx:37
+msgid "Ex. https://example.com/image1234.jpeg"
+msgstr "Ej. https://example.com/image1234.jpeg"
+
+#: app/media-manager/ExternalMediaPane.jsx:38
+msgid "Add Image"
+msgstr "Añadir imagen"
+
+#: app/media-manager/ExternalMediaPane.jsx:39
+msgid "Enter a valid image URL (http or https)."
+msgstr "Introduce una URL de imagen válida (http o https)."
+
+#: app/media-manager/ExternalMediaPane.jsx:40
+msgid "That image has already been added."
+msgstr "Esa imagen ya se ha añadido."
+
+#: app/media-manager/ExternalMediaPane.jsx:41
+msgid "That URL could not be loaded as an image."
+msgstr "No se ha podido cargar esa URL como imagen."
+
+#: app/media-manager/ExternalMediaPane.jsx:42
+msgid "Remove image"
+msgstr "Quitar imagen"
+
+#: app/media-manager/ExternalMediaPane.jsx:46
+msgid "Add Videos"
+msgstr "Añadir vídeos"
+
+#: app/media-manager/ExternalMediaPane.jsx:47
+msgid "Paste video URLs to embed them in your gallery. You can add several at once."
+msgstr "Pega URL de vídeos para incrustarlos en tu galería. Puedes añadir varios a la vez."
+
+#: app/media-manager/ExternalMediaPane.jsx:48
+msgid "Video Link"
+msgstr "Enlace del vídeo"
+
+#: app/media-manager/ExternalMediaPane.jsx:49
+msgid "Ex. https://example.com/video1234.mp4"
+msgstr "Ej. https://example.com/video1234.mp4"
+
+#: app/media-manager/ExternalMediaPane.jsx:50
+#: app/media-manager/ExternalMediaPane.jsx:62
+msgid "Add Video"
+msgstr "Añadir vídeo"
+
+#: app/media-manager/ExternalMediaPane.jsx:51
+msgid "Enter a valid video URL (http or https)."
+msgstr "Introduce una URL de vídeo válida (http o https)."
+
+#: app/media-manager/ExternalMediaPane.jsx:52
+#: app/media-manager/ExternalMediaPane.jsx:64
+msgid "That video has already been added."
+msgstr "Ese vídeo ya se ha añadido."
+
+#: app/media-manager/ExternalMediaPane.jsx:53
+msgid "That URL could not be loaded as a video."
+msgstr "No se ha podido cargar esa URL como vídeo."
+
+#: app/media-manager/ExternalMediaPane.jsx:54
+#: app/media-manager/ExternalMediaPane.jsx:66
+msgid "Remove video"
+msgstr "Quitar vídeo"
+
+#: app/media-manager/ExternalMediaPane.jsx:58
+msgid "Add YouTube Videos"
+msgstr "Añadir vídeos de YouTube"
+
+#: app/media-manager/ExternalMediaPane.jsx:59
+msgid "Paste YouTube links to embed them in your gallery. You can add several at once."
+msgstr "Pega enlaces de YouTube para incrustarlos en tu galería. Puedes añadir varios a la vez."
+
+#: app/media-manager/ExternalMediaPane.jsx:60
+msgid "YouTube Link"
+msgstr "Enlace de YouTube"
+
+#: app/media-manager/ExternalMediaPane.jsx:61
+msgid "Ex. https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+msgstr "Ej. https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+
+#: app/media-manager/ExternalMediaPane.jsx:63
+msgid "Enter a valid YouTube URL."
+msgstr "Introduce una URL de YouTube válida."
+
+#: app/media-manager/ExternalMediaPane.jsx:65
+msgid "That YouTube URL could not be added."
+msgstr "No se ha podido añadir esa URL de YouTube."
+
+#: app/media-manager/ExternalMediaPane.jsx:75
+msgid "That link took too long to respond. Check it and try again."
+msgstr "Ese enlace ha tardado demasiado en responder. Compruébalo y vuelve a intentarlo."
+
+#. translators: %s: title or URL of the staged item.
+#: app/media-manager/ExternalMediaPane.jsx:228
+#, js-format
+msgid "Show details for %s"
+msgstr "Mostrar detalles de %s"
+
+#: app/media-manager/FilterBar.jsx:24
+msgid "All dates"
+msgstr "Todas las fechas"
+
+#: app/media-manager/FilterBar.jsx:32
+msgid "Filter by date"
+msgstr "Filtrar por fecha"
+
+#: app/media-manager/FilterBar.jsx:42
+msgid "Search media"
+msgstr "Buscar medios"
+
+#: app/media-manager/media-sources.data.js:40
+msgid "Add media from"
+msgstr "Añadir medios desde"
+
+#: app/media-manager/media-sources.data.js:44
+msgid "Images"
+msgstr "Imágenes"
+
+#: app/media-manager/media-sources.data.js:51
+msgid "External Images"
+msgstr "Imágenes externas"
+
+#: app/media-manager/media-sources.data.js:59
+msgid "Videos"
+msgstr "Vídeos"
+
+#: app/media-manager/media-sources.data.js:66
+msgid "External Video"
+msgstr "Vídeo externo"
+
+#: app/media-manager/media-sources.data.js:74
+msgid "YouTube"
+msgstr "YouTube"
+
+#: app/media-manager/media-sources.data.js:84
+msgid "Vimeo"
+msgstr "Vimeo"
+
+#: app/media-manager/media-sources.data.js:90
+msgid "TikTok"
+msgstr "TikTok"
+
+#: app/media-manager/media-sources.data.js:96
+msgid "Wistia"
+msgstr "Wistia"
+
+#: app/media-manager/MediaCard.jsx:33
+msgid "Untitled"
+msgstr "Sin título"
+
+#. translators: %s: media title.
+#: app/media-manager/MediaCard.jsx:92
+#, js-format
+msgid "Deselect %s"
+msgstr "Deseleccionar %s"
+
+#: app/media-manager/MediaGrid.jsx:35
+msgid "No media added yet."
+msgstr "Aún no se han añadido medios."
+
+#: app/media-manager/MediaLibraryBrowser.jsx:97
+msgid "Media library"
+msgstr "Biblioteca de medios"
+
+#: app/media-manager/MediaLibraryBrowser.jsx:115
+msgid "No media found."
+msgstr "No se han encontrado medios."
+
+#: app/media-manager/MediaLibraryBrowser.jsx:128
+msgid "Loading media…"
+msgstr "Cargando medios…"
+
+#. translators: %d: number of media items shown.
+#: app/media-manager/MediaLibraryBrowser.jsx:131
+#, js-format
+msgid "%d item shown"
+msgid_plural "%d items shown"
+msgstr[0] "%d elemento mostrado"
+msgstr[1] "%d elementos mostrados"
+
+#: app/media-manager/MediaModal.jsx:334
+msgid "Media source tabs"
+msgstr "Pestañas de origen de medios"
+
+#. translators: %d: selected item count.
+#: app/media-manager/MediaModal.jsx:380
+#, js-format
+msgid "%d item selected"
+msgid_plural "%d items selected"
+msgstr[0] "%d elemento seleccionado"
+msgstr[1] "%d elementos seleccionados"
+
+#. translators: %s: media source name, e.g. "Vimeo".
+#. translators: %s: layout name, e.g. "Metro".
+#: app/media-manager/MediaSidebar.jsx:65
+#: app/picker/LayoutCard.jsx:103
+#, js-format
+msgid "%s — available in Pro (opens the upgrade page in a new tab)"
+msgstr "%s: disponible en Pro (abre la página de mejora en una nueva pestaña)"
+
+#: app/media-manager/MediaSidebar.jsx:80
+msgid "Media sources"
+msgstr "Orígenes de medios"
+
+#: app/media-manager/MediaThumb.jsx:31
+msgid "Video"
+msgstr "Vídeo"
+
+#: app/media-manager/UploadPane.jsx:30
+msgid "Upload complete"
+msgstr "Subida completada"
+
+#. translators: %d: number of uploaded files.
+#: app/media-manager/UploadPane.jsx:33
+#, js-format
+msgid "%d file added to your selection"
+msgid_plural "%d files added to your selection"
+msgstr[0] "%d archivo añadido a tu selección"
+msgstr[1] "%d archivos añadidos a tu selección"
+
+#. translators: 1: number of failed files, 2: number of files in the upload.
+#: app/media-manager/UploadPane.jsx:47
+#, js-format
+msgid "%1$d of %2$d file failed to upload"
+msgid_plural "%1$d of %2$d files failed to upload"
+msgstr[0] "No se ha podido subir %1$d de %2$d archivo"
+msgstr[1] "No se han podido subir %1$d de %2$d archivos"
+
+#: app/media-manager/UploadPane.jsx:57
+msgid "Files that uploaded are kept in your selection."
+msgstr "Los archivos que se han subido se mantienen en tu selección."
+
+#: app/media-manager/UploadPane.jsx:58
+msgid "Check the files below and try again."
+msgstr "Revisa los archivos de abajo y vuelve a intentarlo."
+
+#. translators: %d: number of files in the upload.
+#: app/media-manager/UploadPane.jsx:64
+#, js-format
+msgid "Uploading %d file"
+msgid_plural "Uploading %d files"
+msgstr[0] "Subiendo %d archivo"
+msgstr[1] "Subiendo %d archivos"
+
+#. translators: %d: upload percent.
+#: app/media-manager/UploadPane.jsx:69
+#, js-format
+msgid "%d%% complete"
+msgstr "%d%% completado"
+
+#. translators: %s: file size in bytes.
+#: app/media-manager/UploadPane.jsx:87
+#, js-format
+msgid "%s B"
+msgstr "%s B"
+
+#. translators: %s: file size in kilobytes.
+#: app/media-manager/UploadPane.jsx:89
+#, js-format
+msgid "%s KB"
+msgstr "%s KB"
+
+#. translators: %s: file size in megabytes.
+#: app/media-manager/UploadPane.jsx:91
+#, js-format
+msgid "%s MB"
+msgstr "%s MB"
+
+#. translators: %s: file size in gigabytes.
+#: app/media-manager/UploadPane.jsx:93
+#, js-format
+msgid "%s GB"
+msgstr "%s GB"
+
+#: app/media-manager/UploadPane.jsx:108
+msgid "Uploaded"
+msgstr "Subido"
+
+#: app/media-manager/UploadPane.jsx:111
+msgid "Upload failed"
+msgstr "Error al subir"
+
+#: app/media-manager/UploadPane.jsx:115
+msgid "Processing…"
+msgstr "Procesando…"
+
+#: app/media-manager/UploadPane.jsx:117
+msgid "Uploading…"
+msgstr "Subiendo…"
+
+#. translators: %d: upload percent.
+#: app/media-manager/UploadPane.jsx:150
+#, js-format
+msgid "%d%%"
+msgstr "%d%%"
+
+#: app/media-manager/UploadPane.jsx:207
+msgid "Drop files to upload"
+msgstr "Suelta archivos para subirlos"
+
+#: app/media-manager/UploadPane.jsx:208
+msgid "or"
+msgstr "o"
+
+#: app/media-manager/UploadPane.jsx:210
+msgid "Select Files"
+msgstr "Seleccionar archivos"
+
+#: app/media-manager/UploadPane.jsx:227
+#: app/media-manager/UploadPane.jsx:263
+msgid "Upload progress"
+msgstr "Progreso de la subida"
+
+#. translators: 1: number of uploaded files, 2: number of files in the upload.
+#: app/media-manager/UploadPane.jsx:243
+#, js-format
+msgid "%1$d of %2$d files uploaded"
+msgstr "%1$d de %2$d archivos subidos"
+
+#. translators: %d: number of files in the upload.
+#: app/media-manager/UploadPane.jsx:252
+#, js-format
+msgid "/%d"
+msgstr "/%d"
+
+#. translators: 1: width in pixels, 2: height in pixels.
+#: app/media-manager/useAttachmentDetails.js:186
+#: app/media-manager/useAttachmentDetails.js:193
+#, js-format
+msgid "%1$d by %2$d pixels"
+msgstr "%1$d por %2$d píxeles"
+
+#: app/media-manager/useAttachmentDetails.js:317
+msgid "this item"
+msgstr "este elemento"
+
+#. translators: %s: title or file name of the attachment being deleted.
+#: app/media-manager/useAttachmentDetails.js:326
+#, js-format
+msgid "Permanently delete “%s”?"
+msgstr "¿Borrar permanentemente «%s»?"
+
+#: app/media-manager/useAttachmentDetails.js:330
+msgid "This removes the file from your Media Library and from every gallery that uses it. This action cannot be undone."
+msgstr "Esto elimina el archivo de tu biblioteca de medios y de todas las galerías que lo usan. Esta acción no se puede deshacer."
+
+#. translators: %s: title or file name of the attachment.
+#: app/media-manager/useAttachmentDetails.js:365
+#, js-format
+msgid "Could not delete “%s”. You may not have permission, or the file may be in use. Please try again."
+msgstr "No se ha podido borrar «%s». Puede que no tengas permiso o que el archivo esté en uso. Inténtalo de nuevo."
+
+#. translators: %s: title or file name of the attachment.
+#: app/media-manager/useAttachmentDetails.js:380
+#, js-format
+msgid "Could not load “%s” to delete it — it may have already been removed. Refresh and try again."
+msgstr "No se ha podido cargar «%s» para borrarlo; puede que ya se haya eliminado. Actualiza la página y vuelve a intentarlo."
+
+#: app/media-manager/useMediaLibrary.js:445
+msgid "Could not load media. Please try again."
+msgstr "No se han podido cargar los medios. Inténtalo de nuevo."
+
+#: app/picker/LayoutPicker.jsx:51
+msgid "Choose a layout to start building your gallery"
+msgstr "Elige un diseño para empezar a crear tu galería"
+
+#: app/picker/LayoutPicker.jsx:60
+msgid "Apply Layout"
+msgstr "Aplicar diseño"
+
+#: app/picker/layouts.data.js:36
+msgid "Auto. Justified"
+msgstr "Justificado auto."
+
+#: app/picker/layouts.data.js:59
+msgid "Metro"
+msgstr "Metro"
+
+#: app/picker/layouts.data.js:65
+msgid "Thumbnails"
+msgstr "Miniaturas"
+
+#: app/picker/layouts.data.js:71
+msgid "Staggered"
+msgstr "Escalonado"
+
+#: app/picker/layouts.data.js:77
+msgid "Perspective"
+msgstr "Perspectiva"
+
+#: app/ready-patterns/ErrorBoundary.jsx:62
+msgid "The pattern library could not be displayed."
+msgstr "No se ha podido mostrar la biblioteca de patrones."
+
+#: app/ready-patterns/ErrorBoundary.jsx:65
+msgid "Try again"
+msgstr "Reintentar"
+
+#: app/ready-patterns/index.js:179
+#: app/ready-patterns/index.js:306
+#: app/ready-patterns/Library.jsx:367
+#: app/ready-patterns/Library.jsx:384
+msgid "Ready Patterns Library"
+msgstr "Biblioteca de patrones prediseñados"
+
+#: app/ready-patterns/Library.jsx:227
+msgid "All layouts"
+msgstr "Todos los diseños"
+
+#: app/ready-patterns/Library.jsx:239
+msgid "All categories"
+msgstr "Todas las categorías"
+
+#: app/ready-patterns/Library.jsx:289
+#: app/ready-patterns/PatternCard.jsx:86
+#: app/ready-patterns/PreviewDrawer.jsx:148
+msgid "Insert"
+msgstr "Insertar"
+
+#: app/ready-patterns/Library.jsx:290
+#: app/ready-patterns/PreviewDrawer.jsx:130
+msgid "Use style"
+msgstr "Usar estilo"
+
+#. translators: %d: number of album demos currently shown.
+#: app/ready-patterns/Library.jsx:296
+#, js-format
+msgid "%d album demo"
+msgid_plural "%d album demos"
+msgstr[0] "%d demo de álbum"
+msgstr[1] "%d demos de álbum"
+
+#. translators: %d: number of patterns currently shown.
+#: app/ready-patterns/Library.jsx:301
+#, js-format
+msgid "%d pattern"
+msgid_plural "%d patterns"
+msgstr[0] "%d patrón"
+msgstr[1] "%d patrones"
+
+#: app/ready-patterns/Library.jsx:391
+msgid "What to browse"
+msgstr "Qué explorar"
+
+#: app/ready-patterns/Library.jsx:457
+msgid "Search album demos"
+msgstr "Buscar demos de álbum"
+
+#: app/ready-patterns/Library.jsx:490
+msgid "No album demos to show."
+msgstr "No hay demos de álbum que mostrar."
+
+#: app/ready-patterns/Library.jsx:495
+msgid "Try a different category or search term, or check back later."
+msgstr "Prueba con otra categoría u otro término de búsqueda, o vuelve más tarde."
+
+#: app/ready-patterns/LockedCta.jsx:38
+msgid "Pro only"
+msgstr "Solo Pro"
+
+#: app/ready-patterns/LockedCta.jsx:52
+#: app/ready-patterns/PreviewDrawer.jsx:149
+msgid "Upgrade to Pro to use this pattern"
+msgstr "Pásate a Pro para usar este patrón"
+
+#: app/ready-patterns/PatternCard.jsx:49
+msgid "Hot"
+msgstr "Destacado"
+
+#: app/ready-patterns/PatternCard.jsx:52
+msgid "Upcoming"
+msgstr "Próximamente"
+
+#: app/ready-patterns/PatternCard.jsx:115
+msgid "Preview"
+msgstr "Vista previa"
+
+#: app/ready-patterns/PatternCard.jsx:134
+msgid "Remove from favourites"
+msgstr "Quitar de favoritos"
+
+#: app/ready-patterns/PatternCard.jsx:135
+msgid "Add to favourites"
+msgstr "Añadir a favoritos"
+
+#: app/ready-patterns/PatternCard.jsx:143
+msgid "Get Pro"
+msgstr "Consigue Pro"
+
+#: app/ready-patterns/PatternCard.jsx:153
+#: app/ready-patterns/PreviewDrawer.jsx:486
+msgid "Inserting…"
+msgstr "Insertando…"
+
+#: app/ready-patterns/PatternCard.jsx:166
+#: app/ready-patterns/PatternCard.jsx:169
+msgid "View demo"
+msgstr "Ver demo"
+
+#: app/ready-patterns/PatternGrid.jsx:82
+msgid "No favourites yet."
+msgstr "Aún no hay favoritos."
+
+#: app/ready-patterns/PatternGrid.jsx:83
+msgid "No patterns match those filters."
+msgstr "Ningún patrón coincide con esos filtros."
+
+#: app/ready-patterns/PatternGrid.jsx:88
+msgid "Tap the heart on a pattern to keep it here."
+msgstr "Toca el corazón de un patrón para guardarlo aquí."
+
+#: app/ready-patterns/PatternGrid.jsx:89
+msgid "Try a different layout, category or search term."
+msgstr "Prueba con otro diseño, categoría o término de búsqueda."
+
+#. translators: 1: position of the open gallery in its album, 2: number of galleries in the album.
+#: app/ready-patterns/PreviewDrawer.jsx:97
+#, js-format
+msgid "Galleries %1$d of %2$d"
+msgstr "Galerías %1$d de %2$d"
+
+#: app/ready-patterns/PreviewDrawer.jsx:101
+msgid "Browse the album’s galleries"
+msgstr "Explorar las galerías del álbum"
+
+#: app/ready-patterns/PreviewDrawer.jsx:102
+msgid "Previous gallery"
+msgstr "Galería anterior"
+
+#: app/ready-patterns/PreviewDrawer.jsx:103
+msgid "Next gallery"
+msgstr "Galería siguiente"
+
+#. translators: 1: position of the previewed album demo, 2: number of album demos shown.
+#: app/ready-patterns/PreviewDrawer.jsx:122
+#, js-format
+msgid "Album demos %1$d of %2$d"
+msgstr "Demos de álbum %1$d de %2$d"
+
+#: app/ready-patterns/PreviewDrawer.jsx:126
+msgid "Browse album demos"
+msgstr "Explorar demos de álbum"
+
+#: app/ready-patterns/PreviewDrawer.jsx:127
+msgid "Previous album demo"
+msgstr "Demo de álbum anterior"
+
+#: app/ready-patterns/PreviewDrawer.jsx:128
+msgid "Next album demo"
+msgstr "Demo de álbum siguiente"
+
+#: app/ready-patterns/PreviewDrawer.jsx:129
+msgid "Album demo preview"
+msgstr "Vista previa de la demo de álbum"
+
+#: app/ready-patterns/PreviewDrawer.jsx:131
+msgid "Upgrade to Pro to use this album demo"
+msgstr "Pásate a Pro para usar esta demo de álbum"
+
+#: app/ready-patterns/PreviewDrawer.jsx:132
+msgid "No preview is available for this album demo."
+msgstr "No hay vista previa disponible para esta demo de álbum."
+
+#. translators: 1: position of the previewed pattern, 2: number of patterns shown.
+#: app/ready-patterns/PreviewDrawer.jsx:140
+#, js-format
+msgid "Patterns %1$d of %2$d"
+msgstr "Patrones %1$d de %2$d"
+
+#: app/ready-patterns/PreviewDrawer.jsx:144
+msgid "Browse patterns"
+msgstr "Explorar patrones"
+
+#: app/ready-patterns/PreviewDrawer.jsx:145
+msgid "Previous pattern"
+msgstr "Patrón anterior"
+
+#: app/ready-patterns/PreviewDrawer.jsx:146
+msgid "Next pattern"
+msgstr "Patrón siguiente"
+
+#: app/ready-patterns/PreviewDrawer.jsx:147
+msgid "Pattern preview"
+msgstr "Vista previa del patrón"
+
+#: app/ready-patterns/PreviewDrawer.jsx:150
+msgid "No preview is available for this pattern."
+msgstr "No hay vista previa disponible para este patrón."
+
+#: app/ready-patterns/PreviewDrawer.jsx:439
+msgid "Preview width"
+msgstr "Ancho de la vista previa"
+
+#. translators: %s: pattern name.
+#: app/ready-patterns/PreviewDrawer.jsx:520
+#, js-format
+msgid "Preview of %s"
+msgstr "Vista previa de %s"
+
+#: app/ready-patterns/PreviewDrawer.jsx:573
+msgid "Prev"
+msgstr "Ant."
+
+#: app/ready-patterns/Sidebar.jsx:114
+msgid "Search patterns"
+msgstr "Buscar patrones"
+
+#: app/ready-patterns/Sidebar.jsx:117
+msgid "Free"
+msgstr "Gratis"
+
+#: app/ready-patterns/Sidebar.jsx:118
+msgid "Pro"
+msgstr "Pro"
+
+#: app/ready-patterns/Sidebar.jsx:129
+msgid "Filter by tier"
+msgstr "Filtrar por versión"
+
+#: app/ready-patterns/Sidebar.jsx:166
+msgid "Layout Type"
+msgstr "Tipo de diseño"
+
+#: app/ready-patterns/Sidebar.jsx:167
+msgid "Filter by layout"
+msgstr "Filtrar por diseño"
+
+#: app/ready-patterns/Sidebar.jsx:174
+msgid "Category Type"
+msgstr "Tipo de categoría"
+
+#: app/ready-patterns/Sidebar.jsx:175
+msgid "Filter by category"
+msgstr "Filtrar por categoría"
+
+#: app/ready-patterns/Toolbar.jsx:18
+#: app/ready-patterns/Toolbar.jsx:60
+msgid "Sort By"
+msgstr "Ordenar por"
+
+#: app/ready-patterns/Toolbar.jsx:19
+msgid "Popular"
+msgstr "Populares"
+
+#: app/ready-patterns/Toolbar.jsx:20
+msgid "Latest"
+msgstr "Más recientes"
+
+#: app/ready-patterns/Toolbar.jsx:73
+msgid "Sort patterns"
+msgstr "Ordenar patrones"
+
+#: app/ready-patterns/Toolbar.jsx:98
+msgid "Grid density"
+msgstr "Densidad de la cuadrícula"
+
+#: app/ready-patterns/Toolbar.jsx:110
+msgid "columns"
+msgstr "columnas"
+
+#: app/ready-patterns/Toolbar.jsx:127
+msgid "Show all"
+msgstr "Mostrar todo"
+
+#: app/ready-patterns/Toolbar.jsx:128
+msgid "Show favourites only"
+msgstr "Mostrar solo favoritos"
+
+#: app/ready-patterns/Toolbar.jsx:141
+msgid "Refresh the library"
+msgstr "Actualizar la biblioteca"
+
+#: app/ready-patterns/usePatternLibrary.js:158
+msgid "The pattern library could not be loaded."
+msgstr "No se ha podido cargar la biblioteca de patrones."
+
+#: app/ready-patterns/usePatternLibrary.js:245
+msgid "That pattern is empty."
+msgstr "Ese patrón está vacío."
+
+#: app/ready-patterns/usePatternLibrary.js:251
+msgid "That pattern contained no blocks."
+msgstr "Ese patrón no contenía bloques."
+
+#: app/ready-patterns/useShowcases.js:111
+msgid "The album demos could not be loaded."
+msgstr "No se han podido cargar las demos de álbum."
+
+#: app/ready-patterns/useShowcases.js:166
+msgid "Album style added. Add your galleries to fill it."
+msgstr "Estilo de álbum añadido. Añade tus galerías para completarlo."
+
+#: app/ready-patterns/useShowcases.js:209
+#: app/ready-patterns/useShowcases.js:236
+msgid "That album could not be inserted."
+msgstr "No se ha podido insertar ese álbum."
+
+#. translators: %d: number of galleries saved with the album.
+#: app/ready-patterns/useShowcases.js:223
+#, js-format
+msgid "Album added, with %d gallery saved to your Galleries."
+msgid_plural "Album added, with %d galleries saved to your Galleries."
+msgstr[0] "Álbum añadido, con %d galería guardada en tus galerías."
+msgstr[1] "Álbum añadido, con %d galerías guardadas en tus galerías."
+
+#. translators: <strong>…</strong> is drawn bold; keep the tags.
+#: src/Admin/DashboardConfig.php:1176
+msgid "Since 2016, <strong>ShapedPlugin LLC</strong> has built WordPress websites for clients and partners, and again and again we reached for gallery plugins that were slow to load, hard to customize, or awkward to manage once a site held hundreds of photos. None of them had the design quality and control we needed—so we decided to build our own."
+msgstr "Desde 2016, en <strong>ShapedPlugin LLC</strong> creamos sitios web con WordPress para clientes y socios, y una y otra vez recurríamos a plugins de galería que cargaban despacio, eran difíciles de personalizar o se volvían engorrosos de gestionar en cuanto un sitio reunía cientos de fotos. Ninguno ofrecía la calidad de diseño y el control que necesitábamos, así que decidimos crear el nuestro."
+
+#. translators: %s: plugin name. <strong>…</strong> is drawn bold; keep the tags.
+#: src/Admin/DashboardConfig.php:1179
+#, php-format
+msgid "<strong>%s</strong> turns your photos and videos into fast, responsive galleries, with justified, grid, and masonry layouts, albums that organize your galleries, and a built-in lightbox. Design each gallery visually in the block editor, then place it anywhere with a block or shortcode—we’re sure you’ll enjoy using it."
+msgstr "<strong>%s</strong> convierte tus fotos y vídeos en galerías rápidas y adaptables, con diseños justificado, de cuadrícula y Masonry, álbumes que organizan tus galerías y un lightbox integrado. Diseña cada galería de forma visual en el editor de bloques y colócala donde quieras con un bloque o un shortcode. Estamos seguros de que te encantará usarlo."

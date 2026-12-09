@@ -120,6 +120,9 @@ class Assets {
 			// What a new album starts as — the same array POST /albums serializes, so
 			// an album made on a page and one made from the dashboard start identical.
 			'albumDefaults'         => AlbumDefaults::attributes(),
+			// Post types whose save carries a placed album's changes
+			// (Rest\AlbumEdits); elsewhere (a site template) the album saves itself.
+			'albumHostTypes'        => GalleryUsage::host_types(),
 		);
 	}
 

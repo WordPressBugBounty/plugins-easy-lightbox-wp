@@ -4,14 +4,16 @@
  * Entirely data-driven from the localized config, so a white-label build re-skins
  * it through `shaped_gallery_dashboard_config` without touching the bundle.
  *
- * Two things the copy shape is doing deliberately. The heading is split into a
- * plain run and a highlighted tail, because the design marks only the last words
- * with a tinted underline. And each intro paragraph arrives as
- * `{ prefix, strong, rest }` rather than as a string with markup in it, so React
- * still escapes every part — see DashboardConfig::about().
+ * The heading and each intro paragraph arrive as ONE translated sentence, with the
+ * highlighted tail (`<mark>`) and the bold name (`<strong>`) inline as tags — not
+ * split into runs, which fixed English word order into every language (§15).
+ * createInterpolateElement() still lets React escape every part: text stays text,
+ * and only the tags named here become elements — see DashboardConfig::about().
  */
 import { __ } from '@wordpress/i18n';
+import { createInterpolateElement } from '@wordpress/element';
 import { useConfig } from '../../ConfigContext';
+import { legacyHighlight, legacyParagraph } from '../../utils/legacy-copy';
 import { ArrowUpRightIcon } from './icons';
 import { RenoProductCategoryGlyph } from './plugin-logos';
 
@@ -66,22 +68,42 @@ export default function AboutUs() {
 			<section className="sp-shaped-gallery-about__intro" aria-labelledby={ INTRO_ID }>
 				<div className="sp-shaped-gallery-about__text">
 					<h2 className="sp-shaped-gallery-about__heading" id={ INTRO_ID }>
-						{ about.heading }{ ' ' }
-						{ about.headingHighlight && (
-							<span className="sp-shaped-gallery-about__heading-mark">
-								{ about.headingHighlight }
-							</span>
+						{ legacyHighlight( about ) ? (
+							<>
+								{ about.heading }{ ' ' }
+								<span className="sp-shaped-gallery-about__heading-mark">{ legacyHighlight( about ) }</span>
+							</>
+						) : (
+							createInterpolateElement( String( about.heading || '' ), {
+								mark: <span className="sp-shaped-gallery-about__heading-mark" />,
+							} )
 						) }
 					</h2>
 
-					{ paragraphs.map( ( paragraph, index ) => (
-						// eslint-disable-next-line react/no-array-index-key
-						<p className="sp-shaped-gallery-about__para" key={ index }>
-							{ paragraph.prefix }
-							<strong>{ paragraph.strong }</strong>
-							{ paragraph.rest }
-						</p>
-					) ) }
+					{ paragraphs.map( ( paragraph, index ) => {
+						// A pre-1.1.1 filter's `{ prefix, strong, rest }` (utils/legacy-copy.js);
+						// anything that is neither that nor a sentence is skipped, never
+						// printed as "[object Object]".
+						const legacy = legacyParagraph( paragraph );
+						if ( ! legacy && 'string' !== typeof paragraph ) {
+							return null;
+						}
+
+						return (
+							// eslint-disable-next-line react/no-array-index-key
+							<p className="sp-shaped-gallery-about__para" key={ index }>
+								{ legacy ? (
+									<>
+										{ legacy.prefix }
+										<strong>{ legacy.strong }</strong>
+										{ legacy.rest }
+									</>
+								) : (
+									createInterpolateElement( paragraph, { strong: <strong /> } )
+								) }
+							</p>
+						);
+					} ) }
 
 					<div className="sp-shaped-gallery-about__actions">
 						{ about.primaryCta?.label && (

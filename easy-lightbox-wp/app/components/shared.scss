@@ -751,72 +751,104 @@ $sp-shaped-gallery-field-border: #ddd;
 	background: #e0e0e0;
 }
 
-/* Override conflicting panel body title margins to prevent sidebar gaps. */
-.components-panel__body-title {
-	margin-top: 0 !important;
-}
-
-/* Force margin: 0 !important on all panel body states to prevent gaps from active/open panels. */
-.components-panel__body.sp-shaped-gallery-child-panel,
-.components-panel__body {
-	&, &.is-opened {
-		margin: 0 !important;
-		padding-top: 0 !important;
-		padding-bottom: 0 !important;
+/*
+ * ShapedGallery's own sidebar: panel spacing, the opened-panel wash and the
+ * header button's flat look.
+ *
+ * Scoped to the block inspector that holds `.sp-shaped-gallery-info` — the
+ * section both of this block's inspectors draw first (GalleryInfo for a gallery
+ * or album, ReferenceInfo for a placement), the same scope editor.scss already
+ * uses. This sheet is `shaped-gallery-editor-style`, which core loads in EVERY
+ * block editor, posts, pages and the Site Editor alike, whether or not a gallery
+ * is on the page. Unscoped, these rules restyled every block's sidebar: the
+ * Navigation block's panels lost their bottom padding (the last toggle clipped
+ * into the next panel), every opened header turned grey, and no panel header
+ * showed a keyboard focus ring. verify-editor-scope.php holds the compiled
+ * stylesheet to zero unscoped core selectors.
+ *
+ * Another block's inspector, a tile's (an image block inside the gallery) and
+ * the Post tab's Gallery Information panel get core's own panels.
+ */
+.block-editor-block-inspector:has( .sp-shaped-gallery-info ) {
+	/* Override conflicting panel body title margins to prevent sidebar gaps. */
+	.components-panel__body-title {
+		margin-top: 0 !important;
 	}
 
-	/*
-	 * Gap between a panel header and the first control's label
-	 */
-	&.is-opened > .components-panel__body-title {
-		margin-bottom: 16px;
-	}
-
-	/*
-	 * WP core (@wordpress/components panel/style.scss) only paints the grey
-	 * wash on `.components-panel__body-title:hover` — there's no equivalent
-	 * rule for the opened/expanded panel, so the header only ever looked
-	 * "active" while the cursor stayed over it. Mirror core's own selector
-	 * shape and color here so an opened panel keeps the same background once
-	 * expanded, and `:active` (mouse down) gets it too.
-	 */
-	> .components-panel__body-title:active,
-	&.is-opened > .components-panel__body-title {
-		background: #f0f0f0;
-		border: none;
-	}
-
-	/* Reset panel header toggle button to standard normal style */
-	.components-panel__body-toggle,
-	.components-panel__body-title .components-button {
-		color: #1e1e1e !important;
-		background: transparent !important;
-		border: none !important;
-		outline: none !important;
-		box-shadow: none !important;
-
-		&:hover,
-		&:focus,
-		&:focus-visible,
-		&:active {
-			color: #1e1e1e !important;
-			background: transparent !important;
-			border: none !important;
-			outline: none !important;
-			box-shadow: none !important;
+	/* Force margin: 0 !important on all panel body states to prevent gaps from active/open panels. */
+	.components-panel__body {
+		&,
+		&.is-opened {
+			margin: 0 !important;
+			padding-top: 0 !important;
+			padding-bottom: 0 !important;
 		}
-	}
 
-	&.is-opened {
-		> .components-panel__body-title .components-button,
-		> .components-panel__body-toggle,
+		/*
+		 * Gap between a panel header and the first control's label.
+		 */
+		&.is-opened > .components-panel__body-title {
+			margin-bottom: 16px;
+		}
+
+		/*
+		 * WP core (@wordpress/components panel/style.scss) only paints the grey
+		 * wash on `.components-panel__body-title:hover` — there's no equivalent
+		 * rule for the opened/expanded panel, so the header only ever looked
+		 * "active" while the cursor stayed over it. Mirror core's own selector
+		 * shape here so an opened panel keeps the same background once expanded,
+		 * and `:active` (mouse down) gets it too.
+		 */
+		> .components-panel__body-title:active,
+		&.is-opened > .components-panel__body-title {
+			background: #f0f0f0;
+			border: none;
+		}
+
+		/*
+		 * Reset panel header toggle button to standard normal style. The flat
+		 * look still needs a keyboard focus ring, so one is stated here on
+		 * `:focus-visible` (keyboard only — a click draws none), `!important`.
+		 * Core's own ring cannot be relied on: it was an inset box-shadow before
+		 * WordPress 7.2 (the flat look removes that) and is an outline since, and
+		 * on a typical site other editor sheets blank it — Astra and several
+		 * plugins set a transparent outline on every focused `.components-button`.
+		 * An outline, not a box-shadow, for the same reason the album actions
+		 * menu's ring is one: those sheets strip box-shadow with `!important`.
+		 */
 		.components-panel__body-toggle,
 		.components-panel__body-title .components-button {
 			color: #1e1e1e !important;
 			background: transparent !important;
 			border: none !important;
-			outline: none !important;
 			box-shadow: none !important;
+
+			&:hover,
+			&:focus,
+			&:focus-visible,
+			&:active {
+				color: #1e1e1e !important;
+				background: transparent !important;
+				border: none !important;
+				box-shadow: none !important;
+			}
+
+			&:focus-visible {
+				outline: var(--wp-admin-border-width-focus, 2px) solid var(--wp-admin-theme-color, #3858e9) !important;
+				outline-offset: calc(-1 * var(--wp-admin-border-width-focus, 2px));
+			}
+		}
+
+		&.is-opened {
+			> .components-panel__body-title .components-button,
+			> .components-panel__body-toggle,
+			.components-panel__body-toggle,
+			.components-panel__body-title .components-button {
+				color: #1e1e1e !important;
+				background: transparent !important;
+				border: none !important;
+				box-shadow: none !important;
+			}
 		}
 	}
 }

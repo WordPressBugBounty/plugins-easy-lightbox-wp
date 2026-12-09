@@ -1,6 +1,7 @@
 /**
- * Ready Patterns — one card: a framed 3:2 thumbnail with a hover Preview
- * overlay, then a single footer row of title + favourite + Insert.
+ * Ready Patterns — one card: a framed preview (the live library's card, a 4:3
+ * image box inside a 20px frame) with a hover Preview overlay, then, outside the
+ * frame, a single footer row of title + favourite + Insert.
  *
  * The footer is deliberately ONE row (the reference's), not a title-plus-subtitle
  * stack: the row is vertically centred against a 32px button, so a second line
@@ -22,9 +23,10 @@
  * optional badge (New / Hot / Upcoming) is the serving site's own, set per demo.
  *
  * A demo's thumbnail is drawn as an album cover is with Stacked covers on: two
- * turned sheets behind the image (`__card-sheets`), the same angles and offsets
- * as the front end's deck. It is what tells the two tabs' cards apart at a
- * glance — a demo opens a SET of galleries.
+ * turned sheets behind the image (`__card-sheets`), at the front end's deck
+ * angles, the whole deck filling the same 4:3 box a pattern's image fills. It is
+ * what tells the two tabs' cards apart at a glance — a demo opens a SET of
+ * galleries.
  */
 import { __ } from '@wordpress/i18n';
 import { memo } from '@wordpress/element';
@@ -87,30 +89,32 @@ function PatternCard( {
 	return (
 		<article className="sp-shaped-patterns__card" role="listitem">
 			<div className={ `sp-shaped-patterns__card-thumb${ isStacked ? ' is-stacked' : '' }` }>
-				{ isStacked && <span className="sp-shaped-patterns__card-sheets" aria-hidden="true" /> }
+				<div className="sp-shaped-patterns__card-media">
+					{ isStacked && <span className="sp-shaped-patterns__card-sheets" aria-hidden="true" /> }
 
-				{ pattern.image ? (
-					<img src={ pattern.image } alt={ name } loading="lazy" decoding="async" />
-				) : (
-					<span className="sp-shaped-patterns__card-thumb-placeholder" />
-				) }
+					{ pattern.image ? (
+						<img src={ pattern.image } alt={ name } loading="lazy" decoding="async" />
+					) : (
+						<span className="sp-shaped-patterns__card-thumb-placeholder" />
+					) }
 
-				{ !! tag && (
-					<span className={ `sp-shaped-patterns__card-tag is-${ pattern.tag }` }>
-						{ tag }
-					</span>
-				) }
+					{ !! tag && (
+						<span className={ `sp-shaped-patterns__card-tag is-${ pattern.tag }` }>
+							{ tag }
+						</span>
+					) }
 
-				{ /* The overlay is a real button so it is reachable by keyboard; the
-				     hover treatment is presentation only. */ }
-				<button
-					type="button"
-					className="sp-shaped-patterns__preview-link"
-					onClick={ () => onPreview( pattern ) }
-				>
-					<span className="dashicons dashicons-visibility" />
-					{ __( 'Preview', 'easy-lightbox-wp' ) }
-				</button>
+					{ /* The overlay is a real button so it is reachable by keyboard; the
+					     hover treatment is presentation only. */ }
+					<button
+						type="button"
+						className="sp-shaped-patterns__preview-link"
+						onClick={ () => onPreview( pattern ) }
+					>
+						<span className="dashicons dashicons-visibility" />
+						{ __( 'Preview', 'easy-lightbox-wp' ) }
+					</button>
+				</div>
 			</div>
 
 			<div className="sp-shaped-patterns__card-body">

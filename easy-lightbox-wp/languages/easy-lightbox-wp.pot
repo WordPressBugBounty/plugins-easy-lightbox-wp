@@ -2,21 +2,21 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ShapedGallery 1.2.4\n"
+"Project-Id-Version: ShapedGallery 1.2.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easy-lightbox-wp\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T10:03:09+00:00\n"
+"POT-Creation-Date: 2026-12-09T12:22:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easy-lightbox-wp\n"
 
 #. Plugin Name of the plugin
 #: plugin-main.php
-#: src/Admin/DashboardConfig.php:125
+#: src/Admin/DashboardConfig.php:134
 #: src/Admin/Menu.php:54
 #: src/Admin/Menu.php:55
 #: src/Blocks/BlocksInit.php:78
@@ -30,7 +30,7 @@ msgstr ""
 #: src/Integrations/OxygenGalleryElement.php:32
 #: src/Integrations/WPBakeryIntegration.php:90
 #: src/Integrations/WPBakeryIntegration.php:93
-#: app/admin/components/HeaderBar.jsx:26
+#: app/admin/components/HeaderBar.jsx:27
 #: app/admin/components/TabNav.jsx:68
 #: app/picker/LayoutPicker.jsx:50
 msgid "ShapedGallery"
@@ -75,19 +75,19 @@ msgstr ""
 msgid "Up to %d%% off"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:140
+#: src/Admin/DashboardConfig.php:149
 #: app/admin/pages/ManageGalleries/index.jsx:435
 #: app/admin/pages/ManageGalleries/TrashBar.jsx:28
 #: app/admin/routes.js:31
 msgid "Galleries & Albums"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:141
+#: src/Admin/DashboardConfig.php:150
 #: app/admin/pages/ManageGalleries/index.jsx:131
 msgid "Galleries"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:153
+#: src/Admin/DashboardConfig.php:162
 #: src/Admin/Menu.php:99
 #: src/Admin/Menu.php:100
 #: app/admin/pages/GettingStarted/index.jsx:38
@@ -95,8 +95,8 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:165
-#: src/Admin/DashboardConfig.php:343
+#: src/Admin/DashboardConfig.php:174
+#: src/Admin/DashboardConfig.php:352
 #: src/Admin/Menu.php:108
 #: src/Admin/Menu.php:109
 #: app/admin/pages/Settings/index.jsx:94
@@ -107,68 +107,68 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:170
+#: src/Admin/DashboardConfig.php:179
 #: src/Admin/Menu.php:119
 #: src/Admin/Menu.php:120
-#: app/admin/pages/AboutUs/index.jsx:64
+#: app/admin/pages/AboutUs/index.jsx:66
 #: app/admin/routes.js:33
 msgid "About Us"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:244
+#: src/Admin/DashboardConfig.php:253
 #: app/admin/pages/ManageGalleries/index.jsx:468
 msgid "Create Reusable Saved Galleries"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:245
+#: src/Admin/DashboardConfig.php:254
 msgid "Build a gallery once and reuse it anywhere with a shortcode — pages, posts, widgets, or page builders like Elementor and Divi."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:246
+#: src/Admin/DashboardConfig.php:255
 #: app/admin/pages/ManageGalleries/index.jsx:483
 msgid "Create a Saved Gallery"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:248
+#: src/Admin/DashboardConfig.php:257
 msgid "A grid of sample gallery photos with a shortcode tag"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:250
+#: src/Admin/DashboardConfig.php:259
 #: app/admin/pages/ManageGalleries/Toolbar.jsx:190
 msgid "Search.."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:251
+#: src/Admin/DashboardConfig.php:260
 #: app/admin/pages/ManageGalleries/Toolbar.jsx:184
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:593
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:600
 msgid "Search galleries"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:252
+#: src/Admin/DashboardConfig.php:261
 msgid "Bulk Action"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:253
+#: src/Admin/DashboardConfig.php:262
 msgid "Apply"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:263
-#: src/Admin/DashboardConfig.php:289
+#: src/Admin/DashboardConfig.php:272
+#: src/Admin/DashboardConfig.php:298
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:59
 #: app/admin/pages/ManageGalleries/SelectionBar.jsx:83
 msgid "Move to Trash"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:267
-#: src/Admin/DashboardConfig.php:290
+#: src/Admin/DashboardConfig.php:276
+#: src/Admin/DashboardConfig.php:299
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:62
 #: app/admin/pages/ManageGalleries/SelectionBar.jsx:61
 msgid "Restore"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:271
-#: src/Admin/DashboardConfig.php:291
+#: src/Admin/DashboardConfig.php:280
+#: src/Admin/DashboardConfig.php:300
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:61
 #: app/admin/pages/ManageGalleries/index.jsx:355
 #: app/admin/pages/ManageGalleries/index.jsx:611
@@ -176,15 +176,15 @@ msgstr ""
 msgid "Delete Permanently"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:275
-#: src/Admin/DashboardConfig.php:287
+#: src/Admin/DashboardConfig.php:284
+#: src/Admin/DashboardConfig.php:296
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:208
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:217
 #: app/admin/pages/ManageGalleries/SelectionBar.jsx:121
 msgid "Duplicate"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:278
+#: src/Admin/DashboardConfig.php:287
 #: src/Admin/Menu.php:85
 #: src/Admin/Menu.php:86
 #: src/Core/PostType.php:219
@@ -193,7 +193,7 @@ msgstr ""
 msgid "Add New Gallery"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:280
+#: src/Admin/DashboardConfig.php:289
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:129
 #: app/blocks/gallery/album/EditAlbumModal.jsx:272
 #: app/media-manager/AttachmentDetails.jsx:188
@@ -201,7 +201,7 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:281
+#: src/Admin/DashboardConfig.php:290
 #: app/admin/pages/ManageGalleries/CreateAlbum.jsx:244
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:130
 #: app/blocks/gallery/document-panel.jsx:81
@@ -209,12 +209,12 @@ msgstr ""
 msgid "Shortcode"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:282
+#: src/Admin/DashboardConfig.php:291
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:131
 msgid "Date"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:283
+#: src/Admin/DashboardConfig.php:292
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:132
 #: app/blocks/gallery/album/AlbumWindow.jsx:96
 #: app/media-manager/edit-gallery/GallerySidebar.jsx:25
@@ -222,213 +222,213 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:286
+#: src/Admin/DashboardConfig.php:295
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:195
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:202
 msgid "Edit"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:288
+#: src/Admin/DashboardConfig.php:297
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:60
 #: app/admin/pages/ManageGalleries/SelectionBar.jsx:83
 msgid "Delete"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:303
+#: src/Admin/DashboardConfig.php:312
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:125
 msgid "Select all galleries"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:304
+#: src/Admin/DashboardConfig.php:313
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:50
 msgid "(no title)"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:305
+#: src/Admin/DashboardConfig.php:314
 #: app/admin/pages/ManageGalleries/CreateAlbum.jsx:249
-#: app/blocks/gallery/album/ReferenceInfo.jsx:63
+#: app/blocks/gallery/album/ReferenceInfo.jsx:158
 #: app/blocks/gallery/document-panel.jsx:90
 #: app/blocks/gallery/panels/GalleryInfo.jsx:119
 #: app/components/shortcodeField/index.jsx:103
 msgid "Copy shortcode"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:306
+#: src/Admin/DashboardConfig.php:315
 #: app/admin/pages/ManageGalleries/CreateAlbum.jsx:250
-#: app/blocks/gallery/album/ReferenceInfo.jsx:64
+#: app/blocks/gallery/album/ReferenceInfo.jsx:159
 #: app/blocks/gallery/document-panel.jsx:91
 #: app/blocks/gallery/panels/GalleryInfo.jsx:120
 #: app/components/shortcodeField/index.jsx:163
 msgid "Copied"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:307
+#: src/Admin/DashboardConfig.php:316
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:107
 msgid "No galleries yet."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:308
+#: src/Admin/DashboardConfig.php:317
 msgid "Create your first gallery, then paste its shortcode anywhere on your site."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:309
+#: src/Admin/DashboardConfig.php:318
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:102
 msgid "No galleries match your search."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:310
+#: src/Admin/DashboardConfig.php:319
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:62
 #: app/admin/pages/ManageGalleries/index.jsx:458
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:622
 msgid "Loading galleries…"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:311
+#: src/Admin/DashboardConfig.php:320
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:70
 #: app/admin/pages/ManageGalleries/index.jsx:567
 msgid "Could not load galleries. Please reload the page."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:318
+#: src/Admin/DashboardConfig.php:327
 #: app/admin/pages/ManageGalleries/index.jsx:285
 msgid "Delete Gallery"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:319
+#: src/Admin/DashboardConfig.php:328
 #: app/admin/pages/ManageGalleries/index.jsx:293
 msgid "Permanently delete this gallery? It will stop working everywhere its shortcode is used, and this cannot be undone."
 msgstr ""
 
 #. translators: %d: number of selected galleries.
-#: src/Admin/DashboardConfig.php:321
+#: src/Admin/DashboardConfig.php:330
 #: app/admin/pages/ManageGalleries/index.jsx:362
 #, php-format,js-format
 msgid "Permanently delete %d selected galleries? They will stop working everywhere their shortcodes are used, and this cannot be undone."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:322
+#: src/Admin/DashboardConfig.php:331
 #: app/admin/pages/ManageGalleries/index.jsx:336
 msgid "Select at least one gallery first."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:323
+#: src/Admin/DashboardConfig.php:332
 #: app/admin/pages/ManageGalleries/index.jsx:213
 #: app/admin/pages/ManageGalleries/index.jsx:421
 msgid "Gallery deleted."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:324
+#: src/Admin/DashboardConfig.php:333
 #: app/admin/pages/ManageGalleries/index.jsx:165
 #: app/admin/pages/ManageGalleries/index.jsx:377
 msgid "Gallery duplicated."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:344
+#: src/Admin/DashboardConfig.php:353
 #: app/admin/pages/Settings/index.jsx:102
 msgid "Settings sections"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:348
+#: src/Admin/DashboardConfig.php:357
 #: app/admin/pages/Settings/sections.js:34
 msgid "Advanced Controls"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:352
+#: src/Admin/DashboardConfig.php:361
 #: app/admin/pages/Settings/sections.js:39
 msgid "Integrations"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:356
+#: src/Admin/DashboardConfig.php:365
 #: app/admin/pages/Settings/sections.js:44
 msgid "Modules"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:363
-#: src/Admin/DashboardConfig.php:428
+#: src/Admin/DashboardConfig.php:372
+#: src/Admin/DashboardConfig.php:437
 msgid "Clean-up Data on Deletion"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:364
+#: src/Admin/DashboardConfig.php:373
 msgid "Completely remove all plugin data when the plugin is uninstalled."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:368
+#: src/Admin/DashboardConfig.php:377
 msgid "Clear Cache Timeout"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:369
+#: src/Admin/DashboardConfig.php:378
 msgid "Sets the cache timeout in hours, defining how often cached resources are cleared."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:370
+#: src/Admin/DashboardConfig.php:379
 msgid "hours"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:374
+#: src/Admin/DashboardConfig.php:383
 msgid "Enable Browser Caching"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:375
+#: src/Admin/DashboardConfig.php:384
 msgid "Allow browsers to cache gallery assets for faster repeat visits. (Only affects plugin assets.)"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:379
+#: src/Admin/DashboardConfig.php:388
 msgid "Clear Gallery Cache"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:380
+#: src/Admin/DashboardConfig.php:389
 msgid "Instantly clear all cached gallery data."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:381
+#: src/Admin/DashboardConfig.php:390
 msgid "Clear Cache"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:385
+#: src/Admin/DashboardConfig.php:394
 #: app/admin/pages/Settings/AdvancedControls.jsx:283
 msgid "Clearing…"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:389
+#: src/Admin/DashboardConfig.php:398
 msgid "Debug Performance"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:390
+#: src/Admin/DashboardConfig.php:399
 msgid "Display performance logs and loading information for troubleshooting."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:394
+#: src/Admin/DashboardConfig.php:403
 msgid "Retina Images"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:395
+#: src/Admin/DashboardConfig.php:404
 msgid "Deliver high-resolution images on Retina and HiDPI displays."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:399
+#: src/Admin/DashboardConfig.php:408
 msgid "Live Chat Support"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:400
+#: src/Admin/DashboardConfig.php:409
 msgid "Show the live chat support widget on the plugin dashboard. When off, no chat script is loaded."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:403
+#: src/Admin/DashboardConfig.php:412
 #: app/admin/pages/Settings/AdvancedControls.jsx:309
 msgid "Reset to Default"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:429
+#: src/Admin/DashboardConfig.php:438
 #: app/admin/pages/Settings/AdvancedControls.jsx:248
 msgid "Deleting the plugin will permanently remove all ShapedGallery data, including galleries, settings and caches. Nothing is removed now, and this cannot be undone."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:430
+#: src/Admin/DashboardConfig.php:439
 #: app/admin/pages/Settings/AdvancedControls.jsx:255
 msgid "Enable Clean-up"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:431
+#: src/Admin/DashboardConfig.php:440
 #: app/admin/pages/ManageGalleries/CreateAlbum.jsx:186
 #: app/admin/pages/ManageGalleries/index.jsx:601
 #: app/admin/pages/Settings/AdvancedControls.jsx:259
@@ -436,437 +436,426 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:435
+#: src/Admin/DashboardConfig.php:444
 msgid "Control Page Builder Addons"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:436
-#: src/Admin/DashboardConfig.php:442
+#: src/Admin/DashboardConfig.php:445
+#: src/Admin/DashboardConfig.php:451
 msgid "Enable only the modules you need to keep your site fast and optimized."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:437
-#: src/Admin/DashboardConfig.php:443
+#: src/Admin/DashboardConfig.php:446
+#: src/Admin/DashboardConfig.php:452
 msgid "Docs"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:441
+#: src/Admin/DashboardConfig.php:450
 msgid "Manage Modules"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:462
+#: src/Admin/DashboardConfig.php:471
 #: app/blocks/gallery/panels/ClickActionSettings.jsx:59
 msgid "Lightbox"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:463
+#: src/Admin/DashboardConfig.php:472
 msgid "Display images in a beautiful lightbox with smooth navigation, zoom, and mobile-friendly touch gestures for everyone."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:466
+#: src/Admin/DashboardConfig.php:475
 msgid "Image Custom URL"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:467
+#: src/Admin/DashboardConfig.php:476
 msgid "Assign custom links to gallery images, directing visitors to products, pages, or external websites seamlessly."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:470
+#: src/Admin/DashboardConfig.php:479
 #: app/admin/pages/ManageGalleries/index.jsx:132
 msgid "Albums"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:471
+#: src/Admin/DashboardConfig.php:480
 msgid "Group saved galleries into albums of cover tiles that open each gallery in place. Off hides albums from the editor, the dashboard and every page."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:474
+#: src/Admin/DashboardConfig.php:483
 msgid "Ready Patterns"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:475
+#: src/Admin/DashboardConfig.php:484
 msgid "Browse and insert ready-made gallery patterns straight from the block editor. Off removes the library button; patterns already inserted keep showing."
 msgstr ""
 
 #. translators: %s: module name, e.g. "Lightbox".
 #. translators: %s: module name, e.g. "Watermark".
-#: src/Admin/DashboardConfig.php:489
-#: src/Admin/DashboardConfig.php:549
+#: src/Admin/DashboardConfig.php:498
+#: src/Admin/DashboardConfig.php:558
 #, php-format
 msgid "%s documentation"
 msgstr ""
 
 #. translators: %s: module name, e.g. "Lightbox".
-#: src/Admin/DashboardConfig.php:494
+#: src/Admin/DashboardConfig.php:503
 #, php-format
 msgid "%s settings"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:528
+#: src/Admin/DashboardConfig.php:537
 msgid "Watermark"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:529
+#: src/Admin/DashboardConfig.php:538
 msgid "Add customizable watermarks to gallery images to boost brand identity and prevent unauthorized use."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:532
+#: src/Admin/DashboardConfig.php:541
 msgid "Image Protection"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:533
+#: src/Admin/DashboardConfig.php:542
 msgid "Secure images with right-click blocks, drag prevention."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:536
+#: src/Admin/DashboardConfig.php:545
 msgid "Lazy Load"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:537
+#: src/Admin/DashboardConfig.php:546
 msgid "Load images only when needed to boost page speed and create smoother browsing experiences."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:557
+#: src/Admin/DashboardConfig.php:566
 msgid "Unlock Powerful Features with Pro!"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:558
+#: src/Admin/DashboardConfig.php:567
 msgid "Protect your work and brand every image with the Pro modules."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:559
+#: src/Admin/DashboardConfig.php:568
 #: app/components/pro/ProBadge.jsx:39
 msgid "PRO"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:560
+#: src/Admin/DashboardConfig.php:569
 #: src/Admin/Menu.php:141
 #: src/Admin/Menu.php:142
 #: app/components/pro/features.js:398
 #: app/components/pro/ProCardBadge.jsx:48
 #: app/components/pro/ProNotice.jsx:164
-#: app/ready-patterns/PreviewDrawer.jsx:354
+#: app/ready-patterns/PreviewDrawer.jsx:471
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:593
+#: src/Admin/DashboardConfig.php:602
 #: app/admin/pages/Settings/modulePanels/ModulePanel.jsx:107
 #: app/admin/pages/Settings/SettingsActions.jsx:55
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:727
 msgid "Save Changes"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:594
+#: src/Admin/DashboardConfig.php:603
 #: app/admin/pages/Settings/modulePanels/ModulePanel.jsx:97
 #: app/admin/pages/Settings/SettingsActions.jsx:64
 msgid "Reset Changes"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:597
+#: src/Admin/DashboardConfig.php:606
 msgid "General Setting"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:601
+#: src/Admin/DashboardConfig.php:610
 msgid "Close When Click Outside"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:605
+#: src/Admin/DashboardConfig.php:614
 msgid "Item Counter"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:606
+#: src/Admin/DashboardConfig.php:615
 msgid "Show the position of the current image, for example 3 / 12."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:612
+#: src/Admin/DashboardConfig.php:621
 #: app/components/pro/ProNotice.jsx:122
 #: app/components/pro/ProPanel.jsx:30
 msgid "Unlock Pro Features!"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:613
+#: src/Admin/DashboardConfig.php:622
 msgid "Get 20+ lightbox options with ShapedGallery Pro, including:"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:615
+#: src/Admin/DashboardConfig.php:624
 msgid "Light & Dark Themes"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:616
+#: src/Admin/DashboardConfig.php:625
 msgid "Slider AutoPlay & Loop"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:617
+#: src/Admin/DashboardConfig.php:626
 msgid "Transition Effects"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:618
+#: src/Admin/DashboardConfig.php:627
 #: app/blocks/gallery/panels/ClickActionSettings.jsx:150
 msgid "Image Title & Caption"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:619
+#: src/Admin/DashboardConfig.php:628
 #: app/blocks/gallery/panels/ClickActionSettings.jsx:151
 msgid "Lightbox Toolbar (zoom, share, download)"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:620
+#: src/Admin/DashboardConfig.php:629
 #: app/blocks/gallery/panels/ClickActionSettings.jsx:152
 msgid "Thumbnail Navigation"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:621
+#: src/Admin/DashboardConfig.php:630
 #: app/blocks/gallery/panels/ImageVideoSettings.jsx:285
 msgid "Right Click Protection"
 msgstr ""
 
 #. translators: 1: plugin name. 2: page builder name, e.g. "Elementor".
-#: src/Admin/DashboardConfig.php:663
+#: src/Admin/DashboardConfig.php:672
 #, php-format
 msgid "It allows using %1$s galleries in %2$s via the gallery shortcode."
 msgstr ""
 
 #. translators: %s: page builder name, e.g. "Elementor".
-#: src/Admin/DashboardConfig.php:672
+#: src/Admin/DashboardConfig.php:681
 #, php-format
 msgid "%s integration documentation"
 msgstr ""
 
 #. translators: Keep the <strong> tags around the lead-in.
-#: src/Admin/DashboardConfig.php:846
+#: src/Admin/DashboardConfig.php:855
 msgid "<strong>Exclusive early-bird</strong> Pro access is open"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:996
+#: src/Admin/DashboardConfig.php:1005
 #: app/admin/pages/GettingStarted/index.jsx:41
 msgid "Build Beautiful Galleries in Minutes"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: src/Admin/DashboardConfig.php:999
+#: src/Admin/DashboardConfig.php:1008
 #, php-format
 msgid "Add the %s block to any page, drop in your images, and pick a layout — no shortcode needed."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1002
+#: src/Admin/DashboardConfig.php:1011
 #: app/admin/pages/GettingStarted/index.jsx:54
 msgid "Create New Gallery"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1004
+#: src/Admin/DashboardConfig.php:1013
 #: app/admin/pages/GettingStarted/index.jsx:66
 msgid "Use Ready Patterns"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1013
+#: src/Admin/DashboardConfig.php:1022
 msgid "A grid of sample gallery photos"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1028
-msgid "Made with"
+#. translators: %s: the team name. <heart/> is a heart glyph and <link>…</link> links the name to the team page; keep both tags.
+#: src/Admin/DashboardConfig.php:1045
+#, php-format
+msgid "Made with <heart/> by the <link>%s</link>"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1029
-msgid "by the"
-msgstr ""
-
-#: src/Admin/DashboardConfig.php:1030
+#: src/Admin/DashboardConfig.php:1046
 msgid "ShapedPlugin LLC Team"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1032
+#: src/Admin/DashboardConfig.php:1049
 msgid "Get Connected with"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1091
+#: src/Admin/DashboardConfig.php:1108
 msgid "Help Center"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1095
+#: src/Admin/DashboardConfig.php:1112
 msgid "What's New"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1100
-#: app/blocks/gallery/album/ReferenceInfo.jsx:31
+#: src/Admin/DashboardConfig.php:1117
+#: app/blocks/gallery/album/ReferenceInfo.jsx:140
 #: app/blocks/gallery/panels/GalleryInfo.jsx:92
 msgid "Documentation"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1105
+#: src/Admin/DashboardConfig.php:1122
 msgid "Technical Support"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1110
+#: src/Admin/DashboardConfig.php:1127
 msgid "Video Tutorials"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1115
+#: src/Admin/DashboardConfig.php:1132
 msgid "Request a Feature"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1120
+#: src/Admin/DashboardConfig.php:1137
 msgid "Blog: Latest News"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1125
+#: src/Admin/DashboardConfig.php:1142
 msgid "Join Community"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1147
-msgid "Beautiful Gallery Showcase Solution for WordPress by"
-msgstr ""
-
-#. translators: %s: plugin name.
-#: src/Admin/DashboardConfig.php:1150
+#. translators: %s: plugin name. <mark>…</mark> is drawn in the accent colour; keep the tags.
+#: src/Admin/DashboardConfig.php:1171
 #, php-format
-msgid "%s Team"
+msgid "Beautiful Gallery Showcase Solution for WordPress by <mark>%s Team</mark>"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1155
-msgid "At "
+#. translators: <strong>…</strong> is drawn bold; keep the tags.
+#: src/Admin/DashboardConfig.php:1176
+msgid "Since 2016, <strong>ShapedPlugin LLC</strong> has built WordPress websites for clients and partners, and again and again we reached for gallery plugins that were slow to load, hard to customize, or awkward to manage once a site held hundreds of photos. None of them had the design quality and control we needed—so we decided to build our own."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1156
-msgid "ShapedPlugin LLC"
-msgstr ""
-
-#: src/Admin/DashboardConfig.php:1157
-msgid ", back in 2016, while building WordPress websites for clients and partners, we struggled to find a simple, flexible, and reliable way to showcase clients, partners, sponsors, and affiliates’ logos elegantly. Existing solutions lacked the design quality, usability, and customization options we needed—so we decided to build our own."
-msgstr ""
-
-#: src/Admin/DashboardConfig.php:1161
-msgid " offers a simple yet powerful way to showcase images through carousels, grids, lists, category filters, and sleek layouts. It helps you build trust, enhance credibility, and display social proof with ease—we’re sure you’ll enjoy using it."
+#. translators: %s: plugin name. <strong>…</strong> is drawn bold; keep the tags.
+#: src/Admin/DashboardConfig.php:1179
+#, php-format
+msgid "<strong>%s</strong> turns your photos and videos into fast, responsive galleries, with justified, grid, and masonry layouts, albums that organize your galleries, and a built-in lightbox. Design each gallery visually in the block editor, then place it anywhere with a block or shortcode—we’re sure you’ll enjoy using it."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: src/Admin/DashboardConfig.php:1167
+#: src/Admin/DashboardConfig.php:1186
 #, php-format
 msgid "Explore %s"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1173
+#: src/Admin/DashboardConfig.php:1192
 msgid "More About Us"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1184
+#: src/Admin/DashboardConfig.php:1203
 msgid "The ShapedPlugin LLC team"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: src/Admin/DashboardConfig.php:1187
+#: src/Admin/DashboardConfig.php:1206
 #, php-format
 msgid "The Creative Minds Behind the %s Plugin"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1191
+#: src/Admin/DashboardConfig.php:1210
 msgid "Your Website Deserves More Than Typical - Go Premium Today!"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1192
+#: src/Admin/DashboardConfig.php:1211
 msgid "Unlock powerful plugins built to boost performance, elevate design, and grow your business."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1213
+#: src/Admin/DashboardConfig.php:1232
 msgid "WP Carousel"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1214
+#: src/Admin/DashboardConfig.php:1233
 msgid "The most powerful and user-friendly multi-purpose carousel, slider, & gallery plugin for WordPress."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1220
+#: src/Admin/DashboardConfig.php:1239
 msgid "Easy Accordion"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1221
+#: src/Admin/DashboardConfig.php:1240
 msgid "Minimize customer support by offering comprehensive FAQs and increasing conversions."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1227
+#: src/Admin/DashboardConfig.php:1246
 msgid "Real Testimonials"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1228
+#: src/Admin/DashboardConfig.php:1247
 msgid "Simply collect, manage, and display testimonials on your website and boost conversions."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1234
+#: src/Admin/DashboardConfig.php:1253
 msgid "Smart Post"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1235
+#: src/Admin/DashboardConfig.php:1254
 msgid "Filter and display posts (any post types), pages, taxonomy, custom taxonomy, and custom field, in beautiful layouts."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1241
+#: src/Admin/DashboardConfig.php:1260
 msgid "Smart Team"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1242
+#: src/Admin/DashboardConfig.php:1261
 msgid "Simply collect, manage, and display your team members on your website."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1248
+#: src/Admin/DashboardConfig.php:1267
 msgid "Location Weather"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1249
+#: src/Admin/DashboardConfig.php:1268
 msgid "Add customizable, real-time weather forecasts with multi-day views and current conditions to your WordPress site."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1255
+#: src/Admin/DashboardConfig.php:1274
 msgid "Smart Tabs"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1256
+#: src/Admin/DashboardConfig.php:1275
 msgid "Best WooCommerce custom product tabs & WordPress tabs builder plugin to create responsive tabs."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1262
+#: src/Admin/DashboardConfig.php:1281
 msgid "Reno Product Gallery"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1263
+#: src/Admin/DashboardConfig.php:1282
 msgid "Product gallery slider and additional variation images gallery for WooCommerce and boost your sales."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1269
+#: src/Admin/DashboardConfig.php:1288
 msgid "Reno Product Slider"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1270
+#: src/Admin/DashboardConfig.php:1289
 msgid "Boost sales by interactive product Slider, Grid, and Table in your WooCommerce website or store."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1276
+#: src/Admin/DashboardConfig.php:1295
 msgid "Reno Product Category"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1277
+#: src/Admin/DashboardConfig.php:1296
 msgid "Display by filtering the list of categories aesthetically and boosting sales."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1282
+#: src/Admin/DashboardConfig.php:1301
 msgid "Smart Swatch"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1283
+#: src/Admin/DashboardConfig.php:1302
 msgid "Smart Swatches is a best product variation swatches for WooCommerce to boost your store sales."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1289
+#: src/Admin/DashboardConfig.php:1308
 msgid "Styble"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1290
+#: src/Admin/DashboardConfig.php:1309
 msgid "Enhance web design with fast, modern Gutenberg blocks like accordions, buttons, info boxes, and tabs—no coding needed."
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1327
+#: src/Admin/DashboardConfig.php:1346
 msgid "Support"
 msgstr ""
 
-#: src/Admin/DashboardConfig.php:1328
+#: src/Admin/DashboardConfig.php:1347
 msgid "Chat with support"
 msgstr ""
 
@@ -930,7 +919,7 @@ msgstr ""
 
 #: src/Blocks/BlocksInit.php:187
 #: app/blocks/gallery/album/TileToolbar.jsx:67
-#: app/components/modal/index.jsx:159
+#: app/components/modal/index.jsx:172
 msgid "Close"
 msgstr ""
 
@@ -990,6 +979,28 @@ msgstr ""
 msgid "It uses a ShapedGallery Pro feature this version cannot show, so visitors see nothing in its place. Only people who can edit this site see this message."
 msgstr ""
 
+#. translators: %s: the page title.
+#: src/Core/AlbumNaming.php:137
+#: app/blocks/gallery/album/AlbumSetup.jsx:75
+#, php-format,js-format
+msgid "%s album"
+msgstr ""
+
+#: src/Core/AlbumNaming.php:171
+#: src/Patterns/AlbumImport.php:115
+#: src/Rest/GalleryController.php:1568
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:177
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:208
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:171
+#: app/blocks/gallery/album/AlbumPicker.jsx:73
+#: app/blocks/gallery/album/AlbumSetup.jsx:76
+#: app/blocks/gallery/album/CopyChoice.jsx:44
+#: app/blocks/gallery/album/EditAlbumModal.jsx:319
+#: app/blocks/gallery/album/ReferenceEdit.jsx:217
+#: app/blocks/gallery/panels/AlbumSettings.jsx:50
+msgid "Untitled Album"
+msgstr ""
+
 #: src/Core/GalleryTrash.php:104
 msgid "It is already in the Trash."
 msgstr ""
@@ -1026,7 +1037,7 @@ msgstr ""
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:851
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:914
 #: app/blocks/gallery/album/EditAlbumModal.jsx:260
-#: app/blocks/gallery/album/ReferenceEdit.jsx:222
+#: app/blocks/gallery/album/ReferenceEdit.jsx:386
 #: app/blocks/gallery/album/TileToolbar.jsx:84
 #: app/blocks/gallery/edit.jsx:229
 #: app/media-manager/edit-gallery/EditGalleryModal.jsx:120
@@ -1090,7 +1101,7 @@ msgstr ""
 #: src/Frontend/AlbumView.php:267
 #: src/Patterns/AlbumImport.php:93
 #: src/Providers/GalleriesProvider.php:295
-#: src/Rest/GalleryController.php:1640
+#: src/Rest/GalleryController.php:1680
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:496
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:559
 #: app/blocks/gallery/album/entries.js:330
@@ -1111,9 +1122,9 @@ msgstr[1] ""
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:99
 #: app/admin/pages/ManageGalleries/Toolbar.jsx:107
 #: app/blocks/gallery/album/AlbumCanvas.jsx:44
-#: app/blocks/gallery/album/AlbumSetup.jsx:85
+#: app/blocks/gallery/album/AlbumSetup.jsx:92
 #: app/blocks/gallery/index.js:129
-#: app/ready-patterns/Library.jsx:322
+#: app/ready-patterns/Library.jsx:326
 msgid "Album"
 msgstr ""
 
@@ -1165,7 +1176,7 @@ msgstr ""
 #: app/admin/pages/ManageGalleries/Toolbar.jsx:103
 #: app/blocks/gallery/edit.jsx:167
 #: app/blocks/gallery/index.js:61
-#: app/ready-patterns/Library.jsx:314
+#: app/ready-patterns/Library.jsx:318
 msgid "Gallery"
 msgstr ""
 
@@ -1227,79 +1238,68 @@ msgstr ""
 msgid "That album demo has no galleries to insert."
 msgstr ""
 
-#: src/Patterns/AlbumImport.php:115
-#: src/Rest/GalleryController.php:1536
-#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:177
-#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:208
-#: app/blocks/gallery/album/AddGalleriesModal.jsx:171
-#: app/blocks/gallery/album/AlbumPicker.jsx:59
-#: app/blocks/gallery/album/AlbumSetup.jsx:69
-#: app/blocks/gallery/album/EditAlbumModal.jsx:319
-msgid "Untitled Album"
-msgstr ""
-
 #: src/Patterns/AlbumImport.php:160
 msgid "The album could not be saved on this site."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:406
+#: src/Patterns/PatternLibrary.php:417
 msgid "A pattern id is required."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:430
+#: src/Patterns/PatternLibrary.php:441
 msgid "That pattern could not be checked. Refresh the library and try again."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:440
+#: src/Patterns/PatternLibrary.php:451
 msgid "That pattern is not available in this version of ShapedGallery."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:448
+#: src/Patterns/PatternLibrary.php:459
 msgid "That pattern is available in ShapedGallery Pro."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:464
+#: src/Patterns/PatternLibrary.php:475
 msgid "That pattern could not be imported."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:488
-#: src/Patterns/PatternLibrary.php:542
+#: src/Patterns/PatternLibrary.php:499
+#: src/Patterns/PatternLibrary.php:561
 msgid "An album demo id is required."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:512
-#: app/ready-patterns/useShowcases.js:149
-#: app/ready-patterns/useShowcases.js:168
+#: src/Patterns/PatternLibrary.php:523
+#: app/ready-patterns/useShowcases.js:155
+#: app/ready-patterns/useShowcases.js:174
 msgid "That album style could not be loaded."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:594
+#: src/Patterns/PatternLibrary.php:613
 msgid "That album could not be loaded."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:631
+#: src/Patterns/PatternLibrary.php:696
 msgid "That album demo could not be checked. Refresh the library and try again."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:644
+#: src/Patterns/PatternLibrary.php:709
 msgid "That album demo is not available in this version of ShapedGallery."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:745
+#: src/Patterns/PatternLibrary.php:810
 msgid "That album demo is available in ShapedGallery Pro."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:935
+#: src/Patterns/PatternLibrary.php:1028
 msgid "The pattern library could not be reached. Please try again."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: src/Patterns/PatternLibrary.php:946
+#: src/Patterns/PatternLibrary.php:1039
 #, php-format
 msgid "The pattern library answered with an error (HTTP %d)."
 msgstr ""
 
-#: src/Patterns/PatternLibrary.php:964
+#: src/Patterns/PatternLibrary.php:1057
 msgid "The pattern library returned an unreadable response."
 msgstr ""
 
@@ -1351,70 +1351,107 @@ msgctxt "badge on a password-protected gallery"
 msgid "Protected"
 msgstr ""
 
-#: src/Rest/GalleryController.php:100
-#: src/Rest/PatternController.php:122
+#: src/Rest/AlbumEdits.php:99
+msgid "Changes to the saved albums this post places, saved with it."
+msgstr ""
+
+#: src/Rest/AlbumEdits.php:167
+msgid "This page was saved, but an album on it was changed somewhere else after the page was opened, so saving it here would undo that change. The album was not saved. Reload the editor, then make your album changes again."
+msgstr ""
+
+#: src/Rest/AlbumEdits.php:274
+#: src/Rest/GalleryController.php:101
+#: src/Rest/PatternController.php:123
 msgid "The Albums module is switched off."
 msgstr ""
 
-#: src/Rest/GalleryController.php:496
+#: src/Rest/AlbumEdits.php:283
+msgid "That album no longer exists."
+msgstr ""
+
+#: src/Rest/AlbumEdits.php:291
+msgid "You are not allowed to change this album."
+msgstr ""
+
+#: src/Rest/AlbumHome.php:68
+msgid "The post this album was made on, the one page where its placement edits it (0: none)."
+msgstr ""
+
+#: src/Rest/GalleryController.php:512
 msgid "Media provider is not available."
 msgstr ""
 
-#: src/Rest/GalleryController.php:543
+#: src/Rest/GalleryController.php:559
 msgid "This gallery view is no longer available. Please reload the page."
 msgstr ""
 
-#: src/Rest/GalleryController.php:552
+#: src/Rest/GalleryController.php:568
 msgid "Pagination is not enabled for this gallery."
 msgstr ""
 
 #. translators: %s: number of cache entries cleared so far.
-#: src/Rest/GalleryController.php:637
+#: src/Rest/GalleryController.php:653
 #, php-format
 msgid "Cleared %s cache entries so far…"
 msgstr ""
 
-#: src/Rest/GalleryController.php:642
+#: src/Rest/GalleryController.php:658
 #: app/admin/pages/Settings/AdvancedControls.jsx:285
 msgid "Gallery cache cleared."
 msgstr ""
 
-#: src/Rest/GalleryController.php:1187
+#: src/Rest/GalleryController.php:1203
 msgid "You are not allowed to delete this gallery."
 msgstr ""
 
-#: src/Rest/GalleryController.php:1242
+#: src/Rest/GalleryController.php:1269
 msgid "No galleries were selected."
 msgstr ""
 
-#: src/Rest/GalleryController.php:1327
+#: src/Rest/GalleryController.php:1354
 msgid "Gallery not found."
 msgstr ""
 
-#: src/Rest/GalleryController.php:1582
+#: src/Rest/GalleryController.php:1620
 msgid "Adding galleries to an existing album is not available in this version."
 msgstr ""
 
-#: src/Rest/GalleryController.php:1613
+#: src/Rest/GalleryController.php:1651
 msgid "An album can only hold saved galleries that exist."
 msgstr ""
 
 #. translators: %s: source gallery title.
-#: src/Rest/GalleryController.php:1660
+#: src/Rest/GalleryController.php:1700
 #, php-format
 msgid "%s (Copy)"
 msgstr ""
 
-#: src/Rest/PatternController.php:87
+#: src/Rest/PatternController.php:88
 msgid "The Ready Patterns module is switched off."
 msgstr ""
 
-#: src/Rest/PatternController.php:95
+#: src/Rest/PatternController.php:96
 msgid "You are not allowed to browse the pattern library."
 msgstr ""
 
-#: src/Rest/PatternController.php:149
+#: src/Rest/PatternController.php:150
 msgid "Only administrators can add an album and its galleries to this site."
+msgstr ""
+
+#: app/admin/components/ChangelogDrawer.jsx:135
+msgid "Latest Updates"
+msgstr ""
+
+#: app/admin/components/ChangelogDrawer.jsx:142
+msgid "Loading the changelog…"
+msgstr ""
+
+#: app/admin/components/ChangelogDrawer.jsx:156
+msgid "The changelog could not be loaded right now."
+msgstr ""
+
+#: app/admin/components/ChangelogDrawer.jsx:158
+msgid "Read it on WordPress.org"
 msgstr ""
 
 #: app/admin/components/ExternalLink.jsx:47
@@ -1423,16 +1460,16 @@ msgid "(opens in a new tab)"
 msgstr ""
 
 #. translators: %s: plugin version number, shown in the header pill as e.g. "v1.2.0".
-#: app/admin/components/HeaderBar.jsx:41
+#: app/admin/components/HeaderBar.jsx:48
 #, js-format
 msgctxt "short version label"
 msgid "v%s"
 msgstr ""
 
 #. translators: %s: plugin version number.
-#: app/admin/components/HeaderBar.jsx:48
+#: app/admin/components/HeaderBar.jsx:55
 #, js-format
-msgid "Version %s"
+msgid "Version %s — see what’s new"
 msgstr ""
 
 #. translators: %d: discount percentage for new customers, e.g. 75. Keep the <small> tags around "up to" and the <strong> tags around the discount.
@@ -1458,7 +1495,7 @@ msgid "Deleted permanently today"
 msgstr ""
 
 #: app/admin/pages/ManageGalleries/CreateAlbum.jsx:77
-#: app/blocks/gallery/album/AlbumSetup.jsx:76
+#: app/blocks/gallery/album/AlbumSetup.jsx:83
 msgid "The album could not be created."
 msgstr ""
 
@@ -1477,6 +1514,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: app/admin/pages/ManageGalleries/CreateAlbum.jsx:175
+#: app/blocks/gallery/panels/AlbumSettings.jsx:46
 msgid "Album name"
 msgstr ""
 
@@ -1528,7 +1566,7 @@ msgstr ""
 #. translators: %d: number of selected galleries.
 #: app/admin/pages/ManageGalleries/GalleryRow.jsx:107
 #: app/admin/pages/ManageGalleries/selection.js:64
-#: app/blocks/gallery/album/AlbumPicker.jsx:63
+#: app/blocks/gallery/album/AlbumPicker.jsx:77
 #: app/blocks/gallery/album/EditAlbumModal.jsx:358
 #, js-format
 msgid "%d gallery"
@@ -1583,7 +1621,7 @@ msgid "Page %1$d of %2$d (%3$d galleries)"
 msgstr ""
 
 #: app/admin/pages/ManageGalleries/GalleryTable.jsx:180
-#: app/ready-patterns/PreviewDrawer.jsx:462
+#: app/ready-patterns/PreviewDrawer.jsx:582
 msgid "Next"
 msgstr ""
 
@@ -1626,6 +1664,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: app/admin/pages/ManageGalleries/index.jsx:231
+#: app/blocks/gallery/album/ReferenceEdit.jsx:243
 #: app/blocks/gallery/album/useAlbumTiles.jsx:202
 msgid "Undo"
 msgstr ""
@@ -1897,7 +1936,7 @@ msgstr ""
 
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:671
 #: app/blocks/gallery/album/DetailsPanel.jsx:163
-#: app/ready-patterns/PatternCard.jsx:44
+#: app/ready-patterns/PatternCard.jsx:46
 msgid "New"
 msgstr ""
 
@@ -1989,7 +2028,7 @@ msgstr ""
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:845
 #: app/blocks/gallery/album/AddGalleriesModal.jsx:880
 #: app/blocks/gallery/album/AlbumCanvas.jsx:49
-#: app/blocks/gallery/album/AlbumSetup.jsx:97
+#: app/blocks/gallery/album/AlbumSetup.jsx:104
 #: app/blocks/gallery/album/AlbumToolbar.jsx:56
 #: app/blocks/gallery/album/EditAlbumModal.jsx:332
 msgid "Add Galleries"
@@ -2047,46 +2086,40 @@ msgstr ""
 msgid "This album’s galleries couldn’t be loaded, so their covers, titles and status may be missing here. The album itself is unchanged."
 msgstr ""
 
-#: app/blocks/gallery/album/AlbumPicker.jsx:42
-#: app/blocks/gallery/album/AlbumPicker.jsx:43
+#: app/blocks/gallery/album/AlbumPicker.jsx:56
+#: app/blocks/gallery/album/AlbumPicker.jsx:57
 msgid "Search albums"
 msgstr ""
 
-#: app/blocks/gallery/album/AlbumPicker.jsx:47
+#: app/blocks/gallery/album/AlbumPicker.jsx:61
 msgid "Albums could not be loaded."
 msgstr ""
 
-#: app/blocks/gallery/album/AlbumPicker.jsx:49
+#: app/blocks/gallery/album/AlbumPicker.jsx:63
 msgid "No saved albums yet."
 msgstr ""
 
-#: app/blocks/gallery/album/AlbumPicker.jsx:91
+#: app/blocks/gallery/album/AlbumPicker.jsx:105
 msgid "Use a Saved Album"
 msgstr ""
 
-#. translators: %s: the page title.
-#: app/blocks/gallery/album/AlbumSetup.jsx:68
-#, js-format
-msgid "%s album"
-msgstr ""
-
-#: app/blocks/gallery/album/AlbumSetup.jsx:85
+#: app/blocks/gallery/album/AlbumSetup.jsx:92
 msgid "Saved gallery or album not found"
 msgstr ""
 
-#: app/blocks/gallery/album/AlbumSetup.jsx:88
+#: app/blocks/gallery/album/AlbumSetup.jsx:95
 msgid "The saved gallery or album this block showed has been deleted. Visitors see nothing here. Add galleries to make a new album, choose a saved album, or remove the block."
 msgstr ""
 
-#: app/blocks/gallery/album/AlbumSetup.jsx:92
-msgid "Show saved galleries as covers. Each cover opens its gallery on this page."
+#: app/blocks/gallery/album/AlbumSetup.jsx:99
+msgid "Add galleries to build a new album, or use one you’ve already made."
 msgstr ""
 
-#: app/blocks/gallery/album/AlbumSetup.jsx:99
+#: app/blocks/gallery/album/AlbumSetup.jsx:106
 msgid "Choose Another Album"
 msgstr ""
 
-#: app/blocks/gallery/album/AlbumSetup.jsx:102
+#: app/blocks/gallery/album/AlbumSetup.jsx:109
 msgid "Remove Block"
 msgstr ""
 
@@ -2118,8 +2151,28 @@ msgstr ""
 msgid "Keep Editing"
 msgstr ""
 
-#: app/blocks/gallery/album/api.js:113
+#: app/blocks/gallery/album/api.js:122
 msgid "The gallery could not be saved."
+msgstr ""
+
+#. translators: %s: the album's name.
+#: app/blocks/gallery/album/CopyChoice.jsx:50
+#, js-format
+msgid "Change “%s”?"
+msgstr ""
+
+#: app/blocks/gallery/album/CopyChoice.jsx:61
+msgid "This album is shared. Edit the original to update it on every page that shows it, or make a copy to change it on this page only."
+msgstr ""
+
+#: app/blocks/gallery/album/CopyChoice.jsx:72
+#: app/blocks/gallery/album/ReferenceEdit.jsx:386
+#: app/blocks/gallery/album/ReferenceInfo.jsx:166
+msgid "Edit Original"
+msgstr ""
+
+#: app/blocks/gallery/album/CopyChoice.jsx:75
+msgid "Make a Copy"
 msgstr ""
 
 #: app/blocks/gallery/album/CoverUpload.jsx:32
@@ -2408,8 +2461,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: app/blocks/gallery/album/NewGalleryView.jsx:374
-#: app/ready-patterns/PreviewDrawer.jsx:382
-#: app/ready-patterns/PreviewDrawer.jsx:383
+#: app/ready-patterns/PreviewDrawer.jsx:499
+#: app/ready-patterns/PreviewDrawer.jsx:500
 msgid "Close preview"
 msgstr ""
 
@@ -2498,84 +2551,80 @@ msgstr ""
 msgid "The saved gallery or album this block shows didn’t load. Nothing on the page was changed."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:183
+#. translators: %s: the album's name.
+#: app/blocks/gallery/album/ReferenceEdit.jsx:236
+#, js-format
+msgid "This page now has its own copy of “%s”. Other pages keep the original."
+msgstr ""
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:248
+msgid "The copy could not be made. The album is unchanged."
+msgstr ""
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:336
 msgid "This album is in the trash. Visitors see nothing here."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:184
+#: app/blocks/gallery/album/ReferenceEdit.jsx:337
 msgid "This album is a draft. Visitors see nothing here until it is published."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:185
+#: app/blocks/gallery/album/ReferenceEdit.jsx:338
 msgid "This album is pending review. Visitors see nothing here until it is published."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:186
+#: app/blocks/gallery/album/ReferenceEdit.jsx:339
 msgid "This album is scheduled. Visitors see nothing here until it is published."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:187
+#: app/blocks/gallery/album/ReferenceEdit.jsx:340
 msgid "This album is private. Visitors see nothing here."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:190
+#: app/blocks/gallery/album/ReferenceEdit.jsx:343
 msgid "This gallery is in the trash. Visitors see nothing here."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:191
+#: app/blocks/gallery/album/ReferenceEdit.jsx:344
 msgid "This gallery is a draft. Visitors see nothing here until it is published."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:192
+#: app/blocks/gallery/album/ReferenceEdit.jsx:345
 msgid "This gallery is pending review. Visitors see nothing here until it is published."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:193
+#: app/blocks/gallery/album/ReferenceEdit.jsx:346
 msgid "This gallery is scheduled. Visitors see nothing here until it is published."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceEdit.jsx:194
+#: app/blocks/gallery/album/ReferenceEdit.jsx:347
 msgid "This gallery is private. Visitors see nothing here."
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceInfo.jsx:37
-msgid "This block shows a reusable album. Changes made here change it on every page that shows it, and save with this page."
+#: app/blocks/gallery/album/ReferenceInfo.jsx:56
+msgid "More album actions"
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceInfo.jsx:38
-msgid "This block shows a reusable gallery. Changes made here change it on every page that shows it, and save with this page."
+#: app/blocks/gallery/album/ReferenceInfo.jsx:107
+msgid "Make a Copy for This Page"
 msgstr ""
 
-#: app/blocks/gallery/album/ReferenceInfo.jsx:44
-#: app/blocks/gallery/panels/GalleryInfo.jsx:101
-msgid "You can use this shortcode anywhere and manage it from <a>Galleries & Albums</a>."
-msgstr ""
-
-#: app/blocks/gallery/album/ReferenceInfo.jsx:48
-#: app/blocks/gallery/panels/GalleryInfo.jsx:110
-msgid "You can use this shortcode anywhere."
+#: app/blocks/gallery/album/ReferenceInfo.jsx:112
+msgid "Replace Album…"
 msgstr ""
 
 #. translators: %d: album id.
-#: app/blocks/gallery/album/ReferenceInfo.jsx:55
+#: app/blocks/gallery/album/ReferenceInfo.jsx:150
 #, js-format
 msgid "Shortcode for album %d"
 msgstr ""
 
 #. translators: %d: gallery id.
-#: app/blocks/gallery/album/ReferenceInfo.jsx:60
+#: app/blocks/gallery/album/ReferenceInfo.jsx:155
 #: app/blocks/gallery/document-panel.jsx:87
 #: app/blocks/gallery/panels/GalleryInfo.jsx:116
 #, js-format
 msgid "Shortcode for gallery %d"
-msgstr ""
-
-#: app/blocks/gallery/album/ReferenceInfo.jsx:69
-msgid "Edit Original"
-msgstr ""
-
-#: app/blocks/gallery/album/ReferenceInfo.jsx:71
-msgid "Replace Album"
 msgstr ""
 
 #: app/blocks/gallery/album/ReturnBar.jsx:35
@@ -2615,7 +2664,7 @@ msgid "Replace with My Galleries"
 msgstr ""
 
 #: app/blocks/gallery/album/SampleNotice.jsx:53
-#: app/ready-patterns/Library.jsx:428
+#: app/ready-patterns/Library.jsx:432
 msgid "Dismiss"
 msgstr ""
 
@@ -2710,13 +2759,13 @@ msgstr ""
 
 #: app/blocks/gallery/edit.jsx:98
 #: app/components/responsive/index.jsx:19
-#: app/ready-patterns/PreviewDrawer.jsx:131
+#: app/ready-patterns/PreviewDrawer.jsx:165
 msgid "Desktop"
 msgstr ""
 
 #: app/blocks/gallery/edit.jsx:99
 #: app/components/responsive/index.jsx:20
-#: app/ready-patterns/PreviewDrawer.jsx:126
+#: app/ready-patterns/PreviewDrawer.jsx:160
 msgid "Tablet"
 msgstr ""
 
@@ -2765,36 +2814,36 @@ msgid "Showcase your Images, Videos beautifully and keep visitors engaged."
 msgstr ""
 
 #: app/blocks/gallery/index.js:130
-msgid "Show saved galleries as covers. Each cover opens its gallery on the same page."
+msgid "Showcase several galleries as one album that visitors browse without leaving the page."
 msgstr ""
 
-#: app/blocks/gallery/Inspector.jsx:109
+#: app/blocks/gallery/Inspector.jsx:113
 msgid "Layout Settings"
 msgstr ""
 
-#: app/blocks/gallery/Inspector.jsx:119
+#: app/blocks/gallery/Inspector.jsx:123
 msgid "Horizontal Gap"
 msgstr ""
 
-#: app/blocks/gallery/Inspector.jsx:132
+#: app/blocks/gallery/Inspector.jsx:136
 msgid "Vertical Gap"
 msgstr ""
 
-#: app/blocks/gallery/Inspector.jsx:146
+#: app/blocks/gallery/Inspector.jsx:150
 msgid "Order"
 msgstr ""
 
-#: app/blocks/gallery/Inspector.jsx:151
+#: app/blocks/gallery/Inspector.jsx:155
 #: app/components/boxShadow/index.jsx:210
 #: app/components/selectField/index.jsx:48
 msgid "Default"
 msgstr ""
 
-#: app/blocks/gallery/Inspector.jsx:152
+#: app/blocks/gallery/Inspector.jsx:156
 msgid "Random"
 msgstr ""
 
-#: app/blocks/gallery/Inspector.jsx:159
+#: app/blocks/gallery/Inspector.jsx:163
 #: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:248
 msgid "Ajax Pagination"
 msgstr ""
@@ -2951,20 +3000,24 @@ msgstr ""
 msgid "Page Number Styling"
 msgstr ""
 
-#: app/blocks/gallery/panels/AlbumSettings.jsx:33
+#: app/blocks/gallery/panels/AlbumSettings.jsx:43
 msgid "Album Settings"
 msgstr ""
 
-#: app/blocks/gallery/panels/AlbumSettings.jsx:35
+#: app/blocks/gallery/panels/AlbumSettings.jsx:51
+msgid "Visitors see it in the link back to the album."
+msgstr ""
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:56
 msgid "Show photo count"
 msgstr ""
 
-#: app/blocks/gallery/panels/AlbumSettings.jsx:40
+#: app/blocks/gallery/panels/AlbumSettings.jsx:61
 msgid "Show description"
 msgstr ""
 
-#: app/blocks/gallery/panels/AlbumSettings.jsx:47
-#: app/blocks/gallery/panels/AlbumSettings.jsx:53
+#: app/blocks/gallery/panels/AlbumSettings.jsx:68
+#: app/blocks/gallery/panels/AlbumSettings.jsx:74
 msgid "Stacked covers"
 msgstr ""
 
@@ -3112,6 +3165,14 @@ msgstr ""
 
 #: app/blocks/gallery/panels/ContentSettings.jsx:342
 msgid "Content Settings"
+msgstr ""
+
+#: app/blocks/gallery/panels/GalleryInfo.jsx:101
+msgid "You can use this shortcode anywhere and manage it from <a>Galleries & Albums</a>."
+msgstr ""
+
+#: app/blocks/gallery/panels/GalleryInfo.jsx:110
+msgid "You can use this shortcode anywhere."
 msgstr ""
 
 #: app/blocks/gallery/panels/ImageVideoSettings.jsx:90
@@ -3318,7 +3379,7 @@ msgstr ""
 msgid "More information"
 msgstr ""
 
-#: app/components/modal/index.jsx:152
+#: app/components/modal/index.jsx:164
 msgid "Dialog"
 msgstr ""
 
@@ -3459,7 +3520,7 @@ msgid "Reset to default"
 msgstr ""
 
 #: app/components/responsive/index.jsx:21
-#: app/ready-patterns/PreviewDrawer.jsx:129
+#: app/ready-patterns/PreviewDrawer.jsx:163
 msgid "Mobile"
 msgstr ""
 
@@ -4131,7 +4192,7 @@ msgstr ""
 msgid "Could not load “%s” to delete it — it may have already been removed. Refresh and try again."
 msgstr ""
 
-#: app/media-manager/useMediaLibrary.js:352
+#: app/media-manager/useMediaLibrary.js:445
 msgid "Could not load media. Please try again."
 msgstr ""
 
@@ -4173,32 +4234,32 @@ msgstr ""
 
 #: app/ready-patterns/index.js:179
 #: app/ready-patterns/index.js:306
-#: app/ready-patterns/Library.jsx:363
-#: app/ready-patterns/Library.jsx:380
+#: app/ready-patterns/Library.jsx:367
+#: app/ready-patterns/Library.jsx:384
 msgid "Ready Patterns Library"
 msgstr ""
 
-#: app/ready-patterns/Library.jsx:223
+#: app/ready-patterns/Library.jsx:227
 msgid "All layouts"
 msgstr ""
 
-#: app/ready-patterns/Library.jsx:235
+#: app/ready-patterns/Library.jsx:239
 msgid "All categories"
 msgstr ""
 
-#: app/ready-patterns/Library.jsx:285
-#: app/ready-patterns/PatternCard.jsx:84
-#: app/ready-patterns/PreviewDrawer.jsx:114
+#: app/ready-patterns/Library.jsx:289
+#: app/ready-patterns/PatternCard.jsx:86
+#: app/ready-patterns/PreviewDrawer.jsx:148
 msgid "Insert"
 msgstr ""
 
-#: app/ready-patterns/Library.jsx:286
-#: app/ready-patterns/PreviewDrawer.jsx:96
+#: app/ready-patterns/Library.jsx:290
+#: app/ready-patterns/PreviewDrawer.jsx:130
 msgid "Use style"
 msgstr ""
 
 #. translators: %d: number of album demos currently shown.
-#: app/ready-patterns/Library.jsx:292
+#: app/ready-patterns/Library.jsx:296
 #, js-format
 msgid "%d album demo"
 msgid_plural "%d album demos"
@@ -4206,26 +4267,26 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of patterns currently shown.
-#: app/ready-patterns/Library.jsx:297
+#: app/ready-patterns/Library.jsx:301
 #, js-format
 msgid "%d pattern"
 msgid_plural "%d patterns"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/ready-patterns/Library.jsx:387
+#: app/ready-patterns/Library.jsx:391
 msgid "What to browse"
 msgstr ""
 
-#: app/ready-patterns/Library.jsx:453
+#: app/ready-patterns/Library.jsx:457
 msgid "Search album demos"
 msgstr ""
 
-#: app/ready-patterns/Library.jsx:486
+#: app/ready-patterns/Library.jsx:490
 msgid "No album demos to show."
 msgstr ""
 
-#: app/ready-patterns/Library.jsx:491
+#: app/ready-patterns/Library.jsx:495
 msgid "Try a different category or search term, or check back later."
 msgstr ""
 
@@ -4234,127 +4295,145 @@ msgid "Pro only"
 msgstr ""
 
 #: app/ready-patterns/LockedCta.jsx:52
-#: app/ready-patterns/PreviewDrawer.jsx:115
+#: app/ready-patterns/PreviewDrawer.jsx:149
 msgid "Upgrade to Pro to use this pattern"
 msgstr ""
 
-#: app/ready-patterns/PatternCard.jsx:47
+#: app/ready-patterns/PatternCard.jsx:49
 msgid "Hot"
 msgstr ""
 
-#: app/ready-patterns/PatternCard.jsx:50
+#: app/ready-patterns/PatternCard.jsx:52
 msgid "Upcoming"
 msgstr ""
 
-#: app/ready-patterns/PatternCard.jsx:112
+#: app/ready-patterns/PatternCard.jsx:115
 msgid "Preview"
 msgstr ""
 
-#: app/ready-patterns/PatternCard.jsx:130
+#: app/ready-patterns/PatternCard.jsx:134
 msgid "Remove from favourites"
 msgstr ""
 
-#: app/ready-patterns/PatternCard.jsx:131
+#: app/ready-patterns/PatternCard.jsx:135
 msgid "Add to favourites"
 msgstr ""
 
-#: app/ready-patterns/PatternCard.jsx:139
+#: app/ready-patterns/PatternCard.jsx:143
 msgid "Get Pro"
 msgstr ""
 
-#: app/ready-patterns/PatternCard.jsx:149
-#: app/ready-patterns/PreviewDrawer.jsx:369
+#: app/ready-patterns/PatternCard.jsx:153
+#: app/ready-patterns/PreviewDrawer.jsx:486
 msgid "Inserting…"
 msgstr ""
 
-#: app/ready-patterns/PatternCard.jsx:162
-#: app/ready-patterns/PatternCard.jsx:165
+#: app/ready-patterns/PatternCard.jsx:166
+#: app/ready-patterns/PatternCard.jsx:169
 msgid "View demo"
 msgstr ""
 
-#: app/ready-patterns/PatternGrid.jsx:80
+#: app/ready-patterns/PatternGrid.jsx:82
 msgid "No favourites yet."
 msgstr ""
 
-#: app/ready-patterns/PatternGrid.jsx:81
+#: app/ready-patterns/PatternGrid.jsx:83
 msgid "No patterns match those filters."
 msgstr ""
 
-#: app/ready-patterns/PatternGrid.jsx:86
+#: app/ready-patterns/PatternGrid.jsx:88
 msgid "Tap the heart on a pattern to keep it here."
 msgstr ""
 
-#: app/ready-patterns/PatternGrid.jsx:87
+#: app/ready-patterns/PatternGrid.jsx:89
 msgid "Try a different layout, category or search term."
 msgstr ""
 
+#. translators: 1: position of the open gallery in its album, 2: number of galleries in the album.
+#: app/ready-patterns/PreviewDrawer.jsx:97
+#, js-format
+msgid "Galleries %1$d of %2$d"
+msgstr ""
+
+#: app/ready-patterns/PreviewDrawer.jsx:101
+msgid "Browse the album’s galleries"
+msgstr ""
+
+#: app/ready-patterns/PreviewDrawer.jsx:102
+msgid "Previous gallery"
+msgstr ""
+
+#: app/ready-patterns/PreviewDrawer.jsx:103
+msgid "Next gallery"
+msgstr ""
+
 #. translators: 1: position of the previewed album demo, 2: number of album demos shown.
-#: app/ready-patterns/PreviewDrawer.jsx:88
+#: app/ready-patterns/PreviewDrawer.jsx:122
 #, js-format
 msgid "Album demos %1$d of %2$d"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:92
+#: app/ready-patterns/PreviewDrawer.jsx:126
 msgid "Browse album demos"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:93
+#: app/ready-patterns/PreviewDrawer.jsx:127
 msgid "Previous album demo"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:94
+#: app/ready-patterns/PreviewDrawer.jsx:128
 msgid "Next album demo"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:95
+#: app/ready-patterns/PreviewDrawer.jsx:129
 msgid "Album demo preview"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:97
+#: app/ready-patterns/PreviewDrawer.jsx:131
 msgid "Upgrade to Pro to use this album demo"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:98
+#: app/ready-patterns/PreviewDrawer.jsx:132
 msgid "No preview is available for this album demo."
 msgstr ""
 
 #. translators: 1: position of the previewed pattern, 2: number of patterns shown.
-#: app/ready-patterns/PreviewDrawer.jsx:106
+#: app/ready-patterns/PreviewDrawer.jsx:140
 #, js-format
 msgid "Patterns %1$d of %2$d"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:110
+#: app/ready-patterns/PreviewDrawer.jsx:144
 msgid "Browse patterns"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:111
+#: app/ready-patterns/PreviewDrawer.jsx:145
 msgid "Previous pattern"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:112
+#: app/ready-patterns/PreviewDrawer.jsx:146
 msgid "Next pattern"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:113
+#: app/ready-patterns/PreviewDrawer.jsx:147
 msgid "Pattern preview"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:116
+#: app/ready-patterns/PreviewDrawer.jsx:150
 msgid "No preview is available for this pattern."
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:322
+#: app/ready-patterns/PreviewDrawer.jsx:439
 msgid "Preview width"
 msgstr ""
 
 #. translators: %s: pattern name.
-#: app/ready-patterns/PreviewDrawer.jsx:403
+#: app/ready-patterns/PreviewDrawer.jsx:520
 #, js-format
 msgid "Preview of %s"
 msgstr ""
 
-#: app/ready-patterns/PreviewDrawer.jsx:453
+#: app/ready-patterns/PreviewDrawer.jsx:573
 msgid "Prev"
 msgstr ""
 
@@ -4439,21 +4518,21 @@ msgstr ""
 msgid "That pattern contained no blocks."
 msgstr ""
 
-#: app/ready-patterns/useShowcases.js:105
+#: app/ready-patterns/useShowcases.js:111
 msgid "The album demos could not be loaded."
 msgstr ""
 
-#: app/ready-patterns/useShowcases.js:160
+#: app/ready-patterns/useShowcases.js:166
 msgid "Album style added. Add your galleries to fill it."
 msgstr ""
 
-#: app/ready-patterns/useShowcases.js:199
-#: app/ready-patterns/useShowcases.js:226
+#: app/ready-patterns/useShowcases.js:209
+#: app/ready-patterns/useShowcases.js:236
 msgid "That album could not be inserted."
 msgstr ""
 
 #. translators: %d: number of galleries saved with the album.
-#: app/ready-patterns/useShowcases.js:213
+#: app/ready-patterns/useShowcases.js:223
 #, js-format
 msgid "Album added, with %d gallery saved to your Galleries."
 msgid_plural "Album added, with %d galleries saved to your Galleries."

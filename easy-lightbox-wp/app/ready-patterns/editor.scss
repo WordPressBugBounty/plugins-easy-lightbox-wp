@@ -15,8 +15,9 @@
  * Insert + close, and a footer under the stage carries the pager. Its LOOK is the
  * live library's preview (shapedgallery.com/patterns) — the 66px header in a 10%
  * brand wash, the navy heading and close, the unpadded stage, the neutral pager —
- * so the editor's preview reads as the site's. Where either reference's colour
- * would fail §14 the reason is noted at the rule.
+ * so the editor's preview reads as the site's. A card's preview frame follows
+ * that live library too (`.sg-pl__card`); its footer row stays outside it.
+ * Where either reference's colour would fail §14 the reason is noted at the rule.
  *
  * Everything is scoped under `.sp-shaped-patterns`, the class handed to the shared
  * `Modal` panel, except the two mount-point rules at the end (the editor-header
@@ -619,62 +620,81 @@ $rp-heading: $sp-shaped-gallery-brand-ink;
 		}
 	}
 
+	/* No clip: the preview frame's shadow reaches past the card's edges. */
 	&__card {
-		overflow: hidden;
 		background: #fff;
 	}
 
+	/*
+	 * The preview, for both tabs, is the live library's card (`.sg-pl__card` on
+	 * shapedgallery.com/patterns): a 20px-padded white frame around a 4:3 image
+	 * box (`__card-media`, its `.sg-pl__image`). The footer row stays outside the
+	 * frame, under it. Every provider thumbnail is a ~7:5 capture of a whole
+	 * section — heading, tiles, captions — so `cover` in 4:3 trims a sliver of
+	 * side margin and nothing else; the 3:2 box this replaced cut the heading and
+	 * the bottom row of captions off.
+	 */
 	&__card-thumb {
-		position: relative;
-		/* Fixed 3:2 box so a card owns its final height before the image decodes. */
-		aspect-ratio: 3 / 2;
 		padding: 20px;
-		border: 1px solid #ddd;
-		border-radius: 4px;
-		background: #f8fafc;
-		overflow: hidden;
+		border: 1px solid $rp-line;
+		border-radius: 7px;
+		background: #fff;
+		box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+		transition: box-shadow 0.3s ease;
 
+		&:hover {
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+		}
+	}
+
+	/*
+	 * The 4:3 image box. The image, a stacked cover's sheets and the badge share
+	 * its one grid cell, so they sit on the cover whatever this box's padding,
+	 * and no inset has to repeat it. Only the Preview veil is placed over the
+	 * whole box. Nothing clips: the image and the veil round their own corners.
+	 */
+	&__card-media {
+		position: relative;
+		display: grid;
+		/* One cell exactly the box's content area: an auto track would grow to
+		   the image's own ratio and push the box off 4:3. */
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		/* Fixed 4:3 box so a card owns its final height before the image decodes. */
+		aspect-ratio: 4 / 3;
+		border-radius: 4px;
+		isolation: isolate;
+
+		> :not(.sp-shaped-patterns__preview-link) {
+			grid-area: 1 / 1;
+		}
+
+		/* The fill is the image's, not the box's, so a stacked cover's sheets
+		   sit on the frame's white with nothing to override. */
 		img {
 			display: block;
 			width: 100%;
 			height: 100%;
 			border-radius: 4px;
+			background: #f8fafc;
 			object-fit: cover;
 		}
 
-		&::after {
-			content: "";
-			position: absolute;
-			inset: 0;
-			margin: 20px;
-			border-radius: 4px;
-			background: rgba(15, 23, 42, 0.55);
-			opacity: 0;
-			transition: opacity 0.2s ease;
-			pointer-events: none;
-		}
-
-		&:hover::after,
-		&:focus-within::after {
-			opacity: 1;
-		}
-
 		&:hover .sp-shaped-patterns__preview-link,
-		.sp-shaped-patterns__preview-link:focus-visible {
+		&:focus-within .sp-shaped-patterns__preview-link {
 			opacity: 1;
 		}
 	}
 
 	/*
-	 * An Album Demo's badge (New / Hot / Upcoming), the serving site's own. Above
-	 * the hover veil (`::after`) and the Preview overlay, so it stays readable
+	 * An Album Demo's badge (New / Hot / Upcoming), the serving site's own, 10px
+	 * in from the cover's corner. Above the Preview overlay, so it stays readable
 	 * while the card is hovered. White on each fill clears 4.5:1.
 	 */
 	&__card-tag {
-		position: absolute;
-		top: 38px;
-		left: 38px;
-		z-index: 4;
+		z-index: 3;
+		align-self: start;
+		justify-self: start;
+		margin: 10px;
 		padding: 2px 8px;
 		border-radius: 999px;
 		background: $rp-accent-hover;
@@ -696,37 +716,31 @@ $rp-heading: $sp-shaped-gallery-brand-ink;
 	/*
 	 * An Album Demo's thumbnail, drawn as a stacked album cover: the front end's
 	 * deck (`.sp-shaped-album-canvas.is-stacked` in blocks/gallery/style.scss) at
-	 * the same angles, offsets and greys, so the card reads as the thing it
-	 * previews. The cover sits 8px further in than a pattern's image, which is the
-	 * room the turned sheets' corners need inside the frame's clip.
+	 * its angles and greys, so the card reads as the thing it previews. The whole
+	 * deck fills the same 4:3 box a pattern's image fills: its outermost sheet
+	 * corners touch all four edges, so a demo shows the same 20px of frame around
+	 * it as a pattern does, and no empty band shows inside the hover veil.
 	 *
-	 * Layering, bottom up: sheets, cover image, hover veil, Preview, badge.
+	 * Each side's inset is exactly the reach of the sheet showing on that side
+	 * (the sheets' angles and offsets below), solved for the 4:3 box. The deck is
+	 * drawn in shares of the box, padding and offsets alike, so the solution holds
+	 * at every card width. Change a sheet's angle or offset and re-solve these.
+	 *
+	 * Layering, bottom up: sheets, cover image, Preview overlay, badge.
 	 */
-	&__card-thumb.is-stacked {
-		padding: 28px;
-		isolation: isolate;
+	&__card-thumb.is-stacked .sp-shaped-patterns__card-media {
+		padding: 4% 4% 5% 5%;
 
 		> img,
 		> .sp-shaped-patterns__card-thumb-placeholder {
-			position: relative;
 			z-index: 1;
 			box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 		}
-
-		&::after {
-			z-index: 2;
-			margin: 28px;
-		}
-
-		.sp-shaped-patterns__preview-link {
-			z-index: 3;
-			inset: 28px;
-		}
 	}
 
+	/* Positioned only to hold its two sheets; its grid cell sizes it to the cover. */
 	&__card-sheets {
-		position: absolute;
-		inset: 28px;
+		position: relative;
 		z-index: 0;
 		border-radius: 4px;
 		pointer-events: none;
@@ -742,15 +756,19 @@ $rp-heading: $sp-shaped-gallery-brand-ink;
 			background: #dde1e6;
 		}
 
+		/* Offsets are shares of the cover, the live library's 8px/6px and 7px/5px
+		   (`.sg-pl__sheets`) at its card size, so the deck keeps its shape at any
+		   width and the box's percentage insets above stay exact. */
+
 		/* The bottom sheet: turned left, showing below and to the left. */
 		&::before {
-			transform: translate(-10px, 8px) rotate(-3.5deg);
+			transform: translate(-3.37%, 3.46%) rotate(-3.5deg);
 		}
 
 		/* The middle sheet, lighter: turned right, showing above and to the right. */
 		&::after {
 			background: #e9ecef;
-			transform: translate(9px, -7px) rotate(2.5deg);
+			transform: translate(2.86%, -3.1%) rotate(2.5deg);
 		}
 	}
 
@@ -764,22 +782,29 @@ $rp-heading: $sp-shaped-gallery-brand-ink;
 		background: #eef4f4;
 	}
 
+	/*
+	 * The hover veil and its label are one element, as on the live library
+	 * (`.sg-pl__overlay`): it covers the whole image box, a stacked cover's sheets
+	 * included, so no inset has to track the box's padding.
+	 */
 	&__preview-link {
 		position: absolute;
-		inset: 20px;
-		z-index: 1;
+		inset: 0;
+		z-index: 2;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
 		border: 0;
-		background: transparent;
+		border-radius: inherit;
+		background: rgba($rp-heading, 0.75);
 		color: #fff;
 		font-size: 14px;
 		font-weight: 600;
 		text-decoration: none;
 		white-space: nowrap;
 		opacity: 0;
+		transition: opacity 0.3s ease;
 		cursor: pointer;
 
 		.dashicons {
@@ -921,8 +946,7 @@ $rp-heading: $sp-shaped-gallery-brand-ink;
 	&__card.is-skeleton {
 		pointer-events: none;
 
-		.sp-shaped-patterns__card-thumb {
-			border: 1px solid $rp-line;
+		.sp-shaped-patterns__card-media {
 			background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
 			background-size: 200% 100%;
 			animation: sp-shaped-patterns-shimmer 1.2s infinite;
@@ -1361,7 +1385,7 @@ $rp-heading: $sp-shaped-gallery-brand-ink;
 
 	.sp-shaped-patterns__drawer-loader-spinner,
 	.sp-shaped-patterns__spin,
-	.sp-shaped-patterns__card.is-skeleton .sp-shaped-patterns__card-thumb,
+	.sp-shaped-patterns__card.is-skeleton .sp-shaped-patterns__card-media,
 	.sp-shaped-patterns__refresh-btn.is-refreshing .dashicons,
 	.sp-shaped-patterns__insert-btn.is-busy .dashicons {
 		animation: none;

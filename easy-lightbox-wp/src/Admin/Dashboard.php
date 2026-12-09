@@ -131,6 +131,22 @@ class Dashboard {
 		// is the one actually running — see the doc-block below.
 		add_action( 'activated_plugin', array( __CLASS__, 'maybe_flag_sibling_activation' ) );
 		add_action( 'in_admin_header', array( $this, 'suppress_admin_notices' ), 1 );
+		add_filter( 'screen_options_show_screen', array( $this, 'hide_screen_options' ) );
+	}
+
+	/**
+	 * Hide the Screen Options tab on the dashboard screen only.
+	 *
+	 * The dashboard is one React screen: it has no list-table columns or per-page
+	 * count for the panel to set, so the tab shows only what another plugin hooked
+	 * onto every screen — and, floated top right, it pushes any notice above the
+	 * dashboard aside. Every other screen keeps whatever core decides.
+	 *
+	 * @param bool $show Whether core would show the tab.
+	 * @return bool
+	 */
+	public function hide_screen_options( $show ): bool {
+		return self::is_dashboard_page( self::requested_page() ) ? false : (bool) $show;
 	}
 
 	/**

@@ -38,6 +38,13 @@
  * frame is an ordinary navigation of the frame itself (the demo page reloads
  * with `?sg_album=`), which the sandbox allows without `allow-top-navigation`,
  * so the album's drill-down and Back link work in place.
+ *
+ * While the frame shows one of the album's galleries, the footer is about THAT
+ * level: "Galleries n of m", and Prev / Next open the gallery before or after it,
+ * as the album's covers order them. Back on the covers — the frame's own Back
+ * link — it steps through the demos again. The drawer learns where the frame is by
+ * asking it after every load (`albumPlace.js`); a page that never answers (an
+ * older provider, a pattern) leaves the footer stepping through the list.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from '@wordpress/element';
@@ -54,6 +61,7 @@ import {
 import LockedCta from './LockedCta';
 import { isLocked } from './tier';
 import { KIND } from './constants';
+import { ANSWER, ASK, readPlace } from './albumPlace';
 
 /**
  * Preview device widths, as the live library sizes them. Desktop has none: it
@@ -69,6 +77,32 @@ const DEVICES = [
 
 /** How long the preloader waits on a frame that may never fire `load`. */
 const FRAME_LOAD_TIMEOUT_MS = 15000;
+
+/**
+ * How long a loaded frame has to say it shows a gallery. A page that does not
+ * answer by then shows none, and the footer goes back to the list.
+ */
+const PLACE_ANSWER_TIMEOUT_MS = 1500;
+
+/**
+ * The footer's strings while the frame shows one of an album's galleries.
+ *
+ * @return {Object} Labels, shaped as `copyFor()`'s.
+ */
+function galleryCopy() {
+	return {
+		count: ( position, total ) =>
+			sprintf(
+				/* translators: 1: position of the open gallery in its album, 2: number of galleries in the album. */
+				__( 'Galleries %1$d of %2$d', 'easy-lightbox-wp' ),
+				position,
+				total
+			),
+		browse: __( 'Browse the album’s galleries', 'easy-lightbox-wp' ),
+		prev: __( 'Previous gallery', 'easy-lightbox-wp' ),
+		next: __( 'Next gallery', 'easy-lightbox-wp' ),
+	};
+}
 
 /**
  * The strings that name what the drawer is stepping through.
@@ -169,6 +203,16 @@ export default function PreviewDrawer( {
 	const closeRef = useRef( null );
 	const stageRef = useRef( null );
 	const drawerRef = useRef( null );
+	const frameRef = useRef( null );
+	const loadTimer = useRef( 0 );
+	/*
+	 * The open gallery the frame last said it shows, with the demo URL it was
+	 * said for — a place reported inside one demo never outlives a step to the
+	 * next, not even for the render before an effect could clear it.
+	 */
+	const [ place, setPlace ] = useState( null );
+	const asked = useRef( 0 );
+	const silence = useRef( 0 );
 
 	// The X is the way out of the preview, so it is where focus lands.
 	useEffect( () => {
@@ -187,6 +231,7 @@ export default function PreviewDrawer( {
 	 * happens to hold focus. Modified presses are left alone — those are the
 	 * browser's (back/forward, word-wise motion), not ours.
 	 */
+	const steps = useRef( {} );
 	useEffect( () => {
 		const onKeyDown = ( event ) => {
 			if ( 'Escape' === event.key ) {
@@ -206,14 +251,14 @@ export default function PreviewDrawer( {
 			event.preventDefault();
 			event.stopPropagation();
 			if ( 'ArrowLeft' === event.key ) {
-				onPrev?.();
+				steps.current.prev?.();
 			} else {
-				onNext?.();
+				steps.current.next?.();
 			}
 		};
 		document.addEventListener( 'keydown', onKeyDown, true );
 		return () => document.removeEventListener( 'keydown', onKeyDown, true );
-	}, [ onClose, onPrev, onNext ] );
+	}, [ onClose ] );
 
 	/*
 	 * Measured from a LAYOUT effect so the first observation lands before paint —
@@ -246,16 +291,83 @@ export default function PreviewDrawer( {
 	 * so it gives up and shows whatever the frame managed to render.
 	 */
 	const previewUrl = pattern?.url || '';
+	const showLoader = () => {
+		setIsFrameLoading( true );
+		clearTimeout( loadTimer.current );
+		loadTimer.current = setTimeout( () => setIsFrameLoading( false ), FRAME_LOAD_TIMEOUT_MS );
+	};
 	useEffect( () => {
 		if ( ! previewUrl ) {
 			return undefined;
 		}
 
-		setIsFrameLoading( true );
-		const timer = setTimeout( () => setIsFrameLoading( false ), FRAME_LOAD_TIMEOUT_MS );
+		showLoader();
 
-		return () => clearTimeout( timer );
+		return () => clearTimeout( loadTimer.current );
+	}, [ previewUrl ] ); // eslint-disable-line react-hooks/exhaustive-deps -- `showLoader` only touches refs and a state setter.
+
+	/*
+	 * The frame's answer: only from this drawer's own frame, only to the question
+	 * last asked — an answer from a page the frame has since left is dropped.
+	 */
+	useEffect( () => {
+		const onMessage = ( event ) => {
+			const data = event.data;
+			if (
+				! frameRef.current ||
+				event.source !== frameRef.current.contentWindow ||
+				! data ||
+				ANSWER !== data.type ||
+				data.seq !== asked.current
+			) {
+				return;
+			}
+
+			clearTimeout( silence.current );
+			const found = readPlace( data.gallery, previewUrl );
+			setPlace( found ? { ...found, url: previewUrl } : null );
+		};
+		window.addEventListener( 'message', onMessage );
+		return () => {
+			window.removeEventListener( 'message', onMessage );
+			clearTimeout( silence.current );
+		};
 	}, [ previewUrl ] );
+
+	/*
+	 * Ask a frame that has just loaded where it is. `*` because the frame is
+	 * sandboxed without `allow-same-origin`, so its origin is opaque and no named
+	 * origin would ever match; the question carries nothing but a counter.
+	 */
+	const onFrameLoad = () => {
+		setIsFrameLoading( false );
+		clearTimeout( loadTimer.current );
+
+		const frame = frameRef.current?.contentWindow;
+		if ( ! frame ) {
+			return;
+		}
+		asked.current += 1;
+		clearTimeout( silence.current );
+		silence.current = setTimeout( () => setPlace( null ), PLACE_ANSWER_TIMEOUT_MS );
+		frame.postMessage( { type: ASK, seq: asked.current }, '*' );
+	};
+
+	/*
+	 * Open a gallery beside this one, in the frame. Replaced rather than pushed:
+	 * stepping through a preview should not fill the editor's Back button. The
+	 * link is one `readPlace()` kept — on the demo's own site.
+	 *
+	 * @param {string} href Gallery link.
+	 */
+	const openGallery = ( href ) => {
+		const frame = frameRef.current?.contentWindow;
+		if ( ! href || ! frame ) {
+			return;
+		}
+		showLoader();
+		frame.location.replace( href );
+	};
 
 	// Mouse-down, not click: releasing a text selection that began inside the
 	// drawer must not count as clicking the dimmed area.
@@ -292,8 +404,13 @@ export default function PreviewDrawer( {
 	 * tab order and announced as unavailable; the click is refused here instead.
 	 */
 	const isListed = 0 <= index;
-	const canPrev = 0 < index;
-	const canNext = isListed && index < total - 1;
+	const here = place && place.url === previewUrl ? place : null;
+	const pager = here ? galleryCopy() : copy;
+	const canPrev = here ? '' !== here.prev : 0 < index;
+	const canNext = here ? '' !== here.next : isListed && index < total - 1;
+	steps.current = here
+		? { prev: () => openGallery( here.prev ), next: () => openGallery( here.next ) }
+		: { prev: onPrev, next: onNext };
 
 	return (
 		<div className="sp-shaped-patterns__drawer-backdrop" onMouseDown={ onBackdropMouseDown }>
@@ -407,7 +524,8 @@ export default function PreviewDrawer( {
 								}
 								src={ previewUrl }
 								sandbox="allow-scripts allow-forms allow-popups"
-								onLoad={ () => setIsFrameLoading( false ) }
+								ref={ frameRef }
+								onLoad={ onFrameLoad }
 								onError={ () => setIsFrameLoading( false ) }
 								style={ frameStyle }
 							/>
@@ -433,21 +551,23 @@ export default function PreviewDrawer( {
 
 				{ isListed && (
 					<footer className="sp-shaped-patterns__drawer-footer">
-						<span className="sp-shaped-patterns__drawer-footer-count">
-							{ copy.count( index + 1, total ) }
+						{ /* Opening a gallery changes this without moving focus or the
+						     header, so it announces itself. */ }
+						<span className="sp-shaped-patterns__drawer-footer-count" aria-live="polite">
+							{ here ? pager.count( here.position, here.total ) : pager.count( index + 1, total ) }
 						</span>
 
 						<div
 							className="sp-shaped-patterns__drawer-footer-nav"
 							role="group"
-							aria-label={ copy.browse }
+							aria-label={ pager.browse }
 						>
 							<button
 								type="button"
 								className="sp-shaped-patterns__drawer-page"
-								aria-label={ copy.prev }
+								aria-label={ pager.prev }
 								aria-disabled={ ! canPrev }
-								onClick={ () => canPrev && onPrev?.() }
+								onClick={ () => canPrev && steps.current.prev?.() }
 							>
 								<ChevronLeftIcon />
 								{ __( 'Prev', 'easy-lightbox-wp' ) }
@@ -455,9 +575,9 @@ export default function PreviewDrawer( {
 							<button
 								type="button"
 								className="sp-shaped-patterns__drawer-page"
-								aria-label={ copy.next }
+								aria-label={ pager.next }
 								aria-disabled={ ! canNext }
-								onClick={ () => canNext && onNext?.() }
+								onClick={ () => canNext && steps.current.next?.() }
 							>
 								{ __( 'Next', 'easy-lightbox-wp' ) }
 								<ChevronRightIcon />

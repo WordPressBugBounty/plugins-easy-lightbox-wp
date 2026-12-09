@@ -1,0 +1,4501 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ShapedGallery 1.2.5\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easy-lightbox-wp\n"
+"Last-Translator: ShapedPlugin LLC <support@shapedplugin.com>\n"
+"Language-Team: Japanese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-08T11:20:05+00:00\n"
+"PO-Revision-Date: 2026-12-08 11:43+0000\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: easy-lightbox-wp\n"
+
+#. Plugin Name of the plugin
+#: plugin-main.php
+#: src/Admin/DashboardConfig.php:134
+#: src/Admin/Menu.php:54
+#: src/Admin/Menu.php:55
+#: src/Blocks/BlocksInit.php:78
+#: src/Core/PostType.php:217
+#: src/Integrations/BeaverGalleryModule.php:35
+#: src/Integrations/BeaverGalleryModule.php:37
+#: src/Integrations/BricksGalleryElement.php:55
+#: src/Integrations/DiviGalleryModule.php:66
+#: src/Integrations/ElementorGalleryWidget.php:48
+#: src/Integrations/ElementorIntegration.php:81
+#: src/Integrations/OxygenGalleryElement.php:32
+#: src/Integrations/WPBakeryIntegration.php:90
+#: src/Integrations/WPBakeryIntegration.php:93
+#: app/admin/components/HeaderBar.jsx:27
+#: app/admin/components/TabNav.jsx:68
+#: app/picker/LayoutPicker.jsx:50
+msgid "ShapedGallery"
+msgstr "ShapedGallery"
+
+#. Plugin URI of the plugin
+#: plugin-main.php
+msgid "https://shapedgallery.com/"
+msgstr "https://shapedgallery.com/"
+
+#. Description of the plugin
+#: plugin-main.php
+msgid "Create responsive image, photo and video galleries with justified, grid and masonry layouts, one-click Ready Patterns and a built-in lightbox."
+msgstr "ジャスティファイ、グリッド、メイソンリーのレイアウト、ワンクリックの既製パターン、内蔵ライトボックスで、レスポンシブな画像・写真・動画ギャラリーを作成できます。"
+
+#. Author of the plugin
+#: plugin-main.php
+msgid "ShapedPlugin"
+msgstr "ShapedPlugin"
+
+#. Author URI of the plugin
+#: plugin-main.php
+msgid "https://shapedplugin.com"
+msgstr "https://shapedplugin.com"
+
+#: plugin-main.php:62
+msgid "ShapedGallery requires PHP 8.1 or higher. Please upgrade PHP to use this plugin."
+msgstr "ShapedGallery には PHP 8.1 以上が必要です。このプラグインを使用するには PHP をアップグレードしてください。"
+
+#: src/Admin/Admin.php:167
+msgid "Getting Started"
+msgstr "はじめに"
+
+#: src/Admin/Admin.php:180
+msgid "Go Pro"
+msgstr "Pro を入手"
+
+#. translators: %d: discount percentage for new customers, e.g. 75.
+#: src/Admin/Admin.php:221
+#: app/components/pro/ProNotice.jsx:101
+#, php-format,js-format
+msgid "Up to %d%% off"
+msgstr "最大 %d%% オフ"
+
+#: src/Admin/DashboardConfig.php:149
+#: app/admin/pages/ManageGalleries/index.jsx:435
+#: app/admin/pages/ManageGalleries/TrashBar.jsx:28
+#: app/admin/routes.js:31
+msgid "Galleries & Albums"
+msgstr "ギャラリーとアルバム"
+
+#: src/Admin/DashboardConfig.php:150
+#: app/admin/pages/ManageGalleries/index.jsx:131
+msgid "Galleries"
+msgstr "ギャラリー"
+
+#: src/Admin/DashboardConfig.php:162
+#: src/Admin/Menu.php:99
+#: src/Admin/Menu.php:100
+#: app/admin/pages/GettingStarted/index.jsx:38
+#: app/admin/routes.js:30
+msgid "Dashboard"
+msgstr "ダッシュボード"
+
+#: src/Admin/DashboardConfig.php:174
+#: src/Admin/DashboardConfig.php:352
+#: src/Admin/Menu.php:108
+#: src/Admin/Menu.php:109
+#: app/admin/pages/Settings/index.jsx:94
+#: app/admin/routes.js:32
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:252
+#: app/blocks/gallery/panels/ContentSettings.jsx:346
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:275
+msgid "Settings"
+msgstr "設定"
+
+#: src/Admin/DashboardConfig.php:179
+#: src/Admin/Menu.php:119
+#: src/Admin/Menu.php:120
+#: app/admin/pages/AboutUs/index.jsx:66
+#: app/admin/routes.js:33
+msgid "About Us"
+msgstr "会社概要"
+
+#: src/Admin/DashboardConfig.php:253
+#: app/admin/pages/ManageGalleries/index.jsx:468
+msgid "Create Reusable Saved Galleries"
+msgstr "再利用できる保存済みギャラリーを作成"
+
+#: src/Admin/DashboardConfig.php:254
+msgid "Build a gallery once and reuse it anywhere with a shortcode — pages, posts, widgets, or page builders like Elementor and Divi."
+msgstr "ギャラリーを一度作成すれば、ショートコードでどこでも再利用できます。固定ページ、投稿、ウィジェット、Elementor や Divi などのページビルダーで使えます。"
+
+#: src/Admin/DashboardConfig.php:255
+#: app/admin/pages/ManageGalleries/index.jsx:483
+msgid "Create a Saved Gallery"
+msgstr "保存済みギャラリーを作成"
+
+#: src/Admin/DashboardConfig.php:257
+msgid "A grid of sample gallery photos with a shortcode tag"
+msgstr "ショートコードタグ付きのサンプルギャラリー写真のグリッド"
+
+#: src/Admin/DashboardConfig.php:259
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:190
+msgid "Search.."
+msgstr "検索…"
+
+#: src/Admin/DashboardConfig.php:260
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:184
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:593
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:600
+msgid "Search galleries"
+msgstr "ギャラリーを検索"
+
+#: src/Admin/DashboardConfig.php:261
+msgid "Bulk Action"
+msgstr "一括操作"
+
+#: src/Admin/DashboardConfig.php:262
+msgid "Apply"
+msgstr "適用"
+
+#: src/Admin/DashboardConfig.php:272
+#: src/Admin/DashboardConfig.php:298
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:59
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:83
+msgid "Move to Trash"
+msgstr "ゴミ箱へ移動"
+
+#: src/Admin/DashboardConfig.php:276
+#: src/Admin/DashboardConfig.php:299
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:62
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:61
+msgid "Restore"
+msgstr "復元"
+
+#: src/Admin/DashboardConfig.php:280
+#: src/Admin/DashboardConfig.php:300
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:61
+#: app/admin/pages/ManageGalleries/index.jsx:355
+#: app/admin/pages/ManageGalleries/index.jsx:611
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:70
+msgid "Delete Permanently"
+msgstr "完全に削除する"
+
+#: src/Admin/DashboardConfig.php:284
+#: src/Admin/DashboardConfig.php:296
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:208
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:217
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:121
+msgid "Duplicate"
+msgstr "複製"
+
+#: src/Admin/DashboardConfig.php:287
+#: src/Admin/Menu.php:85
+#: src/Admin/Menu.php:86
+#: src/Core/PostType.php:219
+#: src/Core/PostType.php:220
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:67
+msgid "Add New Gallery"
+msgstr "ギャラリーを新規追加"
+
+#: src/Admin/DashboardConfig.php:289
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:129
+#: app/blocks/gallery/album/EditAlbumModal.jsx:272
+#: app/media-manager/AttachmentDetails.jsx:188
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:146
+msgid "Title"
+msgstr "タイトル"
+
+#: src/Admin/DashboardConfig.php:290
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:244
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:130
+#: app/blocks/gallery/document-panel.jsx:81
+#: app/components/shortcodeField/index.jsx:102
+msgid "Shortcode"
+msgstr "ショートコード"
+
+#: src/Admin/DashboardConfig.php:291
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:131
+msgid "Date"
+msgstr "日付"
+
+#: src/Admin/DashboardConfig.php:292
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:132
+#: app/blocks/gallery/album/AlbumWindow.jsx:96
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:25
+#: app/media-manager/MediaSidebar.jsx:82
+msgid "Actions"
+msgstr "操作"
+
+#: src/Admin/DashboardConfig.php:295
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:195
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:202
+msgid "Edit"
+msgstr "編集"
+
+#: src/Admin/DashboardConfig.php:297
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:60
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:83
+msgid "Delete"
+msgstr "削除"
+
+#: src/Admin/DashboardConfig.php:312
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:125
+msgid "Select all galleries"
+msgstr "すべてのギャラリーを選択"
+
+#: src/Admin/DashboardConfig.php:313
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:50
+msgid "(no title)"
+msgstr "(タイトルなし)"
+
+#: src/Admin/DashboardConfig.php:314
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:249
+#: app/blocks/gallery/album/ReferenceInfo.jsx:158
+#: app/blocks/gallery/document-panel.jsx:90
+#: app/blocks/gallery/panels/GalleryInfo.jsx:119
+#: app/components/shortcodeField/index.jsx:103
+msgid "Copy shortcode"
+msgstr "ショートコードをコピー"
+
+#: src/Admin/DashboardConfig.php:315
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:250
+#: app/blocks/gallery/album/ReferenceInfo.jsx:159
+#: app/blocks/gallery/document-panel.jsx:91
+#: app/blocks/gallery/panels/GalleryInfo.jsx:120
+#: app/components/shortcodeField/index.jsx:163
+msgid "Copied"
+msgstr "コピーしました"
+
+#: src/Admin/DashboardConfig.php:316
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:107
+msgid "No galleries yet."
+msgstr "ギャラリーはまだありません。"
+
+#: src/Admin/DashboardConfig.php:317
+msgid "Create your first gallery, then paste its shortcode anywhere on your site."
+msgstr "最初のギャラリーを作成し、そのショートコードをサイト内の好きな場所に貼り付けてください。"
+
+#: src/Admin/DashboardConfig.php:318
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:102
+msgid "No galleries match your search."
+msgstr "検索に一致するギャラリーはありません。"
+
+#: src/Admin/DashboardConfig.php:319
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:62
+#: app/admin/pages/ManageGalleries/index.jsx:458
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:622
+msgid "Loading galleries…"
+msgstr "ギャラリーを読み込み中…"
+
+#: src/Admin/DashboardConfig.php:320
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:70
+#: app/admin/pages/ManageGalleries/index.jsx:567
+msgid "Could not load galleries. Please reload the page."
+msgstr "ギャラリーを読み込めませんでした。ページを再読み込みしてください。"
+
+#: src/Admin/DashboardConfig.php:327
+#: app/admin/pages/ManageGalleries/index.jsx:285
+msgid "Delete Gallery"
+msgstr "ギャラリーを削除"
+
+#: src/Admin/DashboardConfig.php:328
+#: app/admin/pages/ManageGalleries/index.jsx:293
+msgid "Permanently delete this gallery? It will stop working everywhere its shortcode is used, and this cannot be undone."
+msgstr "このギャラリーを完全に削除しますか？ショートコードを使用しているすべての場所で動作しなくなります。この操作は取り消せません。"
+
+#. translators: %d: number of selected galleries.
+#: src/Admin/DashboardConfig.php:330
+#: app/admin/pages/ManageGalleries/index.jsx:362
+#, php-format,js-format
+msgid "Permanently delete %d selected galleries? They will stop working everywhere their shortcodes are used, and this cannot be undone."
+msgstr "選択した %d 件のギャラリーを完全に削除しますか？ショートコードを使用しているすべての場所で動作しなくなります。この操作は取り消せません。"
+
+#: src/Admin/DashboardConfig.php:331
+#: app/admin/pages/ManageGalleries/index.jsx:336
+msgid "Select at least one gallery first."
+msgstr "まず 1 つ以上のギャラリーを選択してください。"
+
+#: src/Admin/DashboardConfig.php:332
+#: app/admin/pages/ManageGalleries/index.jsx:213
+#: app/admin/pages/ManageGalleries/index.jsx:421
+msgid "Gallery deleted."
+msgstr "ギャラリーを削除しました。"
+
+#: src/Admin/DashboardConfig.php:333
+#: app/admin/pages/ManageGalleries/index.jsx:165
+#: app/admin/pages/ManageGalleries/index.jsx:377
+msgid "Gallery duplicated."
+msgstr "ギャラリーを複製しました。"
+
+#: src/Admin/DashboardConfig.php:353
+#: app/admin/pages/Settings/index.jsx:102
+msgid "Settings sections"
+msgstr "設定セクション"
+
+#: src/Admin/DashboardConfig.php:357
+#: app/admin/pages/Settings/sections.js:34
+msgid "Advanced Controls"
+msgstr "詳細コントロール"
+
+#: src/Admin/DashboardConfig.php:361
+#: app/admin/pages/Settings/sections.js:39
+msgid "Integrations"
+msgstr "連携"
+
+#: src/Admin/DashboardConfig.php:365
+#: app/admin/pages/Settings/sections.js:44
+msgid "Modules"
+msgstr "モジュール"
+
+#: src/Admin/DashboardConfig.php:372
+#: src/Admin/DashboardConfig.php:437
+msgid "Clean-up Data on Deletion"
+msgstr "削除時にデータを消去"
+
+#: src/Admin/DashboardConfig.php:373
+msgid "Completely remove all plugin data when the plugin is uninstalled."
+msgstr "プラグインのアンインストール時に、すべてのプラグインデータを完全に削除します。"
+
+#: src/Admin/DashboardConfig.php:377
+msgid "Clear Cache Timeout"
+msgstr "キャッシュのクリア間隔"
+
+#: src/Admin/DashboardConfig.php:378
+msgid "Sets the cache timeout in hours, defining how often cached resources are cleared."
+msgstr "キャッシュの有効期間を時間単位で設定し、キャッシュされたリソースをクリアする間隔を指定します。"
+
+#: src/Admin/DashboardConfig.php:379
+msgid "hours"
+msgstr "時間"
+
+#: src/Admin/DashboardConfig.php:383
+msgid "Enable Browser Caching"
+msgstr "ブラウザキャッシュを有効化"
+
+#: src/Admin/DashboardConfig.php:384
+msgid "Allow browsers to cache gallery assets for faster repeat visits. (Only affects plugin assets.)"
+msgstr "ブラウザにギャラリーのアセットをキャッシュさせ、再訪問時の表示を高速化します。(プラグインのアセットのみが対象です。)"
+
+#: src/Admin/DashboardConfig.php:388
+msgid "Clear Gallery Cache"
+msgstr "ギャラリーキャッシュをクリア"
+
+#: src/Admin/DashboardConfig.php:389
+msgid "Instantly clear all cached gallery data."
+msgstr "キャッシュされたすべてのギャラリーデータを即座にクリアします。"
+
+#: src/Admin/DashboardConfig.php:390
+msgid "Clear Cache"
+msgstr "キャッシュをクリア"
+
+#: src/Admin/DashboardConfig.php:394
+#: app/admin/pages/Settings/AdvancedControls.jsx:283
+msgid "Clearing…"
+msgstr "クリア中…"
+
+#: src/Admin/DashboardConfig.php:398
+msgid "Debug Performance"
+msgstr "パフォーマンスのデバッグ"
+
+#: src/Admin/DashboardConfig.php:399
+msgid "Display performance logs and loading information for troubleshooting."
+msgstr "トラブルシューティング用にパフォーマンスログと読み込み情報を表示します。"
+
+#: src/Admin/DashboardConfig.php:403
+msgid "Retina Images"
+msgstr "Retina 画像"
+
+#: src/Admin/DashboardConfig.php:404
+msgid "Deliver high-resolution images on Retina and HiDPI displays."
+msgstr "Retina および HiDPI ディスプレイで高解像度の画像を配信します。"
+
+#: src/Admin/DashboardConfig.php:408
+msgid "Live Chat Support"
+msgstr "ライブチャットサポート"
+
+#: src/Admin/DashboardConfig.php:409
+msgid "Show the live chat support widget on the plugin dashboard. When off, no chat script is loaded."
+msgstr "プラグインのダッシュボードにライブチャットサポートのウィジェットを表示します。オフの場合、チャットスクリプトは読み込まれません。"
+
+#: src/Admin/DashboardConfig.php:412
+#: app/admin/pages/Settings/AdvancedControls.jsx:309
+msgid "Reset to Default"
+msgstr "デフォルトにリセット"
+
+#: src/Admin/DashboardConfig.php:438
+#: app/admin/pages/Settings/AdvancedControls.jsx:248
+msgid "Deleting the plugin will permanently remove all ShapedGallery data, including galleries, settings and caches. Nothing is removed now, and this cannot be undone."
+msgstr "プラグインを削除すると、ギャラリー、設定、キャッシュを含むすべての ShapedGallery データが完全に削除されます。今は何も削除されませんが、この操作は元に戻せません。"
+
+#: src/Admin/DashboardConfig.php:439
+#: app/admin/pages/Settings/AdvancedControls.jsx:255
+msgid "Enable Clean-up"
+msgstr "クリーンアップを有効化"
+
+#: src/Admin/DashboardConfig.php:440
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:186
+#: app/admin/pages/ManageGalleries/index.jsx:601
+#: app/admin/pages/Settings/AdvancedControls.jsx:259
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:724
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: src/Admin/DashboardConfig.php:444
+msgid "Control Page Builder Addons"
+msgstr "ページビルダーアドオンの管理"
+
+#: src/Admin/DashboardConfig.php:445
+#: src/Admin/DashboardConfig.php:451
+msgid "Enable only the modules you need to keep your site fast and optimized."
+msgstr "必要なモジュールだけを有効にして、サイトを高速かつ最適な状態に保ちましょう。"
+
+#: src/Admin/DashboardConfig.php:446
+#: src/Admin/DashboardConfig.php:452
+msgid "Docs"
+msgstr "ドキュメント"
+
+#: src/Admin/DashboardConfig.php:450
+msgid "Manage Modules"
+msgstr "モジュールを管理"
+
+#: src/Admin/DashboardConfig.php:471
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:59
+msgid "Lightbox"
+msgstr "ライトボックス"
+
+#: src/Admin/DashboardConfig.php:472
+msgid "Display images in a beautiful lightbox with smooth navigation, zoom, and mobile-friendly touch gestures for everyone."
+msgstr "スムーズなナビゲーション、ズーム、モバイル対応のタッチ操作を備えた美しいライトボックスで、誰でも快適に画像を表示できます。"
+
+#: src/Admin/DashboardConfig.php:475
+msgid "Image Custom URL"
+msgstr "画像のカスタム URL"
+
+#: src/Admin/DashboardConfig.php:476
+msgid "Assign custom links to gallery images, directing visitors to products, pages, or external websites seamlessly."
+msgstr "ギャラリー画像にカスタムリンクを設定し、訪問者を商品、ページ、外部サイトへスムーズに誘導します。"
+
+#: src/Admin/DashboardConfig.php:479
+#: app/admin/pages/ManageGalleries/index.jsx:132
+msgid "Albums"
+msgstr "アルバム"
+
+#: src/Admin/DashboardConfig.php:480
+msgid "Group saved galleries into albums of cover tiles that open each gallery in place. Off hides albums from the editor, the dashboard and every page."
+msgstr "保存済みギャラリーをカバータイルのアルバムにまとめ、各ギャラリーをその場で開けるようにします。オフにすると、エディター、ダッシュボード、すべてのページでアルバムが非表示になります。"
+
+#: src/Admin/DashboardConfig.php:483
+msgid "Ready Patterns"
+msgstr "既製パターン"
+
+#: src/Admin/DashboardConfig.php:484
+msgid "Browse and insert ready-made gallery patterns straight from the block editor. Off removes the library button; patterns already inserted keep showing."
+msgstr "ブロックエディターから既製のギャラリーパターンを直接閲覧して挿入できます。オフにするとライブラリボタンが削除されます。挿入済みのパターンは引き続き表示されます。"
+
+#. translators: %s: module name, e.g. "Lightbox".
+#. translators: %s: module name, e.g. "Watermark".
+#: src/Admin/DashboardConfig.php:498
+#: src/Admin/DashboardConfig.php:558
+#, php-format
+msgid "%s documentation"
+msgstr "%s のドキュメント"
+
+#. translators: %s: module name, e.g. "Lightbox".
+#: src/Admin/DashboardConfig.php:503
+#, php-format
+msgid "%s settings"
+msgstr "%s の設定"
+
+#: src/Admin/DashboardConfig.php:537
+msgid "Watermark"
+msgstr "透かし"
+
+#: src/Admin/DashboardConfig.php:538
+msgid "Add customizable watermarks to gallery images to boost brand identity and prevent unauthorized use."
+msgstr "ギャラリー画像にカスタマイズ可能な透かしを追加し、ブランドの認知度を高めつつ無断使用を防ぎます。"
+
+#: src/Admin/DashboardConfig.php:541
+msgid "Image Protection"
+msgstr "画像保護"
+
+#: src/Admin/DashboardConfig.php:542
+msgid "Secure images with right-click blocks, drag prevention."
+msgstr "右クリックのブロックやドラッグ防止で画像を保護します。"
+
+#: src/Admin/DashboardConfig.php:545
+msgid "Lazy Load"
+msgstr "遅延読み込み"
+
+#: src/Admin/DashboardConfig.php:546
+msgid "Load images only when needed to boost page speed and create smoother browsing experiences."
+msgstr "必要なときにだけ画像を読み込み、ページ速度を向上させてよりスムーズな閲覧体験を実現します。"
+
+#: src/Admin/DashboardConfig.php:566
+msgid "Unlock Powerful Features with Pro!"
+msgstr "Pro で強力な機能を利用しましょう！"
+
+#: src/Admin/DashboardConfig.php:567
+msgid "Protect your work and brand every image with the Pro modules."
+msgstr "Pro モジュールで作品を守り、すべての画像にブランドを入れましょう。"
+
+#: src/Admin/DashboardConfig.php:568
+#: app/components/pro/ProBadge.jsx:39
+msgid "PRO"
+msgstr "PRO"
+
+#: src/Admin/DashboardConfig.php:569
+#: src/Admin/Menu.php:141
+#: src/Admin/Menu.php:142
+#: app/components/pro/features.js:398
+#: app/components/pro/ProCardBadge.jsx:48
+#: app/components/pro/ProNotice.jsx:164
+#: app/ready-patterns/PreviewDrawer.jsx:471
+msgid "Upgrade to Pro"
+msgstr "Pro にアップグレード"
+
+#: src/Admin/DashboardConfig.php:602
+#: app/admin/pages/Settings/modulePanels/ModulePanel.jsx:107
+#: app/admin/pages/Settings/SettingsActions.jsx:55
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:727
+msgid "Save Changes"
+msgstr "変更を保存"
+
+#: src/Admin/DashboardConfig.php:603
+#: app/admin/pages/Settings/modulePanels/ModulePanel.jsx:97
+#: app/admin/pages/Settings/SettingsActions.jsx:64
+msgid "Reset Changes"
+msgstr "変更をリセット"
+
+#: src/Admin/DashboardConfig.php:606
+msgid "General Setting"
+msgstr "一般設定"
+
+#: src/Admin/DashboardConfig.php:610
+msgid "Close When Click Outside"
+msgstr "外側のクリックで閉じる"
+
+#: src/Admin/DashboardConfig.php:614
+msgid "Item Counter"
+msgstr "アイテムカウンター"
+
+#: src/Admin/DashboardConfig.php:615
+msgid "Show the position of the current image, for example 3 / 12."
+msgstr "現在の画像の位置を表示します (例: 3 / 12)。"
+
+#: src/Admin/DashboardConfig.php:621
+#: app/components/pro/ProNotice.jsx:122
+#: app/components/pro/ProPanel.jsx:30
+msgid "Unlock Pro Features!"
+msgstr "Pro 機能を利用しましょう！"
+
+#: src/Admin/DashboardConfig.php:622
+msgid "Get 20+ lightbox options with ShapedGallery Pro, including:"
+msgstr "ShapedGallery Pro なら 20 以上のライトボックスオプションを利用できます。主な機能:"
+
+#: src/Admin/DashboardConfig.php:624
+msgid "Light & Dark Themes"
+msgstr "ライトテーマとダークテーマ"
+
+#: src/Admin/DashboardConfig.php:625
+msgid "Slider AutoPlay & Loop"
+msgstr "スライダーの自動再生とループ"
+
+#: src/Admin/DashboardConfig.php:626
+msgid "Transition Effects"
+msgstr "切り替え効果"
+
+#: src/Admin/DashboardConfig.php:627
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:150
+msgid "Image Title & Caption"
+msgstr "画像のタイトルとキャプション"
+
+#: src/Admin/DashboardConfig.php:628
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:151
+msgid "Lightbox Toolbar (zoom, share, download)"
+msgstr "ライトボックスツールバー (ズーム、共有、ダウンロード)"
+
+#: src/Admin/DashboardConfig.php:629
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:152
+msgid "Thumbnail Navigation"
+msgstr "サムネイルナビゲーション"
+
+#: src/Admin/DashboardConfig.php:630
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:285
+msgid "Right Click Protection"
+msgstr "右クリック保護"
+
+#. translators: 1: plugin name. 2: page builder name, e.g. "Elementor".
+#: src/Admin/DashboardConfig.php:672
+#, php-format
+msgid "It allows using %1$s galleries in %2$s via the gallery shortcode."
+msgstr "ギャラリーのショートコードを使って、%2$s で %1$s のギャラリーを使用できます。"
+
+#. translators: %s: page builder name, e.g. "Elementor".
+#: src/Admin/DashboardConfig.php:681
+#, php-format
+msgid "%s integration documentation"
+msgstr "%s 連携のドキュメント"
+
+#. translators: Keep the <strong> tags around the lead-in.
+#: src/Admin/DashboardConfig.php:855
+msgid "<strong>Exclusive early-bird</strong> Pro access is open"
+msgstr "<strong>限定の早期割引</strong>で Pro を利用できます"
+
+#: src/Admin/DashboardConfig.php:1005
+#: app/admin/pages/GettingStarted/index.jsx:41
+msgid "Build Beautiful Galleries in Minutes"
+msgstr "美しいギャラリーを数分で作成"
+
+#. translators: %s: plugin name.
+#: src/Admin/DashboardConfig.php:1008
+#, php-format
+msgid "Add the %s block to any page, drop in your images, and pick a layout — no shortcode needed."
+msgstr "%s ブロックを任意のページに追加し、画像を入れてレイアウトを選ぶだけ。ショートコードは不要です。"
+
+#: src/Admin/DashboardConfig.php:1011
+#: app/admin/pages/GettingStarted/index.jsx:54
+msgid "Create New Gallery"
+msgstr "新しいギャラリーを作成"
+
+#: src/Admin/DashboardConfig.php:1013
+#: app/admin/pages/GettingStarted/index.jsx:66
+msgid "Use Ready Patterns"
+msgstr "既製パターンを使う"
+
+#: src/Admin/DashboardConfig.php:1022
+msgid "A grid of sample gallery photos"
+msgstr "サンプルギャラリー写真のグリッド"
+
+#. translators: %s: the team name. <heart/> is a heart glyph and <link>…</link> links the name to the team page; keep both tags.
+#: src/Admin/DashboardConfig.php:1045
+#, php-format
+msgid "Made with <heart/> by the <link>%s</link>"
+msgstr "<link>%s</link> が <heart/> を込めて制作"
+
+#: src/Admin/DashboardConfig.php:1046
+msgid "ShapedPlugin LLC Team"
+msgstr "ShapedPlugin LLC チーム"
+
+#: src/Admin/DashboardConfig.php:1049
+msgid "Get Connected with"
+msgstr "SNS でつながる:"
+
+#: src/Admin/DashboardConfig.php:1108
+msgid "Help Center"
+msgstr "ヘルプセンター"
+
+#: src/Admin/DashboardConfig.php:1112
+msgid "What's New"
+msgstr "新着情報"
+
+#: src/Admin/DashboardConfig.php:1117
+#: app/blocks/gallery/album/ReferenceInfo.jsx:140
+#: app/blocks/gallery/panels/GalleryInfo.jsx:92
+msgid "Documentation"
+msgstr "ドキュメント"
+
+#: src/Admin/DashboardConfig.php:1122
+msgid "Technical Support"
+msgstr "テクニカルサポート"
+
+#: src/Admin/DashboardConfig.php:1127
+msgid "Video Tutorials"
+msgstr "動画チュートリアル"
+
+#: src/Admin/DashboardConfig.php:1132
+msgid "Request a Feature"
+msgstr "機能をリクエスト"
+
+#: src/Admin/DashboardConfig.php:1137
+msgid "Blog: Latest News"
+msgstr "ブログ: 最新ニュース"
+
+#: src/Admin/DashboardConfig.php:1142
+msgid "Join Community"
+msgstr "コミュニティに参加"
+
+#. translators: %s: plugin name. <mark>…</mark> is drawn in the accent colour; keep the tags.
+#: src/Admin/DashboardConfig.php:1171
+#, php-format
+msgid "Beautiful Gallery Showcase Solution for WordPress by <mark>%s Team</mark>"
+msgstr "<mark>%s チーム</mark>が提供する、WordPress 向けの美しいギャラリー表示ソリューション"
+
+#. translators: %s: plugin name.
+#: src/Admin/DashboardConfig.php:1186
+#, php-format
+msgid "Explore %s"
+msgstr "%s を見る"
+
+#: src/Admin/DashboardConfig.php:1192
+msgid "More About Us"
+msgstr "私たちについて詳しく"
+
+#: src/Admin/DashboardConfig.php:1203
+msgid "The ShapedPlugin LLC team"
+msgstr "ShapedPlugin LLC チーム"
+
+#. translators: %s: plugin name.
+#: src/Admin/DashboardConfig.php:1206
+#, php-format
+msgid "The Creative Minds Behind the %s Plugin"
+msgstr "%s プラグインを支えるクリエイティブなメンバー"
+
+#: src/Admin/DashboardConfig.php:1210
+msgid "Your Website Deserves More Than Typical - Go Premium Today!"
+msgstr "あなたのサイトに、ありきたり以上のものを。今すぐプレミアムへ！"
+
+#: src/Admin/DashboardConfig.php:1211
+msgid "Unlock powerful plugins built to boost performance, elevate design, and grow your business."
+msgstr "パフォーマンスを高め、デザインを洗練させ、ビジネスを成長させる強力なプラグインを利用しましょう。"
+
+#: src/Admin/DashboardConfig.php:1232
+msgid "WP Carousel"
+msgstr "WP Carousel"
+
+#: src/Admin/DashboardConfig.php:1233
+msgid "The most powerful and user-friendly multi-purpose carousel, slider, & gallery plugin for WordPress."
+msgstr "WordPress 向けの最も強力で使いやすい多目的カルーセル、スライダー、ギャラリープラグイン。"
+
+#: src/Admin/DashboardConfig.php:1239
+msgid "Easy Accordion"
+msgstr "Easy Accordion"
+
+#: src/Admin/DashboardConfig.php:1240
+msgid "Minimize customer support by offering comprehensive FAQs and increasing conversions."
+msgstr "充実した FAQ を提供してカスタマーサポートの負担を減らし、コンバージョンを高めます。"
+
+#: src/Admin/DashboardConfig.php:1246
+msgid "Real Testimonials"
+msgstr "Real Testimonials"
+
+#: src/Admin/DashboardConfig.php:1247
+msgid "Simply collect, manage, and display testimonials on your website and boost conversions."
+msgstr "お客様の声を簡単に収集・管理してサイトに表示し、コンバージョンを高めます。"
+
+#: src/Admin/DashboardConfig.php:1253
+msgid "Smart Post"
+msgstr "Smart Post"
+
+#: src/Admin/DashboardConfig.php:1254
+msgid "Filter and display posts (any post types), pages, taxonomy, custom taxonomy, and custom field, in beautiful layouts."
+msgstr "投稿 (あらゆる投稿タイプ)、固定ページ、タクソノミー、カスタムタクソノミー、カスタムフィールドを絞り込み、美しいレイアウトで表示します。"
+
+#: src/Admin/DashboardConfig.php:1260
+msgid "Smart Team"
+msgstr "Smart Team"
+
+#: src/Admin/DashboardConfig.php:1261
+msgid "Simply collect, manage, and display your team members on your website."
+msgstr "チームメンバーを簡単に収集・管理してサイトに表示します。"
+
+#: src/Admin/DashboardConfig.php:1267
+msgid "Location Weather"
+msgstr "Location Weather"
+
+#: src/Admin/DashboardConfig.php:1268
+msgid "Add customizable, real-time weather forecasts with multi-day views and current conditions to your WordPress site."
+msgstr "カスタマイズ可能なリアルタイムの天気予報を、複数日の表示や現在の天気とともに WordPress サイトに追加します。"
+
+#: src/Admin/DashboardConfig.php:1274
+msgid "Smart Tabs"
+msgstr "Smart Tabs"
+
+#: src/Admin/DashboardConfig.php:1275
+msgid "Best WooCommerce custom product tabs & WordPress tabs builder plugin to create responsive tabs."
+msgstr "レスポンシブなタブを作成できる、WooCommerce のカスタム商品タブと WordPress タブビルダーの最適なプラグイン。"
+
+#: src/Admin/DashboardConfig.php:1281
+msgid "Reno Product Gallery"
+msgstr "Reno Product Gallery"
+
+#: src/Admin/DashboardConfig.php:1282
+msgid "Product gallery slider and additional variation images gallery for WooCommerce and boost your sales."
+msgstr "WooCommerce 向けの商品ギャラリースライダーと追加のバリエーション画像ギャラリーで売上を伸ばします。"
+
+#: src/Admin/DashboardConfig.php:1288
+msgid "Reno Product Slider"
+msgstr "Reno Product Slider"
+
+#: src/Admin/DashboardConfig.php:1289
+msgid "Boost sales by interactive product Slider, Grid, and Table in your WooCommerce website or store."
+msgstr "インタラクティブな商品スライダー、グリッド、テーブルで WooCommerce サイトやストアの売上を伸ばします。"
+
+#: src/Admin/DashboardConfig.php:1295
+msgid "Reno Product Category"
+msgstr "Reno Product Category"
+
+#: src/Admin/DashboardConfig.php:1296
+msgid "Display by filtering the list of categories aesthetically and boosting sales."
+msgstr "カテゴリーの一覧を絞り込んで美しく表示し、売上を伸ばします。"
+
+#: src/Admin/DashboardConfig.php:1301
+msgid "Smart Swatch"
+msgstr "Smart Swatch"
+
+#: src/Admin/DashboardConfig.php:1302
+msgid "Smart Swatches is a best product variation swatches for WooCommerce to boost your store sales."
+msgstr "Smart Swatches は、ストアの売上を伸ばす WooCommerce 向けの最適な商品バリエーションスウォッチです。"
+
+#: src/Admin/DashboardConfig.php:1308
+msgid "Styble"
+msgstr "Styble"
+
+#: src/Admin/DashboardConfig.php:1309
+msgid "Enhance web design with fast, modern Gutenberg blocks like accordions, buttons, info boxes, and tabs—no coding needed."
+msgstr "アコーディオン、ボタン、インフォボックス、タブなどの高速でモダンな Gutenberg ブロックで、コーディング不要で Web デザインを強化します。"
+
+#: src/Admin/DashboardConfig.php:1346
+msgid "Support"
+msgstr "サポート"
+
+#: src/Admin/DashboardConfig.php:1347
+msgid "Chat with support"
+msgstr "サポートとチャット"
+
+#. translators: %s: gallery shortcode, e.g. [shaped_gallery id="12"].
+#: src/Admin/GalleryEditor.php:549
+#, php-format
+msgid "Gallery saved. Use %s to place it anywhere."
+msgstr "ギャラリーを保存しました。%s を使ってどこにでも配置できます。"
+
+#: src/Admin/GalleryEditor.php:552
+#: src/Admin/GalleryEditor.php:562
+#: src/Core/PostType.php:231
+msgid "Gallery saved."
+msgstr "ギャラリーを保存しました。"
+
+#: src/Admin/GalleryEditor.php:557
+msgid "Custom field updated."
+msgstr "カスタムフィールドを更新しました。"
+
+#: src/Admin/GalleryEditor.php:558
+msgid "Custom field deleted."
+msgstr "カスタムフィールドを削除しました。"
+
+#: src/Admin/GalleryEditor.php:559
+#: src/Core/PostType.php:235
+msgid "Gallery updated."
+msgstr "ギャラリーを更新しました。"
+
+#: src/Admin/GalleryEditor.php:560
+msgid "Gallery restored to revision."
+msgstr "ギャラリーをリビジョンに復元しました。"
+
+#: src/Admin/GalleryEditor.php:563
+msgid "Gallery submitted."
+msgstr "ギャラリーを送信しました。"
+
+#: src/Admin/GalleryEditor.php:564
+#: src/Core/PostType.php:233
+msgid "Gallery scheduled."
+msgstr "ギャラリーを予約しました。"
+
+#: src/Admin/GalleryEditor.php:565
+msgid "Gallery draft updated."
+msgstr "ギャラリーの下書きを更新しました。"
+
+#: src/Blocks/BlocksInit.php:174
+msgid "Loading more images…"
+msgstr "さらに画像を読み込み中…"
+
+#: src/Blocks/BlocksInit.php:175
+msgid "More images loaded."
+msgstr "さらに画像を読み込みました。"
+
+#: src/Blocks/BlocksInit.php:176
+msgid "Could not load more images. Please try again."
+msgstr "これ以上画像を読み込めませんでした。もう一度お試しください。"
+
+#: src/Blocks/BlocksInit.php:186
+msgid "Image lightbox"
+msgstr "画像ライトボックス"
+
+#: src/Blocks/BlocksInit.php:187
+#: app/blocks/gallery/album/TileToolbar.jsx:67
+#: app/components/modal/index.jsx:172
+msgid "Close"
+msgstr "閉じる"
+
+#: src/Blocks/BlocksInit.php:188
+msgid "Previous image"
+msgstr "前の画像"
+
+#: src/Blocks/BlocksInit.php:189
+msgid "Next image"
+msgstr "次の画像"
+
+#: src/Blocks/BlocksInit.php:190
+msgid "This image could not be loaded."
+msgstr "この画像を読み込めませんでした。"
+
+#. translators: 1: current image number, 2: total number of images.
+#: src/Blocks/BlocksInit.php:192
+#, php-format
+msgid "%1$d / %2$d"
+msgstr "%1$d / %2$d"
+
+#: src/Blocks/BlocksInit.php:198
+msgid "Video player"
+msgstr "動画プレーヤー"
+
+#: src/Blocks/BlocksInit.php:199
+msgid "Close video"
+msgstr "動画を閉じる"
+
+#: src/Blocks/ProOnlyBlocks.php:131
+#: src/Blocks/ProOnlyBlocks.php:139
+msgid "This album is password protected"
+msgstr "このアルバムはパスワードで保護されています"
+
+#: src/Blocks/ProOnlyBlocks.php:132
+msgid "Password-protected albums are a ShapedGallery Pro feature, so visitors see nothing in its place. Set the album’s Visibility to Public or Private, or activate ShapedGallery Pro. Only people who can edit this site see this message."
+msgstr "パスワード保護されたアルバムは ShapedGallery Pro の機能のため、訪問者にはこの場所に何も表示されません。アルバムの表示設定を「公開」または「非公開」にするか、ShapedGallery Pro を有効化してください。このメッセージはサイトを編集できるユーザーにのみ表示されます。"
+
+#: src/Blocks/ProOnlyBlocks.php:135
+#: app/blocks/gallery/album/AlbumsOff.jsx:46
+msgid "Albums are switched off"
+msgstr "アルバムはオフになっています"
+
+#: src/Blocks/ProOnlyBlocks.php:136
+msgid "This album is hidden because the Albums module is off, so visitors see nothing in its place. Turn it back on in ShapedGallery → Settings → Modules. Only people who can edit this site see this message."
+msgstr "アルバムモジュールがオフのため、このアルバムは非表示になっており、訪問者にはこの場所に何も表示されません。ShapedGallery → 設定 → モジュールで再度オンにしてください。このメッセージはサイトを編集できるユーザーにのみ表示されます。"
+
+#: src/Blocks/ProOnlyBlocks.php:140
+msgid "This album has a WordPress post password, and password-protected albums are a ShapedGallery Pro feature, so visitors see nothing in its place. Remove the password, or activate ShapedGallery Pro. Only people who can edit this site see this message."
+msgstr "このアルバムには WordPress の投稿パスワードが設定されていますが、パスワード保護されたアルバムは ShapedGallery Pro の機能のため、訪問者にはこの場所に何も表示されません。パスワードを削除するか、ShapedGallery Pro を有効化してください。このメッセージはサイトを編集できるユーザーにのみ表示されます。"
+
+#: src/Blocks/ProOnlyBlocks.php:143
+msgid "This album needs ShapedGallery Pro"
+msgstr "このアルバムには ShapedGallery Pro が必要です"
+
+#: src/Blocks/ProOnlyBlocks.php:144
+msgid "It uses a ShapedGallery Pro feature this version cannot show, so visitors see nothing in its place. Only people who can edit this site see this message."
+msgstr "このバージョンでは表示できない ShapedGallery Pro の機能を使用しているため、訪問者にはこの場所に何も表示されません。このメッセージはサイトを編集できるユーザーにのみ表示されます。"
+
+#. translators: %s: the page title.
+#: src/Core/AlbumNaming.php:137
+#: app/blocks/gallery/album/AlbumSetup.jsx:75
+#, php-format,js-format
+msgid "%s album"
+msgstr "%s アルバム"
+
+#: src/Core/AlbumNaming.php:171
+#: src/Patterns/AlbumImport.php:115
+#: src/Rest/GalleryController.php:1568
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:177
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:208
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:171
+#: app/blocks/gallery/album/AlbumPicker.jsx:73
+#: app/blocks/gallery/album/AlbumSetup.jsx:76
+#: app/blocks/gallery/album/CopyChoice.jsx:44
+#: app/blocks/gallery/album/EditAlbumModal.jsx:319
+#: app/blocks/gallery/album/ReferenceEdit.jsx:217
+#: app/blocks/gallery/panels/AlbumSettings.jsx:50
+msgid "Untitled Album"
+msgstr "無題のアルバム"
+
+#: src/Core/GalleryTrash.php:104
+msgid "It is already in the Trash."
+msgstr "すでにゴミ箱にあります。"
+
+#: src/Core/GalleryTrash.php:126
+msgid "It is not in the Trash."
+msgstr "ゴミ箱にありません。"
+
+#: src/Core/GalleryTrash.php:197
+msgid "That could not be done. Please try again."
+msgstr "操作を完了できませんでした。もう一度お試しください。"
+
+#: src/Core/PostType.php:152
+msgid "Sorry, you are not allowed to browse galleries."
+msgstr "ギャラリーを閲覧する権限がありません。"
+
+#: src/Core/PostType.php:215
+msgctxt "post type general name"
+msgid "Photo Galleries"
+msgstr "フォトギャラリー"
+
+#: src/Core/PostType.php:216
+msgctxt "post type singular name"
+msgid "ShapedGallery"
+msgstr "ShapedGallery"
+
+#: src/Core/PostType.php:218
+#: src/Providers/GalleriesProvider.php:75
+msgid "Saved Galleries"
+msgstr "保存済みギャラリー"
+
+#: src/Core/PostType.php:221
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:465
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:851
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:914
+#: app/blocks/gallery/album/EditAlbumModal.jsx:260
+#: app/blocks/gallery/album/ReferenceEdit.jsx:386
+#: app/blocks/gallery/album/TileToolbar.jsx:84
+#: app/blocks/gallery/edit.jsx:229
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:120
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:131
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:36
+#: app/media-manager/MediaModal.jsx:317
+#: app/media-manager/MediaSidebar.jsx:24
+msgid "Edit Gallery"
+msgstr "ギャラリーを編集"
+
+#: src/Core/PostType.php:222
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:658
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:854
+msgid "New Gallery"
+msgstr "新規ギャラリー"
+
+#: src/Core/PostType.php:223
+msgid "View Gallery"
+msgstr "ギャラリーを表示"
+
+#: src/Core/PostType.php:224
+msgid "Search Galleries"
+msgstr "ギャラリーを検索"
+
+#: src/Core/PostType.php:225
+msgid "No galleries found."
+msgstr "ギャラリーが見つかりませんでした。"
+
+#: src/Core/PostType.php:226
+msgid "No galleries found in Trash."
+msgstr "ゴミ箱にギャラリーは見つかりませんでした。"
+
+#: src/Core/PostType.php:232
+msgid "Gallery saved privately."
+msgstr "ギャラリーを非公開で保存しました。"
+
+#: src/Core/PostType.php:234
+msgid "Gallery reverted to draft."
+msgstr "ギャラリーを下書きに戻しました。"
+
+#: src/Core/PostType.php:236
+msgid "Gallery moved to the Trash."
+msgstr "ギャラリーをゴミ箱へ移動しました。"
+
+#: src/Core/ProFeatures.php:286
+msgid "This feature needs ShapedGallery Pro."
+msgstr "この機能には ShapedGallery Pro が必要です。"
+
+#. translators: %s: album title.
+#. translators: %s: post type name, e.g. "Page".
+#: src/Frontend/AlbumView.php:262
+#: app/blocks/gallery/album/ReturnBar.jsx:41
+#, php-format,js-format
+msgid "Back to %s"
+msgstr "%s に戻る"
+
+#: src/Frontend/AlbumView.php:263
+msgid "Back to album"
+msgstr "アルバムに戻る"
+
+#: src/Frontend/AlbumView.php:267
+#: src/Patterns/AlbumImport.php:93
+#: src/Providers/GalleriesProvider.php:295
+#: src/Rest/GalleryController.php:1680
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:496
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:559
+#: app/blocks/gallery/album/entries.js:330
+msgid "Untitled Gallery"
+msgstr "無題のギャラリー"
+
+#. translators: %s: number of items in the gallery.
+#: src/Frontend/AlbumView.php:280
+#: src/Providers/GalleriesProvider.php:312
+#: app/blocks/gallery/album/entries.js:438
+#, php-format,js-format
+msgid "%s photo"
+msgid_plural "%s photos"
+msgstr[0] "%s 枚の写真"
+
+#: src/Frontend/AlbumView.php:308
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:99
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:107
+#: app/blocks/gallery/album/AlbumCanvas.jsx:44
+#: app/blocks/gallery/album/AlbumSetup.jsx:92
+#: app/blocks/gallery/index.js:129
+#: app/ready-patterns/Library.jsx:326
+msgid "Album"
+msgstr "アルバム"
+
+#: src/Frontend/GalleryPassword.php:1136
+msgid "This gallery is password protected. Enter the password to view it."
+msgstr "このギャラリーはパスワードで保護されています。表示するにはパスワードを入力してください。"
+
+#: src/Frontend/GalleryPassword.php:1142
+msgid "That password was not correct. Please try again."
+msgstr "パスワードが正しくありません。もう一度お試しください。"
+
+#: src/Frontend/GalleryPassword.php:1155
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:108
+msgid "Password"
+msgstr "パスワード"
+
+#: src/Frontend/GalleryPassword.php:1166
+msgid "Submit"
+msgstr "送信"
+
+#: src/Includes/Functions.php:31
+msgid "Automatic Justified"
+msgstr "自動ジャスティファイ"
+
+#: src/Includes/Functions.php:32
+#: app/picker/layouts.data.js:41
+msgid "Grid"
+msgstr "グリッド"
+
+#: src/Includes/Functions.php:33
+#: app/picker/layouts.data.js:46
+msgid "Masonry"
+msgstr "メイソンリー"
+
+#: src/Integrations/BeaverGalleryModule.php:36
+#: src/Integrations/WPBakeryIntegration.php:92
+msgid "Display a saved ShapedGallery."
+msgstr "保存済みの ShapedGallery を表示します。"
+
+#: src/Integrations/BeaverIntegration.php:73
+#: app/components/tabControls/index.jsx:49
+msgid "General"
+msgstr "一般"
+
+#: src/Integrations/BeaverIntegration.php:76
+#: src/Integrations/DiviGalleryModule.php:73
+#: src/Integrations/ElementorGalleryWidget.php:120
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:99
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:103
+#: app/blocks/gallery/edit.jsx:167
+#: app/blocks/gallery/index.js:61
+#: app/ready-patterns/Library.jsx:318
+msgid "Gallery"
+msgstr "ギャラリー"
+
+#: src/Integrations/BeaverIntegration.php:80
+#: src/Integrations/BricksGalleryElement.php:66
+#: src/Integrations/DiviGalleryModule.php:89
+#: src/Integrations/ElementorGalleryWidget.php:128
+#: src/Integrations/OxygenGalleryElement.php:74
+#: src/Integrations/WPBakeryIntegration.php:98
+msgid "Select Gallery"
+msgstr "ギャラリーを選択"
+
+#: src/Integrations/BeaverIntegration.php:82
+#: src/Integrations/BricksGalleryElement.php:68
+#: src/Integrations/DiviGalleryModule.php:92
+#: src/Integrations/ElementorGalleryWidget.php:132
+#: src/Integrations/OxygenGalleryElement.php:78
+#: src/Integrations/WPBakeryIntegration.php:103
+msgid "Select a gallery…"
+msgstr "ギャラリーを選択…"
+
+#: src/Integrations/BeaverIntegration.php:83
+#: src/Integrations/BricksGalleryElement.php:72
+#: src/Integrations/DiviGalleryModule.php:94
+#: src/Integrations/ElementorGalleryWidget.php:133
+#: src/Integrations/WPBakeryIntegration.php:105
+msgid "Galleries are created and styled in ShapedGallery. Every placement of a gallery shows the same gallery, so editing it updates them all."
+msgstr "ギャラリーは ShapedGallery で作成・スタイル設定します。ギャラリーはどこに配置しても同じものが表示されるため、編集するとすべての配置に反映されます。"
+
+#: src/Integrations/ElementorGalleryWidget.php:195
+msgid "Manage galleries"
+msgstr "ギャラリーを管理"
+
+#: src/Integrations/ElementorGalleryWidget.php:197
+msgid "Add new gallery"
+msgstr "ギャラリーを新規追加"
+
+#. translators: %d: gallery post id.
+#: src/Integrations/GalleryEmbed.php:157
+#, php-format
+msgid "Gallery #%d"
+msgstr "ギャラリー #%d"
+
+#. translators: 1: gallery title. 2: gallery post id.
+#: src/Integrations/GalleryEmbed.php:188
+#, php-format
+msgid "%1$s (#%2$d)"
+msgstr "%1$s (#%2$d)"
+
+#: src/Integrations/GalleryEmbed.php:211
+msgid "Select a gallery to display here."
+msgstr "ここに表示するギャラリーを選択してください。"
+
+#: src/Integrations/GalleryEmbed.php:222
+msgid "This gallery is empty, unavailable, or has been deleted."
+msgstr "このギャラリーは空か、利用できないか、削除されています。"
+
+#: src/Patterns/AlbumImport.php:82
+msgid "That album demo has no galleries to insert."
+msgstr "そのアルバムデモには挿入するギャラリーがありません。"
+
+#: src/Patterns/AlbumImport.php:160
+msgid "The album could not be saved on this site."
+msgstr "このサイトにアルバムを保存できませんでした。"
+
+#: src/Patterns/PatternLibrary.php:417
+msgid "A pattern id is required."
+msgstr "パターン ID が必要です。"
+
+#: src/Patterns/PatternLibrary.php:441
+msgid "That pattern could not be checked. Refresh the library and try again."
+msgstr "そのパターンを確認できませんでした。ライブラリを更新して、もう一度お試しください。"
+
+#: src/Patterns/PatternLibrary.php:451
+msgid "That pattern is not available in this version of ShapedGallery."
+msgstr "そのパターンはこのバージョンの ShapedGallery では利用できません。"
+
+#: src/Patterns/PatternLibrary.php:459
+msgid "That pattern is available in ShapedGallery Pro."
+msgstr "そのパターンは ShapedGallery Pro で利用できます。"
+
+#: src/Patterns/PatternLibrary.php:475
+msgid "That pattern could not be imported."
+msgstr "そのパターンをインポートできませんでした。"
+
+#: src/Patterns/PatternLibrary.php:499
+#: src/Patterns/PatternLibrary.php:561
+msgid "An album demo id is required."
+msgstr "アルバムデモの ID が必要です。"
+
+#: src/Patterns/PatternLibrary.php:523
+#: app/ready-patterns/useShowcases.js:155
+#: app/ready-patterns/useShowcases.js:174
+msgid "That album style could not be loaded."
+msgstr "そのアルバムスタイルを読み込めませんでした。"
+
+#: src/Patterns/PatternLibrary.php:613
+msgid "That album could not be loaded."
+msgstr "そのアルバムを読み込めませんでした。"
+
+#: src/Patterns/PatternLibrary.php:696
+msgid "That album demo could not be checked. Refresh the library and try again."
+msgstr "そのアルバムデモを確認できませんでした。ライブラリを更新して、もう一度お試しください。"
+
+#: src/Patterns/PatternLibrary.php:709
+msgid "That album demo is not available in this version of ShapedGallery."
+msgstr "そのアルバムデモはこのバージョンの ShapedGallery では利用できません。"
+
+#: src/Patterns/PatternLibrary.php:810
+msgid "That album demo is available in ShapedGallery Pro."
+msgstr "そのアルバムデモは ShapedGallery Pro で利用できます。"
+
+#: src/Patterns/PatternLibrary.php:1028
+msgid "The pattern library could not be reached. Please try again."
+msgstr "パターンライブラリに接続できませんでした。もう一度お試しください。"
+
+#. translators: %d: HTTP status code.
+#: src/Patterns/PatternLibrary.php:1039
+#, php-format
+msgid "The pattern library answered with an error (HTTP %d)."
+msgstr "パターンライブラリがエラーを返しました (HTTP %d)。"
+
+#: src/Patterns/PatternLibrary.php:1057
+msgid "The pattern library returned an unreadable response."
+msgstr "パターンライブラリから読み取れない応答が返されました。"
+
+#: src/Providers/GalleriesProvider.php:310
+#: app/blocks/gallery/album/entries.js:502
+#: app/blocks/gallery/album/useAlbumTiles.jsx:238
+msgid "Password protected"
+msgstr "パスワード保護"
+
+#: src/Providers/MediaLibraryProvider.php:34
+#: app/blocks/gallery/album/NewGalleryView.jsx:137
+#: app/media-manager/MediaModal.jsx:31
+msgid "Media Library"
+msgstr "メディアライブラリ"
+
+#: src/Providers/MediaLibraryProvider.php:41
+msgid "Add images and videos from your WordPress Media Library."
+msgstr "WordPress のメディアライブラリから画像や動画を追加します。"
+
+#: src/Render/LayoutRenderer.php:288
+#: app/blocks/gallery/PaginationPreview.jsx:37
+msgid "Gallery pagination"
+msgstr "ギャラリーのページ送り"
+
+#: src/Render/LayoutRenderer.php:292
+#: app/blocks/gallery/PaginationPreview.jsx:43
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:96
+msgid "Load More"
+msgstr "さらに読み込む"
+
+#: src/Render/LayoutRenderer.php:293
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:103
+msgid "No more images available"
+msgstr "これ以上画像はありません"
+
+#. translators: %s: video title.
+#: src/Render/LayoutRenderer.php:536
+#, php-format
+msgid "Play video: %s"
+msgstr "動画を再生: %s"
+
+#: src/Render/LayoutRenderer.php:537
+msgid "Play video"
+msgstr "動画を再生"
+
+#: src/Render/LayoutRenderer.php:668
+#: app/blocks/gallery/LockBadge.jsx:18
+msgctxt "badge on a password-protected gallery"
+msgid "Protected"
+msgstr "保護中"
+
+#: src/Rest/AlbumEdits.php:99
+msgid "Changes to the saved albums this post places, saved with it."
+msgstr "この投稿に配置された保存済みアルバムへの変更。投稿と一緒に保存されます。"
+
+#: src/Rest/AlbumEdits.php:167
+msgid "This page was saved, but an album on it was changed somewhere else after the page was opened, so saving it here would undo that change. The album was not saved. Reload the editor, then make your album changes again."
+msgstr "このページは保存されましたが、ページを開いた後に、ページ上のアルバムが別の場所で変更されていたため、ここで保存するとその変更が取り消されてしまいます。アルバムは保存されていません。エディターを再読み込みしてから、アルバムの変更をもう一度行ってください。"
+
+#: src/Rest/AlbumEdits.php:274
+#: src/Rest/GalleryController.php:101
+#: src/Rest/PatternController.php:123
+msgid "The Albums module is switched off."
+msgstr "アルバムモジュールはオフになっています。"
+
+#: src/Rest/AlbumEdits.php:283
+msgid "That album no longer exists."
+msgstr "そのアルバムはもう存在しません。"
+
+#: src/Rest/AlbumEdits.php:291
+msgid "You are not allowed to change this album."
+msgstr "このアルバムを変更する権限がありません。"
+
+#: src/Rest/AlbumHome.php:68
+msgid "The post this album was made on, the one page where its placement edits it (0: none)."
+msgstr "このアルバムが作成された投稿。配置からアルバムを編集できる唯一のページです (0: なし)。"
+
+#: src/Rest/GalleryController.php:512
+msgid "Media provider is not available."
+msgstr "メディアプロバイダーを利用できません。"
+
+#: src/Rest/GalleryController.php:559
+msgid "This gallery view is no longer available. Please reload the page."
+msgstr "このギャラリー表示はもう利用できません。ページを再読み込みしてください。"
+
+#: src/Rest/GalleryController.php:568
+msgid "Pagination is not enabled for this gallery."
+msgstr "このギャラリーではページ送りが有効になっていません。"
+
+#. translators: %s: number of cache entries cleared so far.
+#: src/Rest/GalleryController.php:653
+#, php-format
+msgid "Cleared %s cache entries so far…"
+msgstr "これまでに %s 件のキャッシュエントリーをクリアしました…"
+
+#: src/Rest/GalleryController.php:658
+#: app/admin/pages/Settings/AdvancedControls.jsx:285
+msgid "Gallery cache cleared."
+msgstr "ギャラリーキャッシュをクリアしました。"
+
+#: src/Rest/GalleryController.php:1203
+msgid "You are not allowed to delete this gallery."
+msgstr "このギャラリーを削除する権限がありません。"
+
+#: src/Rest/GalleryController.php:1269
+msgid "No galleries were selected."
+msgstr "ギャラリーが選択されていません。"
+
+#: src/Rest/GalleryController.php:1354
+msgid "Gallery not found."
+msgstr "ギャラリーが見つかりません。"
+
+#: src/Rest/GalleryController.php:1620
+msgid "Adding galleries to an existing album is not available in this version."
+msgstr "既存のアルバムへのギャラリーの追加は、このバージョンでは利用できません。"
+
+#: src/Rest/GalleryController.php:1651
+msgid "An album can only hold saved galleries that exist."
+msgstr "アルバムに追加できるのは、存在する保存済みギャラリーのみです。"
+
+#. translators: %s: source gallery title.
+#: src/Rest/GalleryController.php:1700
+#, php-format
+msgid "%s (Copy)"
+msgstr "%s (コピー)"
+
+#: src/Rest/PatternController.php:88
+msgid "The Ready Patterns module is switched off."
+msgstr "既製パターンモジュールはオフになっています。"
+
+#: src/Rest/PatternController.php:96
+msgid "You are not allowed to browse the pattern library."
+msgstr "パターンライブラリを閲覧する権限がありません。"
+
+#: src/Rest/PatternController.php:150
+msgid "Only administrators can add an album and its galleries to this site."
+msgstr "このサイトにアルバムとそのギャラリーを追加できるのは管理者のみです。"
+
+#: app/admin/components/ChangelogDrawer.jsx:135
+msgid "Latest Updates"
+msgstr "最新のアップデート"
+
+#: app/admin/components/ChangelogDrawer.jsx:142
+msgid "Loading the changelog…"
+msgstr "変更履歴を読み込み中…"
+
+#: app/admin/components/ChangelogDrawer.jsx:156
+msgid "The changelog could not be loaded right now."
+msgstr "現在、変更履歴を読み込めません。"
+
+#: app/admin/components/ChangelogDrawer.jsx:158
+msgid "Read it on WordPress.org"
+msgstr "WordPress.org で読む"
+
+#: app/admin/components/ExternalLink.jsx:47
+#: app/components/pro/ProNotice.jsx:71
+msgid "(opens in a new tab)"
+msgstr "(新しいタブで開く)"
+
+#. translators: %s: plugin version number, shown in the header pill as e.g. "v1.2.0".
+#: app/admin/components/HeaderBar.jsx:48
+#, js-format
+msgctxt "short version label"
+msgid "v%s"
+msgstr "v%s"
+
+#. translators: %s: plugin version number.
+#: app/admin/components/HeaderBar.jsx:55
+#, js-format
+msgid "Version %s — see what’s new"
+msgstr "バージョン %s — 新機能を見る"
+
+#. translators: %d: discount percentage for new customers, e.g. 75. Keep the <small> tags around "up to" and the <strong> tags around the discount.
+#: app/admin/components/OfferBar.jsx:62
+#, js-format
+msgid "<small>up to</small> <strong>%d%% off</strong> lifetime offer"
+msgstr "<small>最大</small> <strong>%d%% オフ</strong>の買い切りプラン特典"
+
+#: app/admin/components/OfferBar.jsx:70
+msgid "Get it now"
+msgstr "今すぐ入手"
+
+#. translators: %d: number of days.
+#: app/admin/pages/ManageGalleries/chips.js:28
+#, js-format
+msgid "Deleted permanently in %d day"
+msgid_plural "Deleted permanently in %d days"
+msgstr[0] "%d 日後に完全に削除されます"
+
+#: app/admin/pages/ManageGalleries/chips.js:31
+msgid "Deleted permanently today"
+msgstr "本日完全に削除されます"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:77
+#: app/blocks/gallery/album/AlbumSetup.jsx:83
+msgid "The album could not be created."
+msgstr "アルバムを作成できませんでした。"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:154
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:190
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:102
+msgid "Create Album"
+msgstr "アルバムを作成"
+
+#. translators: %d: number of selected galleries.
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:159
+#, js-format
+msgid "An album of the %d selected gallery, in the order listed."
+msgid_plural "An album of the %d selected galleries, in the order listed."
+msgstr[0] "選択した %d 件のギャラリーを、表示順で含むアルバム。"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:175
+#: app/blocks/gallery/panels/AlbumSettings.jsx:46
+msgid "Album name"
+msgstr "アルバム名"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:178
+msgid "You can rename it, reorder its galleries or add more later."
+msgstr "名前の変更、ギャラリーの並べ替えや追加は後からでもできます。"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:190
+msgid "Creating…"
+msgstr "作成中…"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:221
+msgid "Album Created"
+msgstr "アルバムを作成しました"
+
+#. translators: 1: album name, 2: number of galleries in it.
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:227
+#, js-format
+msgid "<name>%1$s</name> is ready with %2$d gallery."
+msgid_plural "<name>%1$s</name> is ready with %2$d galleries."
+msgstr[0] "<name>%1$s</name> を %2$d 件のギャラリーで作成しました。"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:248
+msgid "Album shortcode"
+msgstr "アルバムのショートコード"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:253
+msgid "Paste it into any page, post or widget."
+msgstr "任意のページ、投稿、ウィジェットに貼り付けてください。"
+
+#: app/admin/pages/ManageGalleries/CreateAlbum.jsx:262
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:843
+#: app/blocks/gallery/album/AlbumToolbar.jsx:63
+#: app/blocks/gallery/album/EditAlbumModal.jsx:331
+#: app/blocks/gallery/album/EditAlbumModal.jsx:337
+#: app/blocks/gallery/album/EditAlbumModal.jsx:339
+msgid "Edit Album"
+msgstr "アルバムを編集"
+
+#. translators: %s: title of the item being selected.
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:53
+#: app/media-manager/MediaCard.jsx:67
+#, js-format
+msgid "Select %s"
+msgstr "%s を選択"
+
+#. translators: %d: number of galleries in the album.
+#. translators: %d: number of selected galleries.
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:107
+#: app/admin/pages/ManageGalleries/selection.js:64
+#: app/blocks/gallery/album/AlbumPicker.jsx:77
+#: app/blocks/gallery/album/EditAlbumModal.jsx:358
+#, js-format
+msgid "%d gallery"
+msgid_plural "%d galleries"
+msgstr[0] "%d 件のギャラリー"
+
+#. translators: %d: number of images in the gallery.
+#. translators: %d: number of photos in a gallery.
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:112
+#: app/blocks/gallery/album/DetailsPanel.jsx:31
+#, js-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d 件のアイテム"
+
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:132
+msgid "Not shown while in the Trash"
+msgstr "ゴミ箱にある間は表示されません"
+
+#. translators: %s: gallery title.
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:139
+#, js-format
+msgid "Shortcode for %s"
+msgstr "%s のショートコード"
+
+#: app/admin/pages/ManageGalleries/GalleryRow.jsx:150
+msgid "Trashed"
+msgstr "ゴミ箱内"
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:85
+msgid "The Trash is empty."
+msgstr "ゴミ箱は空です。"
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:87
+msgid "Galleries and albums you move to the Trash wait here until they are restored or deleted permanently."
+msgstr "ゴミ箱に移動したギャラリーやアルバムは、復元するか完全に削除するまでここに保管されます。"
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:156
+msgid "Galleries pagination"
+msgstr "ギャラリーのページ送り"
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:163
+msgid "Previous"
+msgstr "前へ"
+
+#. translators: 1: current page, 2: total pages, 3: total galleries.
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:168
+#, js-format
+msgid "Page %1$d of %2$d (%3$d galleries)"
+msgstr "%1$d / %2$d ページ (%3$d 件のギャラリー)"
+
+#: app/admin/pages/ManageGalleries/GalleryTable.jsx:180
+#: app/ready-patterns/PreviewDrawer.jsx:582
+msgid "Next"
+msgstr "次へ"
+
+#: app/admin/pages/ManageGalleries/index.jsx:128
+#: app/blocks/gallery/album/SourceFilter.jsx:36
+#: app/ready-patterns/Sidebar.jsx:116
+msgid "All"
+msgstr "すべて"
+
+#: app/admin/pages/ManageGalleries/index.jsx:155
+msgid "That action could not be completed."
+msgstr "その操作を完了できませんでした。"
+
+#. translators: %s: gallery or album title.
+#: app/admin/pages/ManageGalleries/index.jsx:191
+#, js-format
+msgid "“%s” restored."
+msgstr "「%s」を復元しました。"
+
+#. translators: %d: number of items restored.
+#: app/admin/pages/ManageGalleries/index.jsx:196
+#, js-format
+msgid "%d item restored."
+msgid_plural "%d items restored."
+msgstr[0] "%d 件のアイテムを復元しました。"
+
+#. translators: %s: gallery or album title.
+#: app/admin/pages/ManageGalleries/index.jsx:223
+#, js-format
+msgid "“%s” moved to the Trash."
+msgstr "「%s」をゴミ箱へ移動しました。"
+
+#. translators: %d: number of items.
+#: app/admin/pages/ManageGalleries/index.jsx:228
+#, js-format
+msgid "%d item moved to the Trash."
+msgid_plural "%d items moved to the Trash."
+msgstr[0] "%d 件のアイテムをゴミ箱へ移動しました。"
+
+#: app/admin/pages/ManageGalleries/index.jsx:231
+#: app/blocks/gallery/album/ReferenceEdit.jsx:243
+#: app/blocks/gallery/album/useAlbumTiles.jsx:202
+msgid "Undo"
+msgstr "元に戻す"
+
+#: app/admin/pages/ManageGalleries/index.jsx:284
+msgid "Delete Album"
+msgstr "アルバムを削除"
+
+#: app/admin/pages/ManageGalleries/index.jsx:288
+msgid "Permanently delete this album? It will stop showing everywhere it is placed. Its galleries are not deleted. This cannot be undone."
+msgstr "このアルバムを完全に削除しますか？配置されているすべての場所で表示されなくなります。含まれるギャラリーは削除されません。この操作は取り消せません。"
+
+#: app/admin/pages/ManageGalleries/index.jsx:312
+#: app/admin/pages/ManageGalleries/index.jsx:610
+#: app/admin/pages/ManageGalleries/TrashBar.jsx:61
+msgid "Empty Trash"
+msgstr "ゴミ箱を空にする"
+
+#. translators: %d: number of items in the Trash.
+#: app/admin/pages/ManageGalleries/index.jsx:315
+#, js-format
+msgid "Permanently delete the %d item in the Trash? This cannot be undone."
+msgid_plural "Permanently delete all %d items in the Trash? This cannot be undone."
+msgstr[0] "ゴミ箱にある %d 件のアイテムをすべて完全に削除しますか？この操作は取り消せません。"
+
+#. translators: %d: number of items deleted.
+#: app/admin/pages/ManageGalleries/index.jsx:400
+#: app/admin/pages/ManageGalleries/index.jsx:424
+#, js-format
+msgid "%d item deleted permanently."
+msgid_plural "%d items deleted permanently."
+msgstr[0] "%d 件のアイテムを完全に削除しました。"
+
+#. translators: 1: "2 galleries", 2: "1 album".
+#: app/admin/pages/ManageGalleries/selection.js:62
+#, js-format
+msgid "%1$s, %2$s selected"
+msgstr "%1$s、%2$s を選択中"
+
+#. translators: %d: number of selected albums.
+#: app/admin/pages/ManageGalleries/selection.js:66
+#, js-format
+msgid "%d album"
+msgid_plural "%d albums"
+msgstr[0] "%d 件のアルバム"
+
+#. translators: %d: number of selected albums.
+#: app/admin/pages/ManageGalleries/selection.js:71
+#, js-format
+msgid "%d album selected"
+msgid_plural "%d albums selected"
+msgstr[0] "%d 件のアルバムを選択中"
+
+#. translators: %d: number of selected galleries.
+#: app/admin/pages/ManageGalleries/selection.js:73
+#, js-format
+msgid "%d gallery selected"
+msgid_plural "%d galleries selected"
+msgstr[0] "%d 件のギャラリーを選択中"
+
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:73
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:143
+msgid "Clear Selection"
+msgstr "選択を解除"
+
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:108
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:832
+msgid "Add to Album"
+msgstr "アルバムに追加"
+
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:135
+msgid "Select only galleries to create an album."
+msgstr "アルバムを作成するには、ギャラリーのみを選択してください。"
+
+#: app/admin/pages/ManageGalleries/SelectionBar.jsx:137
+msgid "Deselect Albums"
+msgstr "アルバムの選択を解除"
+
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:67
+msgid "Add New Album"
+msgstr "アルバムを新規追加"
+
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:72
+msgid "Add New"
+msgstr "新規追加"
+
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:149
+#: app/blocks/gallery/album/SourceFilter.jsx:42
+msgid "Show"
+msgstr "表示"
+
+#. translators: %d: number of items in the Trash.
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:173
+#, js-format
+msgid "Trash, %d item"
+msgid_plural "Trash, %d items"
+msgstr[0] "ゴミ箱、%d 件のアイテム"
+
+#: app/admin/pages/ManageGalleries/Toolbar.jsx:178
+#: app/admin/pages/ManageGalleries/TrashBar.jsx:33
+msgid "Trash"
+msgstr "ゴミ箱"
+
+#. translators: %d: number of days.
+#: app/admin/pages/ManageGalleries/TrashBar.jsx:40
+#, js-format
+msgid "Items in the Trash are deleted permanently after %d day. Restore one to show it again wherever it was placed."
+msgid_plural "Items in the Trash are deleted permanently after %d days. Restore one to show it again wherever it was placed."
+msgstr[0] "ゴミ箱内のアイテムは %d 日後に完全に削除されます。復元すると、配置されていた場所に再び表示されます。"
+
+#: app/admin/pages/Settings/AdvancedControls.jsx:244
+msgid "Are you sure?"
+msgstr "よろしいですか？"
+
+#: app/admin/pages/Settings/AdvancedControls.jsx:289
+msgid "Could not clear the gallery cache."
+msgstr "ギャラリーキャッシュをクリアできませんでした。"
+
+#: app/admin/pages/Settings/Integrations.jsx:62
+msgid "Integration has been saved."
+msgstr "連携を保存しました。"
+
+#: app/admin/pages/Settings/Integrations.jsx:63
+msgid "Could not update the integration. Please try again."
+msgstr "連携を更新できませんでした。もう一度お試しください。"
+
+#: app/admin/pages/Settings/modulePanels/ModulePanel.jsx:106
+#: app/admin/pages/Settings/SettingsActions.jsx:54
+msgid "Saving…"
+msgstr "保存中…"
+
+#: app/admin/pages/Settings/modulePanels/useModuleDraft.js:52
+#: app/admin/pages/Settings/useSettings.js:272
+msgid "Settings saved."
+msgstr "設定を保存しました。"
+
+#: app/admin/pages/Settings/modulePanels/useModuleDraft.js:206
+msgid "Could not save these settings."
+msgstr "これらの設定を保存できませんでした。"
+
+#: app/admin/pages/Settings/modulePanels/useModuleToggles.js:22
+msgid "Modules has been saved."
+msgstr "モジュールを保存しました。"
+
+#: app/admin/pages/Settings/modulePanels/useModuleToggles.js:23
+msgid "Could not update the module. Please try again."
+msgstr "モジュールを更新できませんでした。もう一度お試しください。"
+
+#: app/admin/pages/Settings/useSectionToggles.js:157
+msgid "Could not save the change. Please try again."
+msgstr "変更を保存できませんでした。もう一度お試しください。"
+
+#: app/admin/pages/Settings/useSettings.js:276
+msgid "Could not save the settings."
+msgstr "設定を保存できませんでした。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:79
+#: app/blocks/gallery/album/EditAlbumModal.jsx:72
+msgid "Published"
+msgstr "公開済み"
+
+#. translators: %d: number of galleries that failed to save.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:385
+#, js-format
+msgid "%d gallery couldn’t be saved. Retry, or remove it. Nothing was added to the album yet."
+msgid_plural "%d galleries couldn’t be saved. Retry, or remove them. Nothing was added to the album yet."
+msgstr[0] "%d 件のギャラリーを保存できませんでした。再試行するか、削除してください。アルバムにはまだ何も追加されていません。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:409
+msgid "The galleries could not be added to the album."
+msgstr "ギャラリーをアルバムに追加できませんでした。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:410
+msgid "The galleries could not be added. Nothing was changed."
+msgstr "ギャラリーを追加できませんでした。何も変更されていません。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:454
+msgid "Reusable gallery"
+msgstr "再利用可能なギャラリー"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:455
+msgid "New, saved when you add it"
+msgstr "新規。追加時に保存されます"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:457
+msgid "Couldn’t save. Retry from the bar below, or remove it."
+msgstr "保存できませんでした。下のバーから再試行するか、削除してください。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:477
+#: app/media-manager/MediaGrid.jsx:60
+msgid "Remove"
+msgstr "削除"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:490
+msgid "Already in this album."
+msgstr "すでにこのアルバムに含まれています。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:492
+#: app/blocks/gallery/album/EditAlbumModal.jsx:58
+msgid "Visitors see it once it’s published."
+msgstr "公開されると訪問者に表示されます。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:505
+msgid "Remove from Selection"
+msgstr "選択から外す"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:505
+msgid "Add to Selection"
+msgstr "選択に追加"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:521
+msgid "Tick galleries on the left, or make a new one. They take the sample galleries’ place, in the order you pick them."
+msgstr "左側でギャラリーにチェックを入れるか、新しく作成してください。選んだ順にサンプルギャラリーと置き換わります。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:524
+msgid "Click a gallery to see its details. The ones you tick join the end of the album; reorder them in Edit Album."
+msgstr "ギャラリーをクリックすると詳細が表示されます。チェックを入れたギャラリーはアルバムの末尾に追加されます。並べ替えは「アルバムを編集」で行えます。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:525
+msgid "Tick galleries on the left, or make a new one. They join the album in the order you pick them."
+msgstr "左側でギャラリーにチェックを入れるか、新しく作成してください。選んだ順にアルバムに追加されます。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:540
+msgid "No galleries of your own yet. Make one with New Gallery."
+msgstr "あなたのギャラリーはまだありません。「新規ギャラリー」で作成してください。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:541
+msgid "No galleries yet. Make one with New Gallery."
+msgstr "ギャラリーはまだありません。「新規ギャラリー」で作成してください。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:543
+msgid "No galleries match."
+msgstr "一致するギャラリーはありません。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:546
+msgid "No saved galleries of your own yet. Make one with New Gallery."
+msgstr "あなたの保存済みギャラリーはまだありません。「新規ギャラリー」で作成してください。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:547
+msgid "No saved galleries yet. Make one with New Gallery."
+msgstr "保存済みギャラリーはまだありません。「新規ギャラリー」で作成してください。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:560
+msgid "Already in this album"
+msgstr "すでにこのアルバムに含まれています"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:608
+msgid "Saved galleries could not be loaded."
+msgstr "保存済みギャラリーを読み込めませんでした。"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:610
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:742
+#: app/blocks/gallery/album/AlbumCanvas.jsx:71
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:52
+msgid "Retry"
+msgstr "再試行"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:659
+msgid "From your photos or new uploads"
+msgstr "既存の写真または新しいアップロードから"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:671
+#: app/blocks/gallery/album/DetailsPanel.jsx:163
+#: app/ready-patterns/PatternCard.jsx:46
+msgid "New"
+msgstr "新規"
+
+#. translators: %s: gallery name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:681
+#, js-format
+msgid "%s, new, show details"
+msgstr "%s、新規、詳細を表示"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:696
+#: app/media-manager/MediaLibraryBrowser.jsx:121
+msgid "Load more"
+msgstr "さらに読み込む"
+
+#. translators: %d: number of photos picked.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:713
+#, js-format
+msgid "%d photo selected"
+msgid_plural "%d photos selected"
+msgstr[0] "%d 枚の写真を選択中"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:719
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:795
+#: app/blocks/gallery/album/picks.js:193
+#: app/media-manager/edit-gallery/BulkActionBar.jsx:31
+msgid "Clear"
+msgstr "クリア"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:727
+msgid "Create Gallery"
+msgstr "ギャラリーを作成"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:736
+msgid "Saving. The album updates when everything is saved."
+msgstr "保存中です。すべての保存が完了するとアルバムが更新されます。"
+
+#. translators: %s: gallery name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:771
+#, js-format
+msgid "%s, couldn’t save"
+msgstr "%s、保存できませんでした"
+
+#. translators: %d: number of picked galleries.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:788
+#, js-format
+msgid "%d selected"
+msgstr "%d 件を選択中"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:791
+msgid "Nothing selected"
+msgstr "何も選択されていません"
+
+#. translators: 1: gallery being saved, 2: galleries to save.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:811
+#, js-format
+msgid "Adding %1$d of %2$d…"
+msgstr "%2$d 件中 %1$d 件目を追加中…"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:816
+#: app/media-manager/ExternalMediaPane.jsx:203
+msgid "Adding…"
+msgstr "追加中…"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:817
+msgid "Replacing…"
+msgstr "置き換え中…"
+
+#. translators: %d: number of picked galleries.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:821
+#, js-format
+msgid "Add %d to Album"
+msgid_plural "Add %d to Album"
+msgstr[0] "%d 件をアルバムに追加"
+
+#. translators: %d: number of picked galleries.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:828
+#, js-format
+msgid "Replace with %d Gallery"
+msgid_plural "Replace with %d Galleries"
+msgstr[0] "%d 件のギャラリーで置き換え"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:833
+msgid "Replace Samples"
+msgstr "サンプルを置き換え"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:845
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:880
+#: app/blocks/gallery/album/AlbumCanvas.jsx:49
+#: app/blocks/gallery/album/AlbumSetup.jsx:104
+#: app/blocks/gallery/album/AlbumToolbar.jsx:56
+#: app/blocks/gallery/album/EditAlbumModal.jsx:332
+msgid "Add Galleries"
+msgstr "ギャラリーを追加"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:858
+#, js-format
+msgid "for %s"
+msgstr "%s 用"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:867
+msgid "Replace Sample Galleries"
+msgstr "サンプルギャラリーを置き換え"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:871
+#, js-format
+msgid "in %s"
+msgstr "%s 内"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:884
+#, js-format
+msgid "to %s"
+msgstr "%s へ"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:904
+#, js-format
+msgid "Replace Sample Galleries in %s"
+msgstr "%s のサンプルギャラリーを置き換え"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:909
+#, js-format
+msgid "Add Galleries to %s"
+msgstr "%s にギャラリーを追加"
+
+#. translators: %s: album name.
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:917
+#, js-format
+msgid "New Gallery for %s"
+msgstr "%s 用の新規ギャラリー"
+
+#: app/blocks/gallery/album/AddGalleriesModal.jsx:929
+msgid "Back to Add Galleries"
+msgstr "「ギャラリーを追加」に戻る"
+
+#: app/blocks/gallery/album/AlbumCanvas.jsx:45
+msgid "Add saved galleries. Each one shows as a cover that opens the gallery on the same page."
+msgstr "保存済みギャラリーを追加してください。各ギャラリーはカバーとして表示され、クリックすると同じページでギャラリーが開きます。"
+
+#: app/blocks/gallery/album/AlbumCanvas.jsx:73
+msgid "This album’s galleries couldn’t be loaded, so their covers, titles and status may be missing here. The album itself is unchanged."
+msgstr "このアルバムのギャラリーを読み込めなかったため、カバー、タイトル、ステータスがここに表示されていない可能性があります。アルバム自体は変更されていません。"
+
+#: app/blocks/gallery/album/AlbumPicker.jsx:56
+#: app/blocks/gallery/album/AlbumPicker.jsx:57
+msgid "Search albums"
+msgstr "アルバムを検索"
+
+#: app/blocks/gallery/album/AlbumPicker.jsx:61
+msgid "Albums could not be loaded."
+msgstr "アルバムを読み込めませんでした。"
+
+#: app/blocks/gallery/album/AlbumPicker.jsx:63
+msgid "No saved albums yet."
+msgstr "保存済みアルバムはまだありません。"
+
+#: app/blocks/gallery/album/AlbumPicker.jsx:105
+msgid "Use a Saved Album"
+msgstr "保存済みアルバムを使用"
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:92
+msgid "Saved gallery or album not found"
+msgstr "保存済みギャラリーまたはアルバムが見つかりません"
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:95
+msgid "The saved gallery or album this block showed has been deleted. Visitors see nothing here. Add galleries to make a new album, choose a saved album, or remove the block."
+msgstr "このブロックで表示していた保存済みギャラリーまたはアルバムは削除されています。訪問者にはここに何も表示されません。ギャラリーを追加して新しいアルバムを作成するか、保存済みアルバムを選択するか、ブロックを削除してください。"
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:99
+msgid "Add galleries to build a new album, or use one you’ve already made."
+msgstr "ギャラリーを追加して新しいアルバムを作成するか、作成済みのアルバムを使用してください。"
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:106
+msgid "Choose Another Album"
+msgstr "別のアルバムを選択"
+
+#: app/blocks/gallery/album/AlbumSetup.jsx:109
+msgid "Remove Block"
+msgstr "ブロックを削除"
+
+#: app/blocks/gallery/album/AlbumsOff.jsx:48
+msgid "This album is hidden because the Albums module is off, so visitors see nothing in its place. Turn the module back on to show and edit it — nothing about the album was changed."
+msgstr "アルバムモジュールがオフのため、このアルバムは非表示になっており、訪問者にはこの場所に何も表示されません。表示や編集をするにはモジュールを再度オンにしてください。アルバムの内容は何も変更されていません。"
+
+#: app/blocks/gallery/album/AlbumsOff.jsx:58
+msgid "Manage modules"
+msgstr "モジュールを管理"
+
+#: app/blocks/gallery/album/AlbumToolbar.jsx:46
+#: app/blocks/gallery/edit.jsx:220
+#: app/blocks/gallery/LayoutSource.jsx:53
+msgid "Change Layout"
+msgstr "レイアウトを変更"
+
+#: app/blocks/gallery/album/AlbumWindow.jsx:94
+msgid "Album actions"
+msgstr "アルバムの操作"
+
+#: app/blocks/gallery/album/AlbumWindow.jsx:134
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:166
+#: app/media-manager/MediaModal.jsx:323
+msgid "Close dialog"
+msgstr "ダイアログを閉じる"
+
+#: app/blocks/gallery/album/AlbumWindow.jsx:190
+msgid "Keep Editing"
+msgstr "編集を続ける"
+
+#: app/blocks/gallery/album/api.js:122
+msgid "The gallery could not be saved."
+msgstr "ギャラリーを保存できませんでした。"
+
+#. translators: %s: the album's name.
+#: app/blocks/gallery/album/CopyChoice.jsx:50
+#, js-format
+msgid "Change “%s”?"
+msgstr "「%s」を変更しますか？"
+
+#: app/blocks/gallery/album/CopyChoice.jsx:61
+msgid "This album is shared. Edit the original to update it on every page that shows it, or make a copy to change it on this page only."
+msgstr "このアルバムは共有されています。オリジナルを編集すると表示しているすべてのページで更新され、コピーを作成するとこのページでのみ変更されます。"
+
+#: app/blocks/gallery/album/CopyChoice.jsx:72
+#: app/blocks/gallery/album/ReferenceEdit.jsx:386
+#: app/blocks/gallery/album/ReferenceInfo.jsx:166
+msgid "Edit Original"
+msgstr "オリジナルを編集"
+
+#: app/blocks/gallery/album/CopyChoice.jsx:75
+msgid "Make a Copy"
+msgstr "コピーを作成"
+
+#: app/blocks/gallery/album/CoverUpload.jsx:32
+msgid "Upload an image"
+msgstr "画像をアップロード"
+
+#: app/blocks/gallery/album/CoverUpload.jsx:33
+msgid "or drop one here"
+msgstr "またはここにドロップ"
+
+#: app/blocks/gallery/album/CoverUpload.jsx:37
+msgid "The gallery’s first photo is the cover until you upload one."
+msgstr "画像をアップロードするまでは、ギャラリーの最初の写真がカバーになります。"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:85
+msgid "Album Details"
+msgstr "アルバムの詳細"
+
+#. translators: 1: number of galleries, 2: layout name, 3: number of columns.
+#: app/blocks/gallery/album/DetailsPanel.jsx:93
+#, js-format
+msgid "%1$d gallery · %2$s, %3$d columns"
+msgid_plural "%1$d galleries · %2$s, %3$d columns"
+msgstr[0] "%1$d 件のギャラリー · %2$s、%3$d 列"
+
+#. translators: 1: layout name, 2: number of columns.
+#: app/blocks/gallery/album/DetailsPanel.jsx:100
+#, js-format
+msgid "No galleries yet · %1$s, %2$d columns"
+msgstr "ギャラリーはまだありません · %1$s、%2$d 列"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:145
+msgid "Gallery Details"
+msgstr "ギャラリーの詳細"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:166
+#: app/blocks/gallery/album/NewGalleryView.jsx:182
+msgid "Photos"
+msgstr "写真"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:168
+msgid "Layout"
+msgstr "レイアウト"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:173
+msgid "Status"
+msgstr "ステータス"
+
+#: app/blocks/gallery/album/DetailsPanel.jsx:177
+msgid "Used on"
+msgstr "使用場所"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:52
+msgid "This gallery was deleted, so visitors don’t see it in the album."
+msgstr "このギャラリーは削除されているため、訪問者にはアルバム内で表示されません。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:54
+msgid "It’s in Trash, so visitors don’t see it in the album."
+msgstr "ゴミ箱にあるため、訪問者にはアルバム内で表示されません。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:56
+msgid "This is an album, not a gallery, so visitors don’t see it here."
+msgstr "これはギャラリーではなくアルバムのため、訪問者にはここに表示されません。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:70
+msgid "Deleted"
+msgstr "削除済み"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:178
+msgid "The album could not be updated."
+msgstr "アルバムを更新できませんでした。"
+
+#. translators: %s: gallery title.
+#: app/blocks/gallery/album/EditAlbumModal.jsx:198
+#, js-format
+msgid "%s removed from the album."
+msgstr "%s をアルバムから削除しました。"
+
+#. translators: 1: gallery title, 2: its new position, 3: galleries in the album.
+#: app/blocks/gallery/album/EditAlbumModal.jsx:224
+#, js-format
+msgid "%1$s moved to position %2$d of %3$d."
+msgstr "%1$s を %3$d 件中 %2$d 番目に移動しました。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:234
+msgid "Galleries sorted by title, A to Z."
+msgstr "ギャラリーをタイトル順 (A–Z) に並べ替えました。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:239
+msgid "Gallery order reversed."
+msgstr "ギャラリーの順序を逆にしました。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:264
+msgid "Remove from Album"
+msgstr "アルバムから削除"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:273
+msgid "Shown in this album only. The gallery keeps its own title everywhere else."
+msgstr "このアルバム内でのみ表示されます。ギャラリーはほかの場所では元のタイトルのままです。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:287
+msgid "Use the gallery’s title"
+msgstr "ギャラリーのタイトルを使用"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:294
+#: app/media-manager/AttachmentDetails.jsx:207
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:168
+msgid "Description"
+msgstr "説明"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:295
+msgid "Shown under the cover when Show description is on."
+msgstr "「説明を表示」がオンのとき、カバーの下に表示されます。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:303
+msgid "Add a short description"
+msgstr "短い説明を追加"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:310
+msgid "Custom Cover"
+msgstr "カスタムカバー"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:324
+msgid "Click a gallery to see its details. Drag the cards to reorder."
+msgstr "ギャラリーをクリックすると詳細が表示されます。カードをドラッグして並べ替えられます。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:330
+#: app/blocks/gallery/album/ReturnBar.jsx:31
+#: app/blocks/gallery/album/ReturnBar.jsx:44
+msgid "Back"
+msgstr "戻る"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:345
+#: app/blocks/gallery/album/picks.js:202
+msgid "Discard your changes to this album?"
+msgstr "このアルバムへの変更を破棄しますか？"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:346
+msgid "The order, removals and the titles, descriptions and covers you changed here are lost. The album stays as it was."
+msgstr "ここで変更した順序、削除、タイトル、説明、カバーは失われます。アルバムは元のままです。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:347
+#: app/blocks/gallery/album/picks.js:204
+msgid "Discard Changes"
+msgstr "変更を破棄"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:367
+msgid "Update Album"
+msgstr "アルバムを更新"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:374
+msgid "Drag and drop to reorder galleries."
+msgstr "ドラッグ&ドロップでギャラリーを並べ替えます。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:376
+msgid "Press Alt and an arrow key to move the focused gallery."
+msgstr "Alt キーと矢印キーを押すと、フォーカスしているギャラリーを移動できます。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:385
+msgid "Sort A–Z"
+msgstr "A–Z で並べ替え"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:388
+#: app/media-manager/edit-gallery/ReorderHintBar.jsx:23
+msgid "Reverse Order"
+msgstr "順序を逆にする"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:393
+msgid "This album has no galleries."
+msgstr "このアルバムにはギャラリーがありません。"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:395
+msgid "Galleries in this album"
+msgstr "このアルバムのギャラリー"
+
+#: app/blocks/gallery/album/EditAlbumModal.jsx:438
+msgid "Alt + arrow keys move it"
+msgstr "Alt + 矢印キーで移動"
+
+#. translators: %s: gallery title.
+#: app/blocks/gallery/album/EditAlbumModal.jsx:454
+#, js-format
+msgid "Remove %s"
+msgstr "%s を削除"
+
+#: app/blocks/gallery/album/entries.js:305
+msgid "Deleted gallery"
+msgstr "削除されたギャラリー"
+
+#: app/blocks/gallery/album/entries.js:307
+msgid "An album, not a gallery"
+msgstr "ギャラリーではなくアルバム"
+
+#: app/blocks/gallery/album/entries.js:309
+msgid "In the trash — hidden from visitors"
+msgstr "ゴミ箱 — 訪問者には非表示"
+
+#: app/blocks/gallery/album/entries.js:311
+msgid "Private — hidden from visitors"
+msgstr "非公開 — 訪問者には非表示"
+
+#: app/blocks/gallery/album/entries.js:313
+msgid "Not published — hidden from visitors"
+msgstr "未公開 — 訪問者には非表示"
+
+#: app/blocks/gallery/album/layoutPicker.js:23
+msgid "Albums use Grid on the Free plan. Metro is part of Pro."
+msgstr "無料プランのアルバムはグリッドを使用します。メトロは Pro の機能です。"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:37
+msgid "Justified"
+msgstr "ジャスティファイ"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:136
+#: app/media-manager/MediaModal.jsx:30
+msgid "Upload Files"
+msgstr "ファイルをアップロード"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:142
+msgid "Pick at least one photo."
+msgstr "写真を1枚以上選択してください。"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:148
+msgid "Photo source"
+msgstr "写真のソース"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:184
+msgid "· Shift-click selects a range"
+msgstr "· Shift + クリックで範囲選択"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:228
+msgid "Gallery Settings"
+msgstr "ギャラリー設定"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:234
+msgid "Name"
+msgstr "名前"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:239
+msgid "Required"
+msgstr "必須"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:248
+msgid "e.g. Coastal Mornings"
+msgstr "例: 海辺の朝"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:262
+msgid "Gallery Layout"
+msgstr "ギャラリーのレイアウト"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:264
+msgid "How photos look when a visitor opens this gallery."
+msgstr "訪問者がこのギャラリーを開いたときの写真の表示方法です。"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:265
+msgid "About gallery layout"
+msgstr "ギャラリーのレイアウトについて"
+
+#. translators: %d: number of photos picked.
+#: app/blocks/gallery/album/NewGalleryView.jsx:324
+#, js-format
+msgid "Desktop · %d photo"
+msgid_plural "Desktop · %d photos"
+msgstr[0] "デスクトップ · %d 枚の写真"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:327
+msgid "Pick photos to preview"
+msgstr "写真を選択するとプレビューが表示されます"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:332
+msgid "Open a large preview"
+msgstr "大きなプレビューを開く"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:358
+msgid "New gallery"
+msgstr "新規ギャラリー"
+
+#. translators: 1: layout name, 2: number of photos.
+#: app/blocks/gallery/album/NewGalleryView.jsx:362
+#, js-format
+msgid "%1$s · %2$d photo · as visitors see it on a desktop"
+msgid_plural "%1$s · %2$d photos · as visitors see it on a desktop"
+msgstr[0] "%1$s · %2$d 枚の写真 · デスクトップでの訪問者の表示"
+
+#: app/blocks/gallery/album/NewGalleryView.jsx:374
+#: app/ready-patterns/PreviewDrawer.jsx:499
+#: app/ready-patterns/PreviewDrawer.jsx:500
+msgid "Close preview"
+msgstr "プレビューを閉じる"
+
+#: app/blocks/gallery/album/picks.js:146
+msgid "They take the sample galleries’ place, in the order you picked them."
+msgstr "選んだ順にサンプルギャラリーと置き換わります。"
+
+#: app/blocks/gallery/album/picks.js:147
+msgid "It takes the sample galleries’ place."
+msgstr "サンプルギャラリーと置き換わります。"
+
+#: app/blocks/gallery/album/picks.js:150
+msgid "They join the end of the album, in the order you picked them."
+msgstr "選んだ順にアルバムの末尾に追加されます。"
+
+#: app/blocks/gallery/album/picks.js:151
+msgid "It joins the end of the album."
+msgstr "アルバムの末尾に追加されます。"
+
+#: app/blocks/gallery/album/picks.js:170
+msgid "Discard this gallery?"
+msgstr "このギャラリーを破棄しますか？"
+
+#: app/blocks/gallery/album/picks.js:171
+msgid "Its name and photo selection will be lost."
+msgstr "名前と写真の選択は失われます。"
+
+#: app/blocks/gallery/album/picks.js:172
+#: app/blocks/gallery/album/picks.js:222
+msgid "Discard"
+msgstr "破棄"
+
+#: app/blocks/gallery/album/picks.js:179
+msgid "Clear the selection?"
+msgstr "選択をクリアしますか？"
+
+#: app/blocks/gallery/album/picks.js:182
+msgid "The new gallery you made here will be lost. Nothing else changes."
+msgstr "ここで作成した新しいギャラリーは失われます。それ以外は変更されません。"
+
+#. translators: %d: number of galleries made in the window.
+#: app/blocks/gallery/album/picks.js:185
+#, js-format
+msgid "The %d new gallery you made here will be lost. Nothing else changes."
+msgid_plural "The %d new galleries you made here will be lost. Nothing else changes."
+msgstr[0] "ここで作成した %d 件の新しいギャラリーは失われます。それ以外は変更されません。"
+
+#: app/blocks/gallery/album/picks.js:203
+msgid "Your changes in Edit Album are lost. The album stays as it was."
+msgstr "「アルバムを編集」での変更は失われます。アルバムは元のままです。"
+
+#: app/blocks/gallery/album/picks.js:208
+msgid "Nothing is added to the album."
+msgstr "アルバムには何も追加されません。"
+
+#: app/blocks/gallery/album/picks.js:210
+msgid "Edit Album opens without them."
+msgstr "それらを含めずに「アルバムを編集」が開きます。"
+
+#: app/blocks/gallery/album/picks.js:212
+msgid "Nothing is added to the album, and your changes in Edit Album are lost too."
+msgstr "アルバムには何も追加されず、「アルバムを編集」での変更も失われます。"
+
+#. translators: %d: number of picked galleries.
+#: app/blocks/gallery/album/picks.js:218
+#, js-format
+msgid "Discard %d selected gallery?"
+msgid_plural "Discard %d selected galleries?"
+msgstr[0] "選択した %d 件のギャラリーを破棄しますか？"
+
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:31
+msgid "Saved gallery or album"
+msgstr "保存済みギャラリーまたはアルバム"
+
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:33
+msgid "This block shows a saved gallery or album that you don’t have permission to edit. It stays on the page as it is; ask an administrator to change it."
+msgstr "このブロックには、編集権限のない保存済みギャラリーまたはアルバムが表示されています。ページ上ではそのまま残ります。変更するには管理者に依頼してください。"
+
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:47
+msgid "Couldn’t load this gallery or album"
+msgstr "このギャラリーまたはアルバムを読み込めませんでした"
+
+#: app/blocks/gallery/album/PlacementUnavailable.jsx:49
+msgid "The saved gallery or album this block shows didn’t load. Nothing on the page was changed."
+msgstr "このブロックで表示する保存済みギャラリーまたはアルバムを読み込めませんでした。ページ上の内容は何も変更されていません。"
+
+#. translators: %s: the album's name.
+#: app/blocks/gallery/album/ReferenceEdit.jsx:236
+#, js-format
+msgid "This page now has its own copy of “%s”. Other pages keep the original."
+msgstr "このページには「%s」の専用コピーが作成されました。ほかのページではオリジナルがそのまま使われます。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:248
+msgid "The copy could not be made. The album is unchanged."
+msgstr "コピーを作成できませんでした。アルバムは変更されていません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:336
+msgid "This album is in the trash. Visitors see nothing here."
+msgstr "このアルバムはゴミ箱にあります。訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:337
+msgid "This album is a draft. Visitors see nothing here until it is published."
+msgstr "このアルバムは下書きです。公開されるまで訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:338
+msgid "This album is pending review. Visitors see nothing here until it is published."
+msgstr "このアルバムはレビュー待ちです。公開されるまで訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:339
+msgid "This album is scheduled. Visitors see nothing here until it is published."
+msgstr "このアルバムは予約済みです。公開されるまで訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:340
+msgid "This album is private. Visitors see nothing here."
+msgstr "このアルバムは非公開です。訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:343
+msgid "This gallery is in the trash. Visitors see nothing here."
+msgstr "このギャラリーはゴミ箱にあります。訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:344
+msgid "This gallery is a draft. Visitors see nothing here until it is published."
+msgstr "このギャラリーは下書きです。公開されるまで訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:345
+msgid "This gallery is pending review. Visitors see nothing here until it is published."
+msgstr "このギャラリーはレビュー待ちです。公開されるまで訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:346
+msgid "This gallery is scheduled. Visitors see nothing here until it is published."
+msgstr "このギャラリーは予約済みです。公開されるまで訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceEdit.jsx:347
+msgid "This gallery is private. Visitors see nothing here."
+msgstr "このギャラリーは非公開です。訪問者にはここに何も表示されません。"
+
+#: app/blocks/gallery/album/ReferenceInfo.jsx:56
+msgid "More album actions"
+msgstr "その他のアルバム操作"
+
+#: app/blocks/gallery/album/ReferenceInfo.jsx:107
+msgid "Make a Copy for This Page"
+msgstr "このページ用にコピーを作成"
+
+#: app/blocks/gallery/album/ReferenceInfo.jsx:112
+msgid "Replace Album…"
+msgstr "アルバムを置き換え…"
+
+#. translators: %d: album id.
+#: app/blocks/gallery/album/ReferenceInfo.jsx:150
+#, js-format
+msgid "Shortcode for album %d"
+msgstr "アルバム %d のショートコード"
+
+#. translators: %d: gallery id.
+#: app/blocks/gallery/album/ReferenceInfo.jsx:155
+#: app/blocks/gallery/document-panel.jsx:87
+#: app/blocks/gallery/panels/GalleryInfo.jsx:116
+#, js-format
+msgid "Shortcode for gallery %d"
+msgstr "ギャラリー %d のショートコード"
+
+#: app/blocks/gallery/album/ReturnBar.jsx:35
+msgid "Back to Album"
+msgstr "アルバムに戻る"
+
+#: app/blocks/gallery/album/ReturnBar.jsx:72
+msgid "this album"
+msgstr "このアルバム"
+
+#: app/blocks/gallery/album/ReturnBar.jsx:72
+msgid "this gallery"
+msgstr "このギャラリー"
+
+#. translators: %s: album title.
+#: app/blocks/gallery/album/ReturnBar.jsx:77
+#, js-format
+msgid "You’re editing the album “%s” itself. Every page that shows it updates when you save."
+msgstr "アルバム「%s」そのものを編集しています。保存すると、このアルバムを表示しているすべてのページが更新されます。"
+
+#. translators: %s: gallery title.
+#: app/blocks/gallery/album/ReturnBar.jsx:82
+#, js-format
+msgid "You’re editing the gallery “%s” itself. Changes show wherever it’s used."
+msgstr "ギャラリー「%s」そのものを編集しています。変更は使用されているすべての場所に反映されます。"
+
+#. translators: %d: number of sample galleries in the album.
+#: app/blocks/gallery/album/SampleNotice.jsx:34
+#, js-format
+msgid "This album shows %d sample gallery from a Ready Pattern. Replace it with your own galleries. The album’s design stays."
+msgid_plural "This album shows %d sample galleries from a Ready Pattern. Replace them with your own galleries. The album’s design stays."
+msgstr[0] "このアルバムには既製パターンの %d 件のサンプルギャラリーが表示されています。あなたのギャラリーに置き換えてください。アルバムのデザインはそのまま残ります。"
+
+#: app/blocks/gallery/album/SampleNotice.jsx:48
+msgid "Replace with My Galleries"
+msgstr "自分のギャラリーに置き換え"
+
+#: app/blocks/gallery/album/SampleNotice.jsx:53
+#: app/ready-patterns/Library.jsx:432
+msgid "Dismiss"
+msgstr "閉じる"
+
+#: app/blocks/gallery/album/SourceFilter.jsx:37
+msgctxt "Add Galleries filter: saved galleries"
+msgid "Saved"
+msgstr "保存済み"
+
+#: app/blocks/gallery/album/SourceFilter.jsx:60
+msgid "On Pages"
+msgstr "ページ上"
+
+#: app/blocks/gallery/album/TileToolbar.jsx:50
+msgid "Change Cover"
+msgstr "カバーを変更"
+
+#: app/blocks/gallery/album/TileToolbar.jsx:58
+msgid "Choose cover"
+msgstr "カバーを選択"
+
+#. translators: %s: gallery title.
+#: app/blocks/gallery/album/TileToolbar.jsx:63
+#, js-format
+msgid "Cover for %s"
+msgstr "%s のカバー"
+
+#: app/blocks/gallery/album/TileToolbar.jsx:76
+msgid "Rename in Album"
+msgstr "アルバム内で名前を変更"
+
+#. translators: %d: number of sample galleries replaced.
+#: app/blocks/gallery/album/useAlbumModals.jsx:48
+#, js-format
+msgid "%d sample gallery replaced. Save to keep the change. The sample is still in Galleries & Albums, where you can move it to the Trash."
+msgid_plural "%d sample galleries replaced. Save to keep the change. The samples are still in Galleries & Albums, where you can move them to the Trash."
+msgstr[0] "%d 件のサンプルギャラリーを置き換えました。変更を残すには保存してください。サンプルは「ギャラリーとアルバム」に残っているので、そこからゴミ箱へ移動できます。"
+
+#: app/blocks/gallery/album/useAlbumTiles.jsx:79
+msgid "Title in this album"
+msgstr "このアルバムでのタイトル"
+
+#. translators: 1: the title in this album, 2: the gallery's own title.
+#: app/blocks/gallery/album/useAlbumTiles.jsx:194
+#, js-format
+msgid "Shown as “%1$s” in this album. The gallery keeps “%2$s”."
+msgstr "このアルバムでは「%1$s」と表示されます。ギャラリー自体のタイトルは「%2$s」のままです。"
+
+#: app/blocks/gallery/album/useAlbumTiles.jsx:198
+msgid "Back to the gallery’s own title."
+msgstr "ギャラリー自体のタイトルに戻しました。"
+
+#. translators: 1: gallery title, 2: position in the album, 3: galleries in the album.
+#: app/blocks/gallery/album/useAlbumTiles.jsx:231
+#, js-format
+msgid "%1$s, %2$d of %3$d"
+msgstr "%1$s、%3$d 件中 %2$d 番目"
+
+#. translators: 1: gallery title and its position ("Trips, 2 of 5"), 2: why visitors don't see it, or that it needs a password.
+#: app/blocks/gallery/album/useAlbumTiles.jsx:251
+#, js-format
+msgid "%1$s. %2$s"
+msgstr "%1$s。%2$s"
+
+#: app/blocks/gallery/document-panel.jsx:69
+msgid "Album Information"
+msgstr "アルバム情報"
+
+#: app/blocks/gallery/document-panel.jsx:69
+msgid "Gallery Information"
+msgstr "ギャラリー情報"
+
+#: app/blocks/gallery/document-panel.jsx:74
+msgid "Album ID"
+msgstr "アルバム ID"
+
+#: app/blocks/gallery/document-panel.jsx:74
+msgid "Gallery ID"
+msgstr "ギャラリー ID"
+
+#: app/blocks/gallery/document-panel.jsx:97
+msgid "Paste this shortcode into any page, post or page-builder widget, or add the Album block and choose this album. Editing this album updates every place it appears."
+msgstr "このショートコードを任意のページ、投稿、ページビルダーのウィジェットに貼り付けるか、アルバムブロックを追加してこのアルバムを選択してください。このアルバムを編集すると、表示されているすべての場所が更新されます。"
+
+#: app/blocks/gallery/document-panel.jsx:101
+msgid "Paste this shortcode into any page, post or page-builder widget. Editing this gallery updates every place it appears."
+msgstr "このショートコードを任意のページ、投稿、ページビルダーのウィジェットに貼り付けてください。このギャラリーを編集すると、表示されているすべての場所が更新されます。"
+
+#: app/blocks/gallery/document-panel.jsx:108
+msgid "The Excerpt is this gallery’s description: albums show it under the gallery’s cover unless the album gives it a description of its own."
+msgstr "抜粋はこのギャラリーの説明です。アルバム側で独自の説明が設定されていない限り、アルバムではギャラリーのカバーの下に表示されます。"
+
+#: app/blocks/gallery/edit.jsx:98
+#: app/components/responsive/index.jsx:19
+#: app/ready-patterns/PreviewDrawer.jsx:165
+msgid "Desktop"
+msgstr "デスクトップ"
+
+#: app/blocks/gallery/edit.jsx:99
+#: app/components/responsive/index.jsx:20
+#: app/ready-patterns/PreviewDrawer.jsx:160
+msgid "Tablet"
+msgstr "タブレット"
+
+#: app/blocks/gallery/edit.jsx:100
+msgid "Mobile Portrait"
+msgstr "モバイル (縦)"
+
+#: app/blocks/gallery/edit.jsx:101
+msgid "Mobile Landscape"
+msgstr "モバイル (横)"
+
+#: app/blocks/gallery/edit.jsx:142
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:38
+#: app/media-manager/MediaModal.jsx:293
+#: app/media-manager/MediaModal.jsx:318
+#: app/media-manager/MediaSidebar.jsx:25
+msgid "Add to Gallery"
+msgstr "ギャラリーに追加"
+
+#: app/blocks/gallery/edit.jsx:143
+#: app/media-manager/MediaModal.jsx:72
+msgid "Create a New Gallery"
+msgstr "新しいギャラリーを作成"
+
+#: app/blocks/gallery/edit.jsx:168
+msgid "Add images or videos to build your gallery."
+msgstr "画像や動画を追加してギャラリーを作成しましょう。"
+
+#: app/blocks/gallery/edit.jsx:171
+msgid "Add Media"
+msgstr "メディアを追加"
+
+#. translators: %s: comma-separated device list, e.g. "Desktop, Mobile Portrait".
+#: app/blocks/gallery/edit.jsx:255
+#, js-format
+msgid "Hidden on %s"
+msgstr "%s で非表示"
+
+#: app/blocks/gallery/EditableGalleryPreview.jsx:329
+#: app/blocks/gallery/GalleryPreview.jsx:71
+msgid "No images yet."
+msgstr "まだ画像がありません。"
+
+#: app/blocks/gallery/index.js:63
+msgid "Showcase your Images, Videos beautifully and keep visitors engaged."
+msgstr "画像や動画を美しく紹介し、訪問者を引きつけましょう。"
+
+#: app/blocks/gallery/index.js:130
+msgid "Showcase several galleries as one album that visitors browse without leaving the page."
+msgstr "複数のギャラリーを1つのアルバムとして紹介し、訪問者はページを離れずに閲覧できます。"
+
+#: app/blocks/gallery/Inspector.jsx:113
+msgid "Layout Settings"
+msgstr "レイアウト設定"
+
+#: app/blocks/gallery/Inspector.jsx:123
+msgid "Horizontal Gap"
+msgstr "水平方向の間隔"
+
+#: app/blocks/gallery/Inspector.jsx:136
+msgid "Vertical Gap"
+msgstr "垂直方向の間隔"
+
+#: app/blocks/gallery/Inspector.jsx:150
+msgid "Order"
+msgstr "順序"
+
+#: app/blocks/gallery/Inspector.jsx:155
+#: app/components/boxShadow/index.jsx:210
+#: app/components/selectField/index.jsx:48
+msgid "Default"
+msgstr "デフォルト"
+
+#: app/blocks/gallery/Inspector.jsx:156
+msgid "Random"
+msgstr "ランダム"
+
+#: app/blocks/gallery/Inspector.jsx:163
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:248
+msgid "Ajax Pagination"
+msgstr "Ajax ページ送り"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:70
+#: app/blocks/gallery/panels/ContentSettings.jsx:322
+msgid "Padding"
+msgstr "パディング"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:78
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:227
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:251
+msgid "Margin"
+msgstr "マージン"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:107
+msgid "Public"
+msgstr "公開"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:109
+msgid "Private"
+msgstr "非公開"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:123
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:132
+#: app/components/tabControls/index.jsx:71
+msgid "Visibility"
+msgstr "表示設定"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:141
+msgid "This album is password protected, and password-protected albums are a ShapedGallery Pro feature, so visitors see nothing in its place. Choose Public or Private, or activate ShapedGallery Pro."
+msgstr "このアルバムはパスワードで保護されていますが、パスワード保護されたアルバムは ShapedGallery Pro の機能のため、訪問者にはこの場所に何も表示されません。「公開」または「非公開」を選択するか、ShapedGallery Pro を有効化してください。"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:147
+msgid "Set Password"
+msgstr "パスワードを設定"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:154
+msgid "Hide on Desktop"
+msgstr "デスクトップで非表示"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:159
+msgid "Hide on Tablet"
+msgstr "タブレットで非表示"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:164
+msgid "Hide on Mobile Portrait"
+msgstr "モバイル (縦) で非表示"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:169
+msgid "Hide on Mobile Landscape"
+msgstr "モバイル (横) で非表示"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:195
+msgid "Additional CSS Class(es)"
+msgstr "追加 CSS クラス"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:202
+msgid "Additional CSS ID"
+msgstr "追加 CSS ID"
+
+#: app/blocks/gallery/panels/AdvancedSettings.jsx:223
+msgid "Advanced Settings"
+msgstr "詳細設定"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:53
+#: app/blocks/gallery/panels/ContentSettings.jsx:55
+msgid "Left"
+msgstr "左"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:54
+#: app/blocks/gallery/panels/ContentSettings.jsx:56
+#: app/components/positionPicker/index.jsx:35
+msgid "Center"
+msgstr "中央"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:55
+#: app/blocks/gallery/panels/ContentSettings.jsx:57
+msgid "Right"
+msgstr "右"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:82
+msgid "Show Per View"
+msgstr "1回の表示数"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:93
+msgid "Button Label"
+msgstr "ボタンのラベル"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:100
+msgid "Ending Message"
+msgstr "終了メッセージ"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:107
+msgid "Alignment"
+msgstr "配置"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:159
+#: app/components/typography/index.jsx:174
+#: app/components/typography/index.jsx:253
+msgid "Typography"
+msgstr "タイポグラフィ"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:175
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:209
+msgid "Normal"
+msgstr "通常"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:176
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:210
+#: app/components/boxShadow/index.jsx:211
+msgid "Hover"
+msgstr "ホバー"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:181
+msgid "Text Color"
+msgstr "テキストの色"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:188
+#: app/components/background/index.jsx:65
+msgid "Background Type"
+msgstr "背景の種類"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:189
+#: app/blocks/gallery/panels/ContentSettings.jsx:295
+#: app/components/background/index.jsx:66
+msgid "Background Color"
+msgstr "背景色"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:198
+#: app/blocks/gallery/panels/ContentSettings.jsx:304
+msgid "Border"
+msgstr "枠線"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:208
+#: app/blocks/gallery/panels/ContentSettings.jsx:312
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:223
+msgid "Border Radius"
+msgstr "角丸"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:218
+msgid "Inner Padding"
+msgstr "内側の余白"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:260
+msgid "Number Pagination"
+msgstr "番号付きページ送り"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:261
+msgid "Infinity Load (on scroll)"
+msgstr "無限読み込み (スクロール時)"
+
+#: app/blocks/gallery/panels/AjaxPaginationSettings.jsx:262
+msgid "Page Number Styling"
+msgstr "ページ番号のスタイル"
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:43
+msgid "Album Settings"
+msgstr "アルバム設定"
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:51
+msgid "Visitors see it in the link back to the album."
+msgstr "アルバムに戻るリンクで訪問者に表示されます。"
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:56
+msgid "Show photo count"
+msgstr "写真の枚数を表示"
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:61
+msgid "Show description"
+msgstr "説明を表示"
+
+#: app/blocks/gallery/panels/AlbumSettings.jsx:68
+#: app/blocks/gallery/panels/AlbumSettings.jsx:74
+msgid "Stacked covers"
+msgstr "重ねたカバー"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:60
+msgid "URL"
+msgstr "URL"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:61
+#: app/components/border/index.jsx:49
+msgid "None"
+msgstr "なし"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:106
+msgid "Image Click Action"
+msgstr "画像クリック時の動作"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:108
+msgid "Click Action Type"
+msgstr "クリック動作の種類"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:122
+msgid "<b>Note:</b> <a>Configure Lightbox Settings</a> globally from Module Settings."
+msgstr "<b>注:</b> ライトボックスの設定はモジュール設定から全体に対して<a>設定できます</a>。"
+
+#: app/blocks/gallery/panels/ClickActionSettings.jsx:149
+msgid "Lightbox Icon on Hover"
+msgstr "ホバー時のライトボックスアイコン"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:44
+msgid "H1"
+msgstr "H1"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:45
+msgid "H2"
+msgstr "H2"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:46
+msgid "H3"
+msgstr "H3"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:47
+msgid "H4"
+msgstr "H4"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:48
+msgid "H5"
+msgstr "H5"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:49
+msgid "H6"
+msgstr "H6"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:50
+msgid "Span"
+msgstr "Span"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:94
+msgid "Image Title"
+msgstr "画像のタイトル"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:101
+msgid "Image Title Source"
+msgstr "画像タイトルのソース"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:105
+msgid "Attachment Title"
+msgstr "添付ファイルのタイトル"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:106
+#: app/blocks/gallery/panels/ContentSettings.jsx:132
+msgid "Attachment Caption"
+msgstr "添付ファイルのキャプション"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:110
+msgid "HTML Tag"
+msgstr "HTML タグ"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:121
+msgid "Image Description"
+msgstr "画像の説明"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:128
+msgid "Image Description Source"
+msgstr "画像説明のソース"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:134
+msgid "Attachment Description"
+msgstr "添付ファイルの説明"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:140
+msgid "Description Limit"
+msgstr "説明の文字数制限"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:158
+msgid "Content Display Style"
+msgstr "コンテンツの表示スタイル"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:162
+msgid "Classic"
+msgstr "クラシック"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:163
+msgid "Overlay"
+msgstr "オーバーレイ"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:168
+msgid "Content Positions"
+msgstr "コンテンツの位置"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:172
+msgid "Top"
+msgstr "上"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:173
+msgid "Bottom"
+msgstr "下"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:178
+msgid "Content Alignment"
+msgstr "コンテンツの配置"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:188
+msgid "Title to Desc. Gap"
+msgstr "タイトルと説明の間隔"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:244
+msgid "Title Typography"
+msgstr "タイトルのタイポグラフィ"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:256
+msgid "Title Color"
+msgstr "タイトルの色"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:267
+msgid "Description Typography"
+msgstr "説明のタイポグラフィ"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:279
+msgid "Description Color"
+msgstr "説明の色"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:294
+msgid "Content Background Style"
+msgstr "コンテンツの背景スタイル"
+
+#: app/blocks/gallery/panels/ContentSettings.jsx:342
+msgid "Content Settings"
+msgstr "コンテンツ設定"
+
+#: app/blocks/gallery/panels/GalleryInfo.jsx:101
+msgid "You can use this shortcode anywhere and manage it from <a>Galleries & Albums</a>."
+msgstr "このショートコードはどこでも使用でき、<a>ギャラリーとアルバム</a>から管理できます。"
+
+#: app/blocks/gallery/panels/GalleryInfo.jsx:110
+msgid "You can use this shortcode anywhere."
+msgstr "このショートコードはどこでも使用できます。"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:90
+msgid "Resolution"
+msgstr "解像度"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:95
+msgid "Thumbnail"
+msgstr "サムネイル"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:96
+msgid "Medium"
+msgstr "中"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:97
+msgid "Large"
+msgstr "大"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:98
+msgid "Full"
+msgstr "フル"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:106
+msgid "Image Preloader"
+msgstr "画像プリローダー"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:114
+msgid "Video Play Mode"
+msgstr "動画の再生モード"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:118
+msgid "Inline"
+msgstr "インライン"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:119
+msgid "Popup"
+msgstr "ポップアップ"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:124
+msgid "AutoPlay"
+msgstr "自動再生"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:131
+msgid "Note: Autoplay may be affected by <a>Google’s autoplay policy</a> on Chrome."
+msgstr "注: Chrome では、自動再生が<a>Google の自動再生ポリシー</a>の影響を受ける場合があります。"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:151
+msgid "Play Icon Size"
+msgstr "再生アイコンのサイズ"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:161
+msgid "Display Icon on Hover"
+msgstr "ホバー時にアイコンを表示"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:215
+msgid "Image Border"
+msgstr "画像の枠線"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:271
+msgid "Image & Video Settings"
+msgstr "画像と動画の設定"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:283
+msgid "Aspect Ratio"
+msgstr "縦横比"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:284
+msgid "Image Watermark"
+msgstr "画像の透かし"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:286
+msgid "Hover Animations"
+msgstr "ホバーアニメーション"
+
+#: app/blocks/gallery/panels/ImageVideoSettings.jsx:287
+msgid "Image Filter & Overlay"
+msgstr "画像フィルターとオーバーレイ"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:24
+msgid "Image Filter & Search"
+msgstr "画像フィルターと検索"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:25
+msgid "Help visitors find the right image in large galleries:"
+msgstr "大規模なギャラリーで、訪問者が目的の画像を見つけやすくします:"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:27
+msgid "Category Filter"
+msgstr "カテゴリーフィルター"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:28
+msgid "Live Image Search"
+msgstr "ライブ画像検索"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:29
+msgid "Filter Item Count"
+msgstr "フィルターの項目数"
+
+#: app/blocks/gallery/panels/ProImageFilterSearch.jsx:30
+msgid "Filter & Search Styling"
+msgstr "フィルターと検索のスタイル"
+
+#: app/components/background/index.jsx:57
+#: app/components/border/index.jsx:50
+msgid "Solid"
+msgstr "単色"
+
+#: app/components/background/index.jsx:58
+msgid "Gradient"
+msgstr "グラデーション"
+
+#: app/components/batchAction/index.js:116
+msgid "Done."
+msgstr "完了しました。"
+
+#: app/components/batchAction/index.js:124
+msgid "The action could not be completed."
+msgstr "操作を完了できませんでした。"
+
+#: app/components/batchAction/index.js:139
+msgid "Working…"
+msgstr "処理中…"
+
+#: app/components/border/index.jsx:51
+msgid "Dashed"
+msgstr "破線"
+
+#: app/components/border/index.jsx:52
+msgid "Dotted"
+msgstr "点線"
+
+#: app/components/border/index.jsx:53
+msgid "Double"
+msgstr "二重線"
+
+#: app/components/border/index.jsx:88
+msgid "Border Width"
+msgstr "枠線の幅"
+
+#: app/components/border/index.jsx:103
+msgid "Border Hover Color"
+msgstr "ホバー時の枠線の色"
+
+#: app/components/border/index.jsx:104
+msgid "Border Color"
+msgstr "枠線の色"
+
+#: app/components/boxShadow/index.jsx:111
+msgid "Box Shadow"
+msgstr "ボックスシャドウ"
+
+#: app/components/boxShadow/index.jsx:121
+msgid "Shadow Type"
+msgstr "シャドウの種類"
+
+#: app/components/boxShadow/index.jsx:144
+msgid "Switch to presets"
+msgstr "プリセットに切り替え"
+
+#: app/components/boxShadow/index.jsx:145
+msgid "Switch to custom"
+msgstr "カスタムに切り替え"
+
+#: app/components/boxShadow/index.jsx:199
+msgid "X Offset"
+msgstr "X オフセット"
+
+#: app/components/boxShadow/index.jsx:200
+msgid "Y Offset"
+msgstr "Y オフセット"
+
+#: app/components/boxShadow/index.jsx:201
+msgid "Blur"
+msgstr "ぼかし"
+
+#: app/components/boxShadow/index.jsx:202
+msgid "Spread"
+msgstr "広がり"
+
+#: app/components/boxShadow/index.jsx:207
+#: app/components/boxShadow/index.jsx:217
+msgid "Shadow Color"
+msgstr "シャドウの色"
+
+#. translators: %s: option name, e.g. "Number".
+#: app/components/buttonGroup/index.jsx:102
+#, js-format
+msgid "%s (Pro)"
+msgstr "%s (Pro)"
+
+#: app/components/color/index.jsx:58
+msgid "Select colour"
+msgstr "色を選択"
+
+#: app/components/dualRange/index.jsx:172
+msgid "Range start"
+msgstr "範囲の開始"
+
+#: app/components/dualRange/index.jsx:173
+msgid "Range end"
+msgstr "範囲の終了"
+
+#: app/components/infoTip/index.jsx:33
+msgid "More information"
+msgstr "詳細情報"
+
+#: app/components/modal/index.jsx:164
+msgid "Dialog"
+msgstr "ダイアログ"
+
+#: app/components/popover/index.jsx:28
+msgid "Popover"
+msgstr "ポップオーバー"
+
+#: app/components/positionPicker/index.jsx:31
+msgid "Top left"
+msgstr "左上"
+
+#: app/components/positionPicker/index.jsx:32
+msgid "Top center"
+msgstr "上中央"
+
+#: app/components/positionPicker/index.jsx:33
+msgid "Top right"
+msgstr "右上"
+
+#: app/components/positionPicker/index.jsx:34
+msgid "Center left"
+msgstr "左中央"
+
+#: app/components/positionPicker/index.jsx:36
+msgid "Center right"
+msgstr "右中央"
+
+#: app/components/positionPicker/index.jsx:37
+msgid "Bottom left"
+msgstr "左下"
+
+#: app/components/positionPicker/index.jsx:38
+msgid "Bottom center"
+msgstr "下中央"
+
+#: app/components/positionPicker/index.jsx:39
+msgid "Bottom right"
+msgstr "右下"
+
+#: app/components/positionPicker/index.jsx:54
+msgid "Position"
+msgstr "位置"
+
+#: app/components/pro/features.js:342
+msgid "Metro layout is a Pro feature"
+msgstr "メトロレイアウトは Pro の機能です"
+
+#: app/components/pro/features.js:343
+msgid "Mix large and small covers in a mosaic."
+msgstr "大小のカバーをモザイク状に組み合わせます。"
+
+#: app/components/pro/features.js:347
+msgid "Custom cover images are a Pro feature"
+msgstr "カスタムカバー画像は Pro の機能です"
+
+#: app/components/pro/features.js:348
+msgid "Choose your own cover for each gallery."
+msgstr "ギャラリーごとに好きなカバーを選べます。"
+
+#: app/components/pro/features.js:352
+msgid "Stacked covers is a Pro feature"
+msgstr "重ねたカバーは Pro の機能です"
+
+#: app/components/pro/features.js:353
+msgid "Show each cover as a stack of photos."
+msgstr "各カバーを写真の束として表示します。"
+
+#: app/components/pro/features.js:357
+msgid "Password-protected albums are a Pro feature"
+msgstr "パスワード保護されたアルバムは Pro の機能です"
+
+#: app/components/pro/features.js:358
+msgid "Ask for a password before the album opens."
+msgstr "アルバムを開く前にパスワードを求めます。"
+
+#: app/components/pro/features.js:362
+msgid "Add to Album is a Pro feature"
+msgstr "「アルバムに追加」は Pro の機能です"
+
+#: app/components/pro/features.js:363
+msgid "Add the selection to an existing album."
+msgstr "選択したものを既存のアルバムに追加します。"
+
+#: app/components/pro/features.js:367
+msgid "Galleries on pages are a Pro feature"
+msgstr "ページ上のギャラリーは Pro の機能です"
+
+#: app/components/pro/features.js:368
+msgid "Add galleries built on your pages to an album."
+msgstr "ページ上で作成したギャラリーをアルバムに追加します。"
+
+#. translators: %s: layout name, e.g. "Metro".
+#: app/components/pro/features.js:375
+#, js-format
+msgid "%s layout is a Pro feature"
+msgstr "%s レイアウトは Pro の機能です"
+
+#: app/components/pro/features.js:378
+msgid "This layout is a Pro feature"
+msgstr "このレイアウトは Pro の機能です"
+
+#: app/components/pro/features.js:379
+msgid "Get Metro, Thumbnails, Staggered and Perspective."
+msgstr "メトロ、サムネイル、スタッガード、パースペクティブを利用できます。"
+
+#: app/components/pro/features.js:382
+msgid "This is a Pro feature"
+msgstr "これは Pro の機能です"
+
+#: app/components/pro/ProCardBadge.jsx:36
+#: app/components/pro/ProLock.jsx:103
+msgid "Upgrade"
+msgstr "アップグレード"
+
+#: app/components/pro/ProLock.jsx:105
+msgid "(Pro feature)"
+msgstr "(Pro 機能)"
+
+#: app/components/pro/ProNotice.jsx:175
+msgid "Upgrade to Pro!"
+msgstr "Pro にアップグレード！"
+
+#: app/components/pro/ProTag.jsx:17
+msgid "(Pro)"
+msgstr "(Pro)"
+
+#: app/components/pro/ProTag.jsx:29
+msgid "Available in Pro — upgrade (opens in a new tab)"
+msgstr "Pro で利用可能 — アップグレード (新しいタブで開く)"
+
+#: app/components/rangeControl/index.jsx:286
+#: app/components/spacing/index.jsx:208
+msgid "Toggle step presets"
+msgstr "ステップのプリセットを切り替え"
+
+#: app/components/resetButton/index.jsx:18
+msgid "Reset to default"
+msgstr "デフォルトにリセット"
+
+#: app/components/responsive/index.jsx:21
+#: app/ready-patterns/PreviewDrawer.jsx:163
+msgid "Mobile"
+msgstr "モバイル"
+
+#: app/components/spacing/index.jsx:354
+msgid "Unlink sides"
+msgstr "各辺のリンクを解除"
+
+#: app/components/spacing/index.jsx:355
+msgid "Link all sides"
+msgstr "すべての辺をリンク"
+
+#: app/components/tabControls/index.jsx:60
+msgid "Style"
+msgstr "スタイル"
+
+#: app/components/tabControls/index.jsx:82
+msgid "Advanced"
+msgstr "詳細"
+
+#: app/components/typography/index.jsx:78
+msgid "Thin 100"
+msgstr "Thin 100"
+
+#: app/components/typography/index.jsx:79
+msgid "Extra Light 200"
+msgstr "Extra Light 200"
+
+#: app/components/typography/index.jsx:80
+msgid "Light 300"
+msgstr "Light 300"
+
+#: app/components/typography/index.jsx:81
+msgid "Regular 400"
+msgstr "Regular 400"
+
+#: app/components/typography/index.jsx:82
+msgid "Medium 500"
+msgstr "Medium 500"
+
+#: app/components/typography/index.jsx:83
+msgid "Semi Bold 600"
+msgstr "Semi Bold 600"
+
+#: app/components/typography/index.jsx:84
+msgid "Bold 700"
+msgstr "Bold 700"
+
+#: app/components/typography/index.jsx:85
+msgid "Extra Bold 800"
+msgstr "Extra Bold 800"
+
+#: app/components/typography/index.jsx:86
+msgid "Black 900"
+msgstr "Black 900"
+
+#: app/components/typography/index.jsx:95
+msgid "Italic"
+msgstr "イタリック"
+
+#: app/components/typography/index.jsx:96
+msgid "Underline"
+msgstr "下線"
+
+#: app/components/typography/index.jsx:97
+msgid "Strikethrough"
+msgstr "取り消し線"
+
+#: app/components/typography/index.jsx:98
+msgid "Uppercase"
+msgstr "大文字"
+
+#: app/components/typography/index.jsx:99
+msgid "Lowercase"
+msgstr "小文字"
+
+#: app/components/typography/index.jsx:100
+msgid "Capitalize"
+msgstr "先頭を大文字"
+
+#: app/components/typography/index.jsx:155
+#: app/components/typography/index.jsx:295
+msgid "PX"
+msgstr "PX"
+
+#: app/components/typography/index.jsx:265
+msgid "Font Family"
+msgstr "フォントファミリー"
+
+#: app/components/typography/index.jsx:277
+msgid "Font Style"
+msgstr "フォントスタイル"
+
+#: app/components/typography/index.jsx:286
+msgid "Font Size"
+msgstr "フォントサイズ"
+
+#: app/components/typography/index.jsx:298
+msgid "Line Height"
+msgstr "行の高さ"
+
+#: app/components/typography/index.jsx:314
+msgid "Letter Spacing"
+msgstr "文字間隔"
+
+#: app/components/typography/index.jsx:323
+msgid "Word Spacing"
+msgstr "単語間隔"
+
+#: app/components/typography/index.jsx:335
+msgid "Text Format"
+msgstr "テキストの書式"
+
+#: app/layouts/controls/ColumnsControls.jsx:20
+#: app/layouts/controls/MasonryControls.jsx:29
+msgid "Columns"
+msgstr "列"
+
+#: app/layouts/controls/ColumnsControls.jsx:28
+#: app/layouts/controls/MasonryControls.jsx:37
+msgid "Set per device using the device switcher."
+msgstr "デバイス切り替えを使ってデバイスごとに設定します。"
+
+#: app/layouts/controls/JustifiedControls.jsx:24
+msgid "Maximum Row Height"
+msgstr "最大の行の高さ"
+
+#: app/layouts/controls/JustifiedControls.jsx:29
+msgid "Auto"
+msgstr "自動"
+
+#: app/layouts/controls/JustifiedControls.jsx:30
+msgid "Custom"
+msgstr "カスタム"
+
+#: app/layouts/controls/JustifiedControls.jsx:35
+msgid "Row Height (px)"
+msgstr "行の高さ (px)"
+
+#. translators: %d: number of galleries.
+#: app/lib/saved-note.js:46
+#, js-format
+msgid "%d gallery was already saved as a reusable gallery."
+msgid_plural "%d galleries were already saved as reusable galleries."
+msgstr[0] "%d 件のギャラリーはすでに再利用可能なギャラリーとして保存されていました。"
+
+#: app/lib/saved-note.js:58
+msgid "Retry adds it to the album without saving it again."
+msgid_plural "Retry adds them to the album without saving them again."
+msgstr[0] "「再試行」を押すと、再度保存せずにアルバムに追加されます。"
+
+#: app/lib/saved-note.js:67
+msgid "Create Album again uses it without saving it again."
+msgid_plural "Create Album again uses them without saving them again."
+msgstr[0] "もう一度「アルバムを作成」を押すと、再度保存せずにそれらが使用されます。"
+
+#: app/lib/saved-note.js:76
+msgid "It is in the list now: select it and add it to the album again."
+msgid_plural "They are in the list now: select them and add them to the album again."
+msgstr[0] "一覧に表示されるようになりました。選択して、もう一度アルバムに追加してください。"
+
+#: app/media-manager/AttachmentDetails.jsx:84
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:74
+msgid "Attachment Details"
+msgstr "添付ファイルの詳細"
+
+#: app/media-manager/AttachmentDetails.jsx:87
+msgid "Video Details"
+msgstr "動画の詳細"
+
+#: app/media-manager/AttachmentDetails.jsx:88
+msgid "Image Details"
+msgstr "画像の詳細"
+
+#: app/media-manager/AttachmentDetails.jsx:101
+msgid "No item selected. Select an item to see its details."
+msgstr "アイテムが選択されていません。詳細を表示するにはアイテムを選択してください。"
+
+#. translators: %s: host name the external media is loaded from, e.g. images.pexels.com.
+#: app/media-manager/AttachmentDetails.jsx:124
+#, js-format
+msgid "Source: %s"
+msgstr "ソース: %s"
+
+#: app/media-manager/AttachmentDetails.jsx:134
+msgid "View original"
+msgstr "オリジナルを表示"
+
+#: app/media-manager/AttachmentDetails.jsx:139
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:91
+msgid "Original image:"
+msgstr "元の画像:"
+
+#: app/media-manager/AttachmentDetails.jsx:150
+#: app/media-manager/edit-gallery/BulkActionBar.jsx:34
+msgid "Remove from gallery"
+msgstr "ギャラリーから削除"
+
+#: app/media-manager/AttachmentDetails.jsx:162
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:106
+msgid "Edit Image"
+msgstr "画像を編集"
+
+#: app/media-manager/AttachmentDetails.jsx:170
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:110
+msgid "Delete permanently"
+msgstr "完全に削除する"
+
+#: app/media-manager/AttachmentDetails.jsx:179
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:124
+msgid "Alt Text"
+msgstr "代替テキスト"
+
+#: app/media-manager/AttachmentDetails.jsx:198
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:157
+msgid "Caption"
+msgstr "キャプション"
+
+#: app/media-manager/AttachmentDetails.jsx:216
+msgid "File URL"
+msgstr "ファイルの URL"
+
+#: app/media-manager/AttachmentDetails.jsx:231
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:189
+msgid "Copied!"
+msgstr "コピーしました！"
+
+#: app/media-manager/AttachmentDetails.jsx:232
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:190
+msgid "Copy URL to clipboard"
+msgstr "URL をクリップボードにコピー"
+
+#: app/media-manager/AttachmentDetails.jsx:237
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:195
+msgid "Custom URL"
+msgstr "カスタム URL"
+
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:120
+msgid "Select an image to view its details."
+msgstr "詳細を表示するには画像を選択してください。"
+
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:140
+msgid "Learn how to describe the purpose of the image."
+msgstr "画像の目的を説明する方法を確認してください。"
+
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:142
+msgid "Leave empty if the image is purely decorative."
+msgstr "画像が純粋に装飾目的の場合は空欄のままにしてください。"
+
+#: app/media-manager/edit-gallery/AttachmentPanel.jsx:179
+msgid "File URL:"
+msgstr "ファイルの URL:"
+
+#: app/media-manager/edit-gallery/BulkActionBar.jsx:20
+msgid "Bulk actions"
+msgstr "一括操作"
+
+#. translators: %d: number of selected images.
+#: app/media-manager/edit-gallery/BulkActionBar.jsx:24
+#, js-format
+msgid "%d image selected"
+msgid_plural "%d images selected"
+msgstr[0] "%d 枚の画像を選択中"
+
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:152
+#: app/media-manager/edit-gallery/EditMediaGrid.jsx:30
+msgid "No media to display."
+msgstr "表示するメディアがありません。"
+
+#: app/media-manager/edit-gallery/EditGalleryModal.jsx:184
+msgid "Update Gallery"
+msgstr "ギャラリーを更新"
+
+#. translators: %s: media title.
+#: app/media-manager/edit-gallery/EditMediaCard.jsx:66
+#: app/media-manager/MediaCard.jsx:65
+#, js-format
+msgid "View details for %s"
+msgstr "%s の詳細を表示"
+
+#. translators: %s: media title.
+#: app/media-manager/edit-gallery/EditMediaCard.jsx:93
+#, js-format
+msgid "Remove %s from the gallery"
+msgstr "%s をギャラリーから削除"
+
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:22
+msgid "Gallery actions"
+msgstr "ギャラリーの操作"
+
+#: app/media-manager/edit-gallery/GallerySidebar.jsx:29
+msgid "Cancel Gallery"
+msgstr "ギャラリーをキャンセル"
+
+#: app/media-manager/edit-gallery/ReorderHintBar.jsx:19
+msgid "Drag and drop to reorder media files."
+msgstr "ドラッグ&ドロップでメディアファイルを並べ替えます。"
+
+#: app/media-manager/ExternalMediaPane.jsx:34
+msgid "Add Images"
+msgstr "画像を追加"
+
+#: app/media-manager/ExternalMediaPane.jsx:35
+msgid "Paste image URLs to embed them in your gallery. You can add several at once."
+msgstr "画像の URL を貼り付けてギャラリーに埋め込みます。一度に複数追加できます。"
+
+#: app/media-manager/ExternalMediaPane.jsx:36
+msgid "Image Link"
+msgstr "画像のリンク"
+
+#: app/media-manager/ExternalMediaPane.jsx:37
+msgid "Ex. https://example.com/image1234.jpeg"
+msgstr "例: https://example.com/image1234.jpeg"
+
+#: app/media-manager/ExternalMediaPane.jsx:38
+msgid "Add Image"
+msgstr "画像を追加"
+
+#: app/media-manager/ExternalMediaPane.jsx:39
+msgid "Enter a valid image URL (http or https)."
+msgstr "有効な画像 URL (http または https) を入力してください。"
+
+#: app/media-manager/ExternalMediaPane.jsx:40
+msgid "That image has already been added."
+msgstr "その画像はすでに追加されています。"
+
+#: app/media-manager/ExternalMediaPane.jsx:41
+msgid "That URL could not be loaded as an image."
+msgstr "その URL を画像として読み込めませんでした。"
+
+#: app/media-manager/ExternalMediaPane.jsx:42
+msgid "Remove image"
+msgstr "画像を削除"
+
+#: app/media-manager/ExternalMediaPane.jsx:46
+msgid "Add Videos"
+msgstr "動画を追加"
+
+#: app/media-manager/ExternalMediaPane.jsx:47
+msgid "Paste video URLs to embed them in your gallery. You can add several at once."
+msgstr "動画の URL を貼り付けてギャラリーに埋め込みます。一度に複数追加できます。"
+
+#: app/media-manager/ExternalMediaPane.jsx:48
+msgid "Video Link"
+msgstr "動画のリンク"
+
+#: app/media-manager/ExternalMediaPane.jsx:49
+msgid "Ex. https://example.com/video1234.mp4"
+msgstr "例: https://example.com/video1234.mp4"
+
+#: app/media-manager/ExternalMediaPane.jsx:50
+#: app/media-manager/ExternalMediaPane.jsx:62
+msgid "Add Video"
+msgstr "動画を追加"
+
+#: app/media-manager/ExternalMediaPane.jsx:51
+msgid "Enter a valid video URL (http or https)."
+msgstr "有効な動画 URL (http または https) を入力してください。"
+
+#: app/media-manager/ExternalMediaPane.jsx:52
+#: app/media-manager/ExternalMediaPane.jsx:64
+msgid "That video has already been added."
+msgstr "その動画はすでに追加されています。"
+
+#: app/media-manager/ExternalMediaPane.jsx:53
+msgid "That URL could not be loaded as a video."
+msgstr "その URL を動画として読み込めませんでした。"
+
+#: app/media-manager/ExternalMediaPane.jsx:54
+#: app/media-manager/ExternalMediaPane.jsx:66
+msgid "Remove video"
+msgstr "動画を削除"
+
+#: app/media-manager/ExternalMediaPane.jsx:58
+msgid "Add YouTube Videos"
+msgstr "YouTube 動画を追加"
+
+#: app/media-manager/ExternalMediaPane.jsx:59
+msgid "Paste YouTube links to embed them in your gallery. You can add several at once."
+msgstr "YouTube のリンクを貼り付けてギャラリーに埋め込みます。一度に複数追加できます。"
+
+#: app/media-manager/ExternalMediaPane.jsx:60
+msgid "YouTube Link"
+msgstr "YouTube のリンク"
+
+#: app/media-manager/ExternalMediaPane.jsx:61
+msgid "Ex. https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+msgstr "例: https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+
+#: app/media-manager/ExternalMediaPane.jsx:63
+msgid "Enter a valid YouTube URL."
+msgstr "有効な YouTube の URL を入力してください。"
+
+#: app/media-manager/ExternalMediaPane.jsx:65
+msgid "That YouTube URL could not be added."
+msgstr "その YouTube の URL を追加できませんでした。"
+
+#: app/media-manager/ExternalMediaPane.jsx:75
+msgid "That link took too long to respond. Check it and try again."
+msgstr "そのリンクの応答に時間がかかりすぎました。リンクを確認して、もう一度お試しください。"
+
+#. translators: %s: title or URL of the staged item.
+#: app/media-manager/ExternalMediaPane.jsx:228
+#, js-format
+msgid "Show details for %s"
+msgstr "%s の詳細を表示"
+
+#: app/media-manager/FilterBar.jsx:24
+msgid "All dates"
+msgstr "すべての日付"
+
+#: app/media-manager/FilterBar.jsx:32
+msgid "Filter by date"
+msgstr "日付で絞り込む"
+
+#: app/media-manager/FilterBar.jsx:42
+msgid "Search media"
+msgstr "メディアを検索"
+
+#: app/media-manager/media-sources.data.js:40
+msgid "Add media from"
+msgstr "メディアの追加元"
+
+#: app/media-manager/media-sources.data.js:44
+msgid "Images"
+msgstr "画像"
+
+#: app/media-manager/media-sources.data.js:51
+msgid "External Images"
+msgstr "外部画像"
+
+#: app/media-manager/media-sources.data.js:59
+msgid "Videos"
+msgstr "動画"
+
+#: app/media-manager/media-sources.data.js:66
+msgid "External Video"
+msgstr "外部動画"
+
+#: app/media-manager/media-sources.data.js:74
+msgid "YouTube"
+msgstr "YouTube"
+
+#: app/media-manager/media-sources.data.js:84
+msgid "Vimeo"
+msgstr "Vimeo"
+
+#: app/media-manager/media-sources.data.js:90
+msgid "TikTok"
+msgstr "TikTok"
+
+#: app/media-manager/media-sources.data.js:96
+msgid "Wistia"
+msgstr "Wistia"
+
+#: app/media-manager/MediaCard.jsx:33
+msgid "Untitled"
+msgstr "無題"
+
+#. translators: %s: media title.
+#: app/media-manager/MediaCard.jsx:92
+#, js-format
+msgid "Deselect %s"
+msgstr "%s の選択を解除"
+
+#: app/media-manager/MediaGrid.jsx:35
+msgid "No media added yet."
+msgstr "まだメディアが追加されていません。"
+
+#: app/media-manager/MediaLibraryBrowser.jsx:97
+msgid "Media library"
+msgstr "メディアライブラリ"
+
+#: app/media-manager/MediaLibraryBrowser.jsx:115
+msgid "No media found."
+msgstr "メディアが見つかりませんでした。"
+
+#: app/media-manager/MediaLibraryBrowser.jsx:128
+msgid "Loading media…"
+msgstr "メディアを読み込み中…"
+
+#. translators: %d: number of media items shown.
+#: app/media-manager/MediaLibraryBrowser.jsx:131
+#, js-format
+msgid "%d item shown"
+msgid_plural "%d items shown"
+msgstr[0] "%d 件のアイテムを表示中"
+
+#: app/media-manager/MediaModal.jsx:334
+msgid "Media source tabs"
+msgstr "メディアソースのタブ"
+
+#. translators: %d: selected item count.
+#: app/media-manager/MediaModal.jsx:380
+#, js-format
+msgid "%d item selected"
+msgid_plural "%d items selected"
+msgstr[0] "%d 件のアイテムを選択中"
+
+#. translators: %s: media source name, e.g. "Vimeo".
+#. translators: %s: layout name, e.g. "Metro".
+#: app/media-manager/MediaSidebar.jsx:65
+#: app/picker/LayoutCard.jsx:103
+#, js-format
+msgid "%s — available in Pro (opens the upgrade page in a new tab)"
+msgstr "%s — Pro で利用可能 (アップグレードページを新しいタブで開く)"
+
+#: app/media-manager/MediaSidebar.jsx:80
+msgid "Media sources"
+msgstr "メディアソース"
+
+#: app/media-manager/MediaThumb.jsx:31
+msgid "Video"
+msgstr "動画"
+
+#: app/media-manager/UploadPane.jsx:30
+msgid "Upload complete"
+msgstr "アップロード完了"
+
+#. translators: %d: number of uploaded files.
+#: app/media-manager/UploadPane.jsx:33
+#, js-format
+msgid "%d file added to your selection"
+msgid_plural "%d files added to your selection"
+msgstr[0] "%d 件のファイルを選択に追加しました"
+
+#. translators: 1: number of failed files, 2: number of files in the upload.
+#: app/media-manager/UploadPane.jsx:47
+#, js-format
+msgid "%1$d of %2$d file failed to upload"
+msgid_plural "%1$d of %2$d files failed to upload"
+msgstr[0] "%2$d 件中 %1$d 件のファイルのアップロードに失敗しました"
+
+#: app/media-manager/UploadPane.jsx:57
+msgid "Files that uploaded are kept in your selection."
+msgstr "アップロードできたファイルは選択に残っています。"
+
+#: app/media-manager/UploadPane.jsx:58
+msgid "Check the files below and try again."
+msgstr "下のファイルを確認して、もう一度お試しください。"
+
+#. translators: %d: number of files in the upload.
+#: app/media-manager/UploadPane.jsx:64
+#, js-format
+msgid "Uploading %d file"
+msgid_plural "Uploading %d files"
+msgstr[0] "%d 件のファイルをアップロード中"
+
+#. translators: %d: upload percent.
+#: app/media-manager/UploadPane.jsx:69
+#, js-format
+msgid "%d%% complete"
+msgstr "%d%% 完了"
+
+#. translators: %s: file size in bytes.
+#: app/media-manager/UploadPane.jsx:87
+#, js-format
+msgid "%s B"
+msgstr "%s B"
+
+#. translators: %s: file size in kilobytes.
+#: app/media-manager/UploadPane.jsx:89
+#, js-format
+msgid "%s KB"
+msgstr "%s KB"
+
+#. translators: %s: file size in megabytes.
+#: app/media-manager/UploadPane.jsx:91
+#, js-format
+msgid "%s MB"
+msgstr "%s MB"
+
+#. translators: %s: file size in gigabytes.
+#: app/media-manager/UploadPane.jsx:93
+#, js-format
+msgid "%s GB"
+msgstr "%s GB"
+
+#: app/media-manager/UploadPane.jsx:108
+msgid "Uploaded"
+msgstr "アップロード済み"
+
+#: app/media-manager/UploadPane.jsx:111
+msgid "Upload failed"
+msgstr "アップロード失敗"
+
+#: app/media-manager/UploadPane.jsx:115
+msgid "Processing…"
+msgstr "処理中…"
+
+#: app/media-manager/UploadPane.jsx:117
+msgid "Uploading…"
+msgstr "アップロード中…"
+
+#. translators: %d: upload percent.
+#: app/media-manager/UploadPane.jsx:150
+#, js-format
+msgid "%d%%"
+msgstr "%d%%"
+
+#: app/media-manager/UploadPane.jsx:207
+msgid "Drop files to upload"
+msgstr "アップロードするファイルをドロップ"
+
+#: app/media-manager/UploadPane.jsx:208
+msgid "or"
+msgstr "または"
+
+#: app/media-manager/UploadPane.jsx:210
+msgid "Select Files"
+msgstr "ファイルを選択"
+
+#: app/media-manager/UploadPane.jsx:227
+#: app/media-manager/UploadPane.jsx:263
+msgid "Upload progress"
+msgstr "アップロードの進行状況"
+
+#. translators: 1: number of uploaded files, 2: number of files in the upload.
+#: app/media-manager/UploadPane.jsx:243
+#, js-format
+msgid "%1$d of %2$d files uploaded"
+msgstr "%2$d 件中 %1$d 件のファイルをアップロードしました"
+
+#. translators: %d: number of files in the upload.
+#: app/media-manager/UploadPane.jsx:252
+#, js-format
+msgid "/%d"
+msgstr "/%d"
+
+#. translators: 1: width in pixels, 2: height in pixels.
+#: app/media-manager/useAttachmentDetails.js:186
+#: app/media-manager/useAttachmentDetails.js:193
+#, js-format
+msgid "%1$d by %2$d pixels"
+msgstr "%1$d × %2$d ピクセル"
+
+#: app/media-manager/useAttachmentDetails.js:317
+msgid "this item"
+msgstr "このアイテム"
+
+#. translators: %s: title or file name of the attachment being deleted.
+#: app/media-manager/useAttachmentDetails.js:326
+#, js-format
+msgid "Permanently delete “%s”?"
+msgstr "「%s」を完全に削除しますか？"
+
+#: app/media-manager/useAttachmentDetails.js:330
+msgid "This removes the file from your Media Library and from every gallery that uses it. This action cannot be undone."
+msgstr "メディアライブラリと、このファイルを使用しているすべてのギャラリーからファイルが削除されます。この操作は取り消せません。"
+
+#. translators: %s: title or file name of the attachment.
+#: app/media-manager/useAttachmentDetails.js:365
+#, js-format
+msgid "Could not delete “%s”. You may not have permission, or the file may be in use. Please try again."
+msgstr "「%s」を削除できませんでした。権限がないか、ファイルが使用中の可能性があります。もう一度お試しください。"
+
+#. translators: %s: title or file name of the attachment.
+#: app/media-manager/useAttachmentDetails.js:380
+#, js-format
+msgid "Could not load “%s” to delete it — it may have already been removed. Refresh and try again."
+msgstr "削除するために「%s」を読み込めませんでした。すでに削除されている可能性があります。再読み込みしてもう一度お試しください。"
+
+#: app/media-manager/useMediaLibrary.js:445
+msgid "Could not load media. Please try again."
+msgstr "メディアを読み込めませんでした。もう一度お試しください。"
+
+#: app/picker/LayoutPicker.jsx:51
+msgid "Choose a layout to start building your gallery"
+msgstr "レイアウトを選んでギャラリーの作成を始めましょう"
+
+#: app/picker/LayoutPicker.jsx:60
+msgid "Apply Layout"
+msgstr "レイアウトを適用"
+
+#: app/picker/layouts.data.js:36
+msgid "Auto. Justified"
+msgstr "自動ジャスティファイ"
+
+#: app/picker/layouts.data.js:59
+msgid "Metro"
+msgstr "メトロ"
+
+#: app/picker/layouts.data.js:65
+msgid "Thumbnails"
+msgstr "サムネイル"
+
+#: app/picker/layouts.data.js:71
+msgid "Staggered"
+msgstr "スタッガード"
+
+#: app/picker/layouts.data.js:77
+msgid "Perspective"
+msgstr "パースペクティブ"
+
+#: app/ready-patterns/ErrorBoundary.jsx:62
+msgid "The pattern library could not be displayed."
+msgstr "パターンライブラリを表示できませんでした。"
+
+#: app/ready-patterns/ErrorBoundary.jsx:65
+msgid "Try again"
+msgstr "もう一度試す"
+
+#: app/ready-patterns/index.js:179
+#: app/ready-patterns/index.js:306
+#: app/ready-patterns/Library.jsx:367
+#: app/ready-patterns/Library.jsx:384
+msgid "Ready Patterns Library"
+msgstr "既製パターンライブラリ"
+
+#: app/ready-patterns/Library.jsx:227
+msgid "All layouts"
+msgstr "すべてのレイアウト"
+
+#: app/ready-patterns/Library.jsx:239
+msgid "All categories"
+msgstr "すべてのカテゴリー"
+
+#: app/ready-patterns/Library.jsx:289
+#: app/ready-patterns/PatternCard.jsx:86
+#: app/ready-patterns/PreviewDrawer.jsx:148
+msgid "Insert"
+msgstr "挿入"
+
+#: app/ready-patterns/Library.jsx:290
+#: app/ready-patterns/PreviewDrawer.jsx:130
+msgid "Use style"
+msgstr "スタイルを使用"
+
+#. translators: %d: number of album demos currently shown.
+#: app/ready-patterns/Library.jsx:296
+#, js-format
+msgid "%d album demo"
+msgid_plural "%d album demos"
+msgstr[0] "%d 件のアルバムデモ"
+
+#. translators: %d: number of patterns currently shown.
+#: app/ready-patterns/Library.jsx:301
+#, js-format
+msgid "%d pattern"
+msgid_plural "%d patterns"
+msgstr[0] "%d 件のパターン"
+
+#: app/ready-patterns/Library.jsx:391
+msgid "What to browse"
+msgstr "閲覧する対象"
+
+#: app/ready-patterns/Library.jsx:457
+msgid "Search album demos"
+msgstr "アルバムデモを検索"
+
+#: app/ready-patterns/Library.jsx:490
+msgid "No album demos to show."
+msgstr "表示できるアルバムデモはありません。"
+
+#: app/ready-patterns/Library.jsx:495
+msgid "Try a different category or search term, or check back later."
+msgstr "別のカテゴリーや検索キーワードを試すか、後でもう一度確認してください。"
+
+#: app/ready-patterns/LockedCta.jsx:38
+msgid "Pro only"
+msgstr "Pro 限定"
+
+#: app/ready-patterns/LockedCta.jsx:52
+#: app/ready-patterns/PreviewDrawer.jsx:149
+msgid "Upgrade to Pro to use this pattern"
+msgstr "このパターンを使うには Pro にアップグレードしてください"
+
+#: app/ready-patterns/PatternCard.jsx:49
+msgid "Hot"
+msgstr "人気"
+
+#: app/ready-patterns/PatternCard.jsx:52
+msgid "Upcoming"
+msgstr "近日公開"
+
+#: app/ready-patterns/PatternCard.jsx:115
+msgid "Preview"
+msgstr "プレビュー"
+
+#: app/ready-patterns/PatternCard.jsx:134
+msgid "Remove from favourites"
+msgstr "お気に入りから削除"
+
+#: app/ready-patterns/PatternCard.jsx:135
+msgid "Add to favourites"
+msgstr "お気に入りに追加"
+
+#: app/ready-patterns/PatternCard.jsx:143
+msgid "Get Pro"
+msgstr "Pro を入手"
+
+#: app/ready-patterns/PatternCard.jsx:153
+#: app/ready-patterns/PreviewDrawer.jsx:486
+msgid "Inserting…"
+msgstr "挿入中…"
+
+#: app/ready-patterns/PatternCard.jsx:166
+#: app/ready-patterns/PatternCard.jsx:169
+msgid "View demo"
+msgstr "デモを見る"
+
+#: app/ready-patterns/PatternGrid.jsx:82
+msgid "No favourites yet."
+msgstr "お気に入りはまだありません。"
+
+#: app/ready-patterns/PatternGrid.jsx:83
+msgid "No patterns match those filters."
+msgstr "その条件に一致するパターンはありません。"
+
+#: app/ready-patterns/PatternGrid.jsx:88
+msgid "Tap the heart on a pattern to keep it here."
+msgstr "パターンのハートをタップすると、ここに保存されます。"
+
+#: app/ready-patterns/PatternGrid.jsx:89
+msgid "Try a different layout, category or search term."
+msgstr "別のレイアウト、カテゴリー、検索キーワードを試してください。"
+
+#. translators: 1: position of the open gallery in its album, 2: number of galleries in the album.
+#: app/ready-patterns/PreviewDrawer.jsx:97
+#, js-format
+msgid "Galleries %1$d of %2$d"
+msgstr "ギャラリー %1$d / %2$d"
+
+#: app/ready-patterns/PreviewDrawer.jsx:101
+msgid "Browse the album’s galleries"
+msgstr "アルバムのギャラリーを閲覧"
+
+#: app/ready-patterns/PreviewDrawer.jsx:102
+msgid "Previous gallery"
+msgstr "前のギャラリー"
+
+#: app/ready-patterns/PreviewDrawer.jsx:103
+msgid "Next gallery"
+msgstr "次のギャラリー"
+
+#. translators: 1: position of the previewed album demo, 2: number of album demos shown.
+#: app/ready-patterns/PreviewDrawer.jsx:122
+#, js-format
+msgid "Album demos %1$d of %2$d"
+msgstr "アルバムデモ %1$d / %2$d"
+
+#: app/ready-patterns/PreviewDrawer.jsx:126
+msgid "Browse album demos"
+msgstr "アルバムデモを閲覧"
+
+#: app/ready-patterns/PreviewDrawer.jsx:127
+msgid "Previous album demo"
+msgstr "前のアルバムデモ"
+
+#: app/ready-patterns/PreviewDrawer.jsx:128
+msgid "Next album demo"
+msgstr "次のアルバムデモ"
+
+#: app/ready-patterns/PreviewDrawer.jsx:129
+msgid "Album demo preview"
+msgstr "アルバムデモのプレビュー"
+
+#: app/ready-patterns/PreviewDrawer.jsx:131
+msgid "Upgrade to Pro to use this album demo"
+msgstr "このアルバムデモを使うには Pro にアップグレードしてください"
+
+#: app/ready-patterns/PreviewDrawer.jsx:132
+msgid "No preview is available for this album demo."
+msgstr "このアルバムデモにはプレビューがありません。"
+
+#. translators: 1: position of the previewed pattern, 2: number of patterns shown.
+#: app/ready-patterns/PreviewDrawer.jsx:140
+#, js-format
+msgid "Patterns %1$d of %2$d"
+msgstr "パターン %1$d / %2$d"
+
+#: app/ready-patterns/PreviewDrawer.jsx:144
+msgid "Browse patterns"
+msgstr "パターンを閲覧"
+
+#: app/ready-patterns/PreviewDrawer.jsx:145
+msgid "Previous pattern"
+msgstr "前のパターン"
+
+#: app/ready-patterns/PreviewDrawer.jsx:146
+msgid "Next pattern"
+msgstr "次のパターン"
+
+#: app/ready-patterns/PreviewDrawer.jsx:147
+msgid "Pattern preview"
+msgstr "パターンのプレビュー"
+
+#: app/ready-patterns/PreviewDrawer.jsx:150
+msgid "No preview is available for this pattern."
+msgstr "このパターンにはプレビューがありません。"
+
+#: app/ready-patterns/PreviewDrawer.jsx:439
+msgid "Preview width"
+msgstr "プレビューの幅"
+
+#. translators: %s: pattern name.
+#: app/ready-patterns/PreviewDrawer.jsx:520
+#, js-format
+msgid "Preview of %s"
+msgstr "%s のプレビュー"
+
+#: app/ready-patterns/PreviewDrawer.jsx:573
+msgid "Prev"
+msgstr "前へ"
+
+#: app/ready-patterns/Sidebar.jsx:114
+msgid "Search patterns"
+msgstr "パターンを検索"
+
+#: app/ready-patterns/Sidebar.jsx:117
+msgid "Free"
+msgstr "無料"
+
+#: app/ready-patterns/Sidebar.jsx:118
+msgid "Pro"
+msgstr "Pro"
+
+#: app/ready-patterns/Sidebar.jsx:129
+msgid "Filter by tier"
+msgstr "プランで絞り込む"
+
+#: app/ready-patterns/Sidebar.jsx:166
+msgid "Layout Type"
+msgstr "レイアウトの種類"
+
+#: app/ready-patterns/Sidebar.jsx:167
+msgid "Filter by layout"
+msgstr "レイアウトで絞り込む"
+
+#: app/ready-patterns/Sidebar.jsx:174
+msgid "Category Type"
+msgstr "カテゴリーの種類"
+
+#: app/ready-patterns/Sidebar.jsx:175
+msgid "Filter by category"
+msgstr "カテゴリーで絞り込む"
+
+#: app/ready-patterns/Toolbar.jsx:18
+#: app/ready-patterns/Toolbar.jsx:60
+msgid "Sort By"
+msgstr "並べ替え"
+
+#: app/ready-patterns/Toolbar.jsx:19
+msgid "Popular"
+msgstr "人気順"
+
+#: app/ready-patterns/Toolbar.jsx:20
+msgid "Latest"
+msgstr "新着順"
+
+#: app/ready-patterns/Toolbar.jsx:73
+msgid "Sort patterns"
+msgstr "パターンを並べ替え"
+
+#: app/ready-patterns/Toolbar.jsx:98
+msgid "Grid density"
+msgstr "グリッドの密度"
+
+#: app/ready-patterns/Toolbar.jsx:110
+msgid "columns"
+msgstr "列"
+
+#: app/ready-patterns/Toolbar.jsx:127
+msgid "Show all"
+msgstr "すべて表示"
+
+#: app/ready-patterns/Toolbar.jsx:128
+msgid "Show favourites only"
+msgstr "お気に入りのみ表示"
+
+#: app/ready-patterns/Toolbar.jsx:141
+msgid "Refresh the library"
+msgstr "ライブラリを更新"
+
+#: app/ready-patterns/usePatternLibrary.js:158
+msgid "The pattern library could not be loaded."
+msgstr "パターンライブラリを読み込めませんでした。"
+
+#: app/ready-patterns/usePatternLibrary.js:245
+msgid "That pattern is empty."
+msgstr "そのパターンは空です。"
+
+#: app/ready-patterns/usePatternLibrary.js:251
+msgid "That pattern contained no blocks."
+msgstr "そのパターンにはブロックが含まれていません。"
+
+#: app/ready-patterns/useShowcases.js:111
+msgid "The album demos could not be loaded."
+msgstr "アルバムデモを読み込めませんでした。"
+
+#: app/ready-patterns/useShowcases.js:166
+msgid "Album style added. Add your galleries to fill it."
+msgstr "アルバムスタイルを追加しました。ギャラリーを追加して完成させてください。"
+
+#: app/ready-patterns/useShowcases.js:209
+#: app/ready-patterns/useShowcases.js:236
+msgid "That album could not be inserted."
+msgstr "そのアルバムを挿入できませんでした。"
+
+#. translators: %d: number of galleries saved with the album.
+#: app/ready-patterns/useShowcases.js:223
+#, js-format
+msgid "Album added, with %d gallery saved to your Galleries."
+msgid_plural "Album added, with %d galleries saved to your Galleries."
+msgstr[0] "アルバムを追加し、%d 件のギャラリーを「ギャラリー」に保存しました。"
+
+#. translators: <strong>…</strong> is drawn bold; keep the tags.
+#: src/Admin/DashboardConfig.php:1176
+msgid "Since 2016, <strong>ShapedPlugin LLC</strong> has built WordPress websites for clients and partners, and again and again we reached for gallery plugins that were slow to load, hard to customize, or awkward to manage once a site held hundreds of photos. None of them had the design quality and control we needed—so we decided to build our own."
+msgstr "<strong>ShapedPlugin LLC</strong> は 2016 年からクライアントやパートナーのために WordPress サイトを構築してきました。その中で何度も使ったギャラリープラグインは、読み込みが遅い、カスタマイズしにくい、写真が数百枚になると管理しづらい、というものばかりでした。必要なデザイン品質とコントロールを備えたものがなかったため、自分たちで作ることにしたのです。"
+
+#. translators: %s: plugin name. <strong>…</strong> is drawn bold; keep the tags.
+#: src/Admin/DashboardConfig.php:1179
+#, php-format
+msgid "<strong>%s</strong> turns your photos and videos into fast, responsive galleries, with justified, grid, and masonry layouts, albums that organize your galleries, and a built-in lightbox. Design each gallery visually in the block editor, then place it anywhere with a block or shortcode—we’re sure you’ll enjoy using it."
+msgstr "<strong>%s</strong> は、写真や動画を高速でレスポンシブなギャラリーに変えます。ジャスティファイ・グリッド・メイソンリーのレイアウト、ギャラリーを整理するアルバム、内蔵のライトボックスを備えています。ブロックエディターで各ギャラリーを視覚的にデザインし、ブロックまたはショートコードでどこにでも配置できます。きっと気に入っていただけるはずです。"

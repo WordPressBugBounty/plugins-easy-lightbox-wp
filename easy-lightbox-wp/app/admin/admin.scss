@@ -207,7 +207,13 @@ $sp-shaped-gallery-dash-bg: #fafafa;
 	 * render callback prints the mount node bare (no .wrap) for the same reason.
 	 */
 	margin: 0 0 0 -20px;
-	min-height: calc(100vh - 32px);
+	/*
+	 * A viewport at least, and down to the side menu's bottom edge when the menu
+	 * is what makes the page longer, so FooterBar always ends the page rather than
+	 * floating mid-page above bare ground. The menu's reach is measured in JS
+	 * (utils/page-floor.js): core floats it beside this node, so no CSS can.
+	 */
+	min-height: max(calc(100vh - 32px), var(--sp-shaped-gallery-dash-floor, 0px));
 	color: var(--sp-shaped-gallery-dash-text);
 	background: var(--sp-shaped-gallery-dash-bg);
 	font-size: 14px;
@@ -271,17 +277,28 @@ $sp-shaped-gallery-dash-bg: #fafafa;
 		display: flex;
 	}
 
+	/* A button: it opens the changelog drawer (components/ChangelogDrawer.jsx). */
 	&__version {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
+		margin: 0;
 		padding: 4px 10px;
 		color: var(--sp-shaped-gallery-dash-text);
+		font-family: inherit;
 		font-size: 13px;
 		font-weight: 500;
 		line-height: 14px;
+		background: transparent;
 		border: 1px solid var(--sp-shaped-gallery-dash-border-soft);
 		border-radius: var(--sp-shaped-gallery-dash-radius-pill);
+		cursor: pointer;
+		transition: border-color 0.15s ease, color 0.15s ease;
+
+		&:hover {
+			color: var(--sp-shaped-gallery-dash-accent-strong);
+			border-color: var(--sp-shaped-gallery-dash-accent);
+		}
 	}
 
 	&__header-end {
@@ -368,13 +385,31 @@ $sp-shaped-gallery-dash-bg: #fafafa;
 /*
  * The mount node is printed without WordPress's `.wrap`, so any admin notice that
  * survives the dashboard's own suppression would sit flush against the viewport
- * edge. Safe as a bare selector: this stylesheet is enqueued on the dashboard
- * screen only — see Assets::enqueue_admin().
+ * edge. It lines up with the dashboard's content column instead — the header's
+ * brand and help menu, the cards below — and keeps clear of the header bar under
+ * it. Safe as a bare selector: this stylesheet is enqueued on the dashboard screen
+ * only — see Assets::enqueue_admin().
+ *
+ * The numbers are the dashboard's own tokens, which live on its mount node and so
+ * do not reach a notice printed before it: the 1400px measure less its 32px side
+ * padding, offset by the 20px of #wpcontent padding the mount node cancels.
  */
 #wpbody-content > .notice,
 #wpbody-content > .updated,
 #wpbody-content > .error {
-	margin: 12px 20px 0;
+	box-sizing: border-box;
+	max-width: 1336px;
+	margin: 16px 32px 16px max(12px, calc((100% - 1380px) / 2 + 12px));
+
+	/* The dashboard's 24px side padding at this width. */
+	@media (max-width: 1024px) {
+		margin-inline: 4px 24px;
+	}
+
+	/* And its 16px. */
+	@media (max-width: 600px) {
+		margin-inline: -4px 16px;
+	}
 }
 
 /*

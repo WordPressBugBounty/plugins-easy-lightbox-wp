@@ -60,7 +60,7 @@ export const SORT = {
 /**
  * Grid density options, in the order the toolbar draws them.
  *
- * Two, matching the reference library — the card is a fixed 3:2 box inside a
+ * Two, matching the reference library — the card is a fixed 4:3 box inside a
  * 20px frame, and a fourth column shrinks it below the width at which a
  * screenshot of a gallery is still readable.
  */

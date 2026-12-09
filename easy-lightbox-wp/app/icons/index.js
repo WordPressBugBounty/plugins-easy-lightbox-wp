@@ -1993,13 +1993,37 @@ export const PencilIcon = () => (
 
 /**
  * Duplicate glyph — a sheet copied over another, matching the design's row action.
+ * Also a placement's Make a Copy for This Page, the same act on an album: there a
+ * core menu item clones it with its icon class, and core's `Icon` passes `size`.
  *
+ * @param {Object} props
+ * @param {number} [props.size]      Rendered edge length in px.
+ * @param {string} [props.className] Class on the `<svg>`.
  * @return {JSX.Element} Icon.
  */
-export const DuplicateIcon = () => (
-	<SVG width={ 24 } height={ 24 } viewBox="0 0 24 24" aria-hidden="true">
+export const DuplicateIcon = ( { size = 24, className } ) => (
+	<SVG className={ className } width={ size } height={ size } viewBox="0 0 24 24" aria-hidden="true">
 		<Rect { ...stroke } x={ 4 } y={ 4 } width={ 11 } height={ 11 } rx={ 2 } />
 		<Path { ...stroke } d="M9 19v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-1" />
+	</SVG>
+);
+
+/**
+ * Swap glyph — two opposed arrows, one thing exchanged for another: a placement's
+ * Replace Album…. In the row-action set's line style, beside Duplicate; core's
+ * `replace` is filled blocks, heavy beside these and unclear at 20px.
+ *
+ * @param {Object} props
+ * @param {number} [props.size]      Rendered edge length in px.
+ * @param {string} [props.className] Class on the `<svg>`.
+ * @return {JSX.Element} Icon.
+ */
+export const SwapIcon = ( { size = 24, className } ) => (
+	<SVG className={ className } width={ size } height={ size } viewBox="0 0 24 24" aria-hidden="true">
+		<Path { ...stroke } d="M8 3 4 7l4 4" />
+		<Path { ...stroke } d="M4 7h16" />
+		<Path { ...stroke } d="m16 21 4-4-4-4" />
+		<Path { ...stroke } d="M20 17H4" />
 	</SVG>
 );
 

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace ShapedPlugin\ShapedGallery\Rest;
 
+use ShapedPlugin\ShapedGallery\Core\AlbumNaming;
 use ShapedPlugin\ShapedGallery\Modules\Albums;
 use ShapedPlugin\ShapedGallery\Patterns\PatternLibrary;
 use WP_Error;
@@ -253,10 +254,16 @@ class PatternController {
 				'callback'            => array( $this, 'insert_showcase' ),
 				'permission_callback' => array( $this, 'can_import' ),
 				'args'                => array(
-					'id' => array(
+					'id'   => array(
 						'type'              => 'integer',
 						'required'          => true,
 						'sanitize_callback' => 'absint',
+					),
+					// The post being edited: the album's home (AlbumNaming::page_for()
+					// checks it). Cast, not absint()ed — a negative id is no post.
+					'page' => array(
+						'type'    => 'integer',
+						'default' => 0,
 					),
 				),
 			)
@@ -380,6 +387,12 @@ class PatternController {
 	/**
 	 * POST /patterns/showcases/insert.
 	 *
+	 * `content` is the demo's section with the new album placed in it, returned
+	 * unescaped for the editor to parse, as a pattern's markup is
+	 * ({@see self::import_pattern()}); '' means the album alone. The optional
+	 * `page` (the post being edited) becomes the album's home, the one page whose
+	 * placement edits it in place ({@see AlbumHome}).
+	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
@@ -390,11 +403,16 @@ class PatternController {
 			return $made;
 		}
 
+		// The page it is inserted on is the album's home, where its placement edits
+		// it; it keeps the demo's name rather than taking the page's.
+		AlbumNaming::remember_home( (int) $made['album'], AlbumNaming::page_for( (int) $request->get_param( 'page' ) ) );
+
 		return rest_ensure_response(
 			array(
 				'success'   => true,
 				'album'     => $made['album'],
 				'galleries' => count( $made['galleries'] ),
+				'content'   => (string) ( $made['content'] ?? '' ),
 			)
 		);
 	}

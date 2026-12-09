@@ -127,7 +127,7 @@ registerBlockType( blockOptions.name, {
 const albumVariation = {
 	name: 'album',
 	title: __( 'Album', 'easy-lightbox-wp' ),
-	description: __( 'Show saved galleries as covers. Each cover opens its gallery on the same page.', 'easy-lightbox-wp' ),
+	description: __( 'Showcase several galleries as one album that visitors browse without leaving the page.', 'easy-lightbox-wp' ),
 	keywords: [ 'album', 'galleries', 'collection', 'portfolio' ],
 	icon: albumIcon,
 	attributes: albumDefaults(),

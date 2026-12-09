@@ -16,9 +16,9 @@
  * here and an album of them in the demo's design (`useShowcases#insertAlbum`) —
  * for an administrator; anyone else gets **Use style**, an empty album in the
  * demo's design (`useShowcases#insert`). It browses exactly like a pattern: the
- * same sidebar (tier, search, Category Type; there is no layout axis), the same
- * grid and the same preview drawer, each told only what the kind does
- * differently. Switching kind resets
+ * same sidebar (tier, search, Layout Type — the album's own Album Layout — and
+ * Category Type), the same grid and the same preview drawer, each told only what
+ * the kind does differently. Switching kind resets
  * the filters, because a category picked in one list need not exist in the
  * other, and an active facet with no row of its own would empty the grid with
  * nothing on screen saying why.
@@ -213,21 +213,25 @@ export default function Library( { onClose, initialLayout = 'all' } ) {
 	const handlePrev = useCallback( () => step( -1 ), [ step ] );
 	const handleNext = useCallback( () => step( 1 ), [ step ] );
 
-	// No layout axis for Album Demos: an album is not a layout. An empty list is
-	// what makes the Sidebar leave the group out.
+	/*
+	 * Album Demos browse by their own Album Layouts (Grid, Metro), as patterns do by
+	 * Layout Type. A provider older than that sends none, and an empty list is what
+	 * makes the Sidebar leave the group out.
+	 */
+	const activeLayouts = isShowcases ? showcases.layouts : layouts;
 	const layoutOptions = useMemo(
 		() =>
-			isShowcases
+			isShowcases && ! activeLayouts.length
 				? []
 				: [
 						{ label: __( 'All layouts', 'easy-lightbox-wp' ), value: 'all', count: total },
-						...layouts.map( ( entry ) => ( {
+						...activeLayouts.map( ( entry ) => ( {
 							label: entry.label,
 							value: entry.value,
 							count: entry.count,
 						} ) ),
 				  ],
-		[ isShowcases, layouts, total ]
+		[ isShowcases, activeLayouts, total ]
 	);
 
 	const categoryOptions = useMemo(

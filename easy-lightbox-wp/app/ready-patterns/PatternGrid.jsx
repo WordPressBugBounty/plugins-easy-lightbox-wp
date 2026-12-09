@@ -22,7 +22,9 @@ const Skeleton = memo( ( { columns } ) => (
 	<div className={ `sp-shaped-patterns__grid is-cols-${ columns }` } aria-hidden="true">
 		{ Array.from( { length: 9 } ).map( ( _, index ) => (
 			<div className="sp-shaped-patterns__card is-skeleton" key={ index }>
-				<div className="sp-shaped-patterns__card-thumb" />
+				<div className="sp-shaped-patterns__card-thumb">
+					<div className="sp-shaped-patterns__card-media" />
+				</div>
 				<div className="sp-shaped-patterns__card-body">
 					<span className="sp-shaped-patterns__skeleton-line" />
 					<span className="sp-shaped-patterns__skeleton-btn" />

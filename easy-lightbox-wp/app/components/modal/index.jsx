@@ -11,12 +11,16 @@
  * focus, and the backdrop click still closes — but the trap is not airtight.
  *
  * @param {Object}   props
- * @param {boolean}  props.opened       Whether the modal is visible.
- * @param {Function} props.onClose      Close handler (backdrop, close button, Escape).
- * @param {Node}     props.children     Modal contents.
- * @param {string}   [props.className]  Extra class on the modal panel.
- * @param {string}   [props.label]      Accessible name (aria-label).
- * @param {string}   [props.labelledBy] Id of an element naming the modal.
+ * @param {boolean}  props.opened        Whether the modal is visible.
+ * @param {Function} props.onClose       Close handler (backdrop, close button, Escape).
+ * @param {Node}     props.children      Modal contents.
+ * @param {string}   [props.className]   Extra class on the modal panel.
+ * @param {string}   [props.label]       Accessible name (aria-label).
+ * @param {string}   [props.labelledBy]  Id of an element naming the modal.
+ * @param {boolean}  [props.closeButton] Whether to show the × in the corner. A yes/no
+ *                                       question passes false: its own Cancel is the
+ *                                       way out, and a second one only repeats it.
+ *                                       Escape and the backdrop still close it.
  * @return {(JSX.Element|null)} Modal, or null when closed.
  */
 import { __ } from '@wordpress/i18n';
@@ -50,7 +54,15 @@ function focusableWithin( root ) {
 	);
 }
 
-function Modal( { opened, onClose, children, className = '', label = '', labelledBy = '' } ) {
+function Modal( {
+	opened,
+	onClose,
+	children,
+	className = '',
+	label = '',
+	labelledBy = '',
+	closeButton = true,
+} ) {
 	const panelRef = useRef( null );
 	const returnFocusRef = useRef( null );
 
@@ -153,13 +165,18 @@ function Modal( { opened, onClose, children, className = '', label = '', labelle
 				aria-labelledby={ labelledBy || undefined }
 				tabIndex={ -1 }
 			>
-				<Button
-					className="sp-shaped-gallery-modal__close"
-					icon={ close }
-					label={ __( 'Close', 'easy-lightbox-wp' ) }
-					showTooltip
-					onClick={ onClose }
-				/>
+				{ closeButton && (
+					<Button
+						className="sp-shaped-gallery-modal__close"
+						icon={ close }
+						label={ __( 'Close', 'easy-lightbox-wp' ) }
+						// The × says it already, and the button takes focus on open, so a
+						// tooltip would pop a second "Close" over every dialog. The label
+						// still names it for a screen reader.
+						showTooltip={ false }
+						onClick={ onClose }
+					/>
+				) }
 				{ children }
 			</div>
 		</>

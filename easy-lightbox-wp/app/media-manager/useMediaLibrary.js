@@ -26,6 +26,15 @@
  *   the wire when the upload lands is the ordinary case on a slow site, not an
  *   edge — and writing its answer put a cached page without the upload in front of
  *   the hand-off, the upload selected and nowhere in the grid.
+ *
+ * Memory bound: the list on screen is never cut short — Load more keeps adding
+ * pages for as long as the server has them, as core's media library does. What is
+ * bounded is what stays behind: at most `MAX_KEYS` queries are held, and a query
+ * nobody is showing any more is trimmed back to its first `COLD_PAGES` pages
+ * (`trimmed()`), so returning to it paints instantly and Load more carries on
+ * from there. Cutting the ACTIVE list instead (the old per-key cap) kept asking
+ * the server for pages it then threw away: past 400 items, Load more stayed on
+ * screen and nothing new ever appeared.
  */
 import { useEffect, useReducer, useRef, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
@@ -35,7 +44,7 @@ import { normalizeAttachment } from './normalize';
 
 const PER_PAGE = 40;
 const MAX_KEYS = 12; // LRU cap on distinct query keys held at once.
-const MAX_ITEMS_PER_KEY = 400; // Soft cap so a marathon "Load more" can't balloon one bucket.
+const COLD_PAGES = 10; // Pages a query keeps once nothing shows it.
 
 /**
  * Cache of browse results, keyed by query. Insertion-ordered `Map` used as an
@@ -80,8 +89,91 @@ function generationOf( provider ) {
 	return generations.get( provider ) || 0;
 }
 
+/**
+ * How many mounted browsers show each key. Only a key nobody shows is trimmed, so
+ * a second browser open on the same query never loses the pages it loaded.
+ *
+ * @type {Map<string, number>}
+ */
+const shown = new Map();
+
 /** Stable empty list so an empty render doesn't churn a new array identity. */
 const EMPTY = [];
+
+/**
+ * A page appended to what a query already holds.
+ *
+ * By id, so a page that overlaps the last one — a page whose window shifted
+ * under an upload or a delete — never draws a tile twice (the grid keys its tiles
+ * by id).
+ *
+ * @param {Array} prev Items held so far.
+ * @param {Array} list The page the server sent.
+ * @return {Array} The two, without repeats.
+ */
+export function appendPage( prev, list ) {
+	const held = new Set( prev.map( ( item ) => item.id ) );
+	return [ ...prev, ...list.filter( ( item ) => ! held.has( item.id ) ) ];
+}
+
+/**
+ * Whether a fetched page continues what a query holds.
+ *
+ * @param {{ lastPage: number }|undefined} entry Bucket, if any.
+ * @param {number}                         page  The page fetched.
+ * @return {boolean} True when it is the page after the last one held.
+ */
+export function follows( entry, page ) {
+	return !! entry && entry.lastPage === page - 1;
+}
+
+/**
+ * A query's bucket cut back to its first pages, once nothing shows it.
+ *
+ * Items are held in page order, so the first `COLD_PAGES` pages' worth is exactly
+ * those pages and Load more resumes at the page after. Every page it held came
+ * back full, so there is more to load once it is cut.
+ *
+ * @param {{ items: Array, lastPage: number, hasMore: boolean }} entry Bucket.
+ * @return {{ items: Array, lastPage: number, hasMore: boolean }} The bucket, cut.
+ */
+export function trimmed( entry ) {
+	const keep = COLD_PAGES * PER_PAGE;
+	if ( entry.items.length <= keep ) {
+		return entry;
+	}
+	return { items: entry.items.slice( 0, keep ), lastPage: COLD_PAGES, hasMore: true };
+}
+
+/**
+ * Note that a browser shows a key.
+ *
+ * @param {string} key Cache key.
+ * @return {void}
+ */
+function hold( key ) {
+	shown.set( key, ( shown.get( key ) || 0 ) + 1 );
+}
+
+/**
+ * Note that a browser stopped showing a key, and trim it once no browser does.
+ * Its place in the LRU is kept — trimming is not a use.
+ *
+ * @param {string} key Cache key.
+ * @return {void}
+ */
+function release( key ) {
+	const count = ( shown.get( key ) || 0 ) - 1;
+	if ( count > 0 ) {
+		shown.set( key, count );
+		return;
+	}
+	shown.delete( key );
+	const entry = cache.get( key );
+	if ( entry ) {
+		cache.set( key, trimmed( entry ) );
+	}
+}
 
 /**
  * Notify every mounted hook that the cache changed.
@@ -161,21 +253,22 @@ function fetchInto( key, params, page, replace ) {
 		} ),
 	} )
 		.then( ( results ) => {
+			inflight.delete( dedupKey );
 			if ( generationOf( params.provider ) !== sentAt ) {
 				// Answered across an invalidation: this page predates the change.
 				// Page 1 again, chained, so whoever awaits this one waits for that.
-				inflight.delete( dedupKey );
 				return fetchInto( key, params, 1, true );
 			}
 			const list = Array.isArray( results ) ? results : [];
-			const prev = replace ? [] : cache.get( key )?.items || [];
-			let items = replace ? list : [ ...prev, ...list ];
-			// Soft per-key cap: stop persisting once a bucket grows huge.
-			if ( items.length > MAX_ITEMS_PER_KEY ) {
-				items = items.slice( 0, MAX_ITEMS_PER_KEY );
+			const held = cache.get( key );
+			// A page lands only right after the one before it. The bucket may have
+			// been trimmed, invalidated or evicted while this was in flight, and
+			// appending then would leave a gap no Load more ever fills.
+			if ( ! replace && ! follows( held, page ) ) {
+				return;
 			}
+			const items = replace ? list : appendPage( held.items, list );
 			writeEntry( key, { items, lastPage: page, hasMore: list.length === PER_PAGE } );
-			inflight.delete( dedupKey );
 		} )
 		.catch( ( err ) => {
 			inflight.delete( dedupKey );
@@ -363,6 +456,13 @@ export default function useMediaLibrary( { provider, type, month, search } ) {
 			listeners.delete( bump );
 		};
 	}, [] );
+
+	// Held while shown, so leaving a query — another search, the modal closing —
+	// is what trims it, never a page arriving for the one on screen.
+	useEffect( () => {
+		hold( key );
+		return () => release( key );
+	}, [ key ] );
 
 	const entry = cache.get( key );
 	const hasEntry = !! entry;

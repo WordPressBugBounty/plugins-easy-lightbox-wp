@@ -65,6 +65,9 @@ import { clampAttributes } from '@shaped-gallery/components/pro/features';
  * @param {?Object}      [props.layoutPopover] The toolbar's Change Layout panel
  *                                             (`useLayoutPopover()`), which the panel's
  *                                             link opens in the toolbar's place.
+ * @param {?Object}      [props.albumName]     A placement's album name, `{ value, onChange }`,
+ *                                             shown first in Album Settings; the album's own
+ *                                             editor has core's title instead.
  * @return {JSX.Element} Inspector.
  */
 export default function Inspector( {
@@ -73,6 +76,7 @@ export default function Inspector( {
 	info = null,
 	onApplyLayout = null,
 	layoutPopover = null,
+	albumName = null,
 } ) {
 	const {
 		horizontalGap,
@@ -165,7 +169,7 @@ export default function Inspector( {
 					) }
 				</ChildPanelBody>
 
-				{ panels.album && <AlbumSettings attributes={ attributes } setAttributes={ setAttributes } /> }
+				{ panels.album && <AlbumSettings attributes={ attributes } setAttributes={ setAttributes } name={ albumName } /> }
 
 				{ /* Ajax Pagination panel — shown only when the Layout Settings
 				   "Ajax Pagination" toggle is enabled, and mounted straight under that

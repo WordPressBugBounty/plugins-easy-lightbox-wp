@@ -15,7 +15,9 @@
  * **Insert** brings the demo's album over whole: the server saves each of its
  * galleries as this site's own (exported by the serving site as a Ready Pattern
  * is, photos and all) and an album of them in the demo's design
- * (`PatternLibrary::insert_album()`), and the page gets a placement of that album.
+ * (`PatternLibrary::insert_album()`), and the page gets the demo's section — its
+ * heading, text and layout — with a placement of that album in it (`section.js`),
+ * or the placement alone when the demo sent no section.
  * Administrators only — it creates posts — so the library offers it only when
  * `canImportAlbums` says so.
  *
@@ -26,12 +28,13 @@
  * (`AlbumSetup` sends it); in a saved album's own editor it is the album itself.
  */
 import apiFetch from '@wordpress/api-fetch';
-import { createBlock } from '@wordpress/blocks';
-import { dispatch } from '@wordpress/data';
+import { createBlock, parse } from '@wordpress/blocks';
+import { dispatch, select } from '@wordpress/data';
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ENDPOINTS } from './constants';
 import { placeBlocks } from './place';
+import { insertedBlocks } from './section';
 
 /** The block an album is (`shaped-gallery/gallery` with the galleries provider). */
 const BLOCK = 'shaped-gallery/gallery';
@@ -43,6 +46,7 @@ const ALBUM_PROVIDER = 'galleries';
  * @typedef {Object} ShowcasesState
  * @property {Array<Object>} showcases    Album Demo rows, in the serving site's order.
  * @property {Array<Object>} categories   Category Type facets the rows use.
+ * @property {Array<Object>} layouts      Album Layout facets the rows use (none from an older provider).
  * @property {boolean}       isLoading    First load pending or in flight.
  * @property {boolean}       isRefreshing Manual refresh in flight.
  * @property {number}        insertingId  Demo whose style is loading, 0 when idle.
@@ -60,6 +64,7 @@ export default function useShowcases( active ) {
 	const [ state, setState ] = useState( {
 		showcases: [],
 		categories: [],
+		layouts: [],
 		// True from the start, so the first look at the tab is the skeleton
 		// rather than a flash of "No album demos" before the request goes out.
 		isLoading: true,
@@ -96,6 +101,7 @@ export default function useShowcases( active ) {
 				patch( {
 					showcases: Array.isArray( list?.showcases ) ? list.showcases : [],
 					categories: Array.isArray( list?.categories ) ? list.categories : [],
+					layouts: Array.isArray( list?.layouts ) ? list.layouts : [],
 					error: '',
 				} );
 			} catch ( error ) {
@@ -177,7 +183,7 @@ export default function useShowcases( active ) {
 	 *
 	 * The server does all the writing in one request and undoes it on failure, so
 	 * there is nothing to clean up here; the page only gets the placement once the
-	 * album exists.
+	 * album exists — inside the demo's section when the server sent one.
 	 *
 	 * @param {number}   id        Showcase id.
 	 * @param {Function} onSuccess Called once the block is in the canvas.
@@ -188,10 +194,14 @@ export default function useShowcases( active ) {
 			patch( { insertingId: id, error: '' } );
 
 			try {
+				// The post being edited becomes the album's home, the one page whose
+				// placement edits it in place (`album/home.js`). A site template's id is
+				// a string and names no post: the album then has no home.
+				const page = Number( select( 'core/editor' )?.getCurrentPostId?.() );
 				const response = await apiFetch( {
 					path: ENDPOINTS.SHOWCASE_INSERT,
 					method: 'POST',
-					data: { id },
+					data: { id, ...( Number.isInteger( page ) && page > 0 ? { page } : {} ) },
 				} );
 
 				const album = Number( response?.album );
@@ -199,7 +209,7 @@ export default function useShowcases( active ) {
 					throw new Error( __( 'That album could not be inserted.', 'easy-lightbox-wp' ) );
 				}
 
-				placeBlocks( [ createBlock( BLOCK, { ref: album } ) ] );
+				placeBlocks( insertedBlocks( response?.content, album, { parse, createBlock } ) );
 
 				patch( { insertingId: 0 } );
 				if ( onSuccess ) {

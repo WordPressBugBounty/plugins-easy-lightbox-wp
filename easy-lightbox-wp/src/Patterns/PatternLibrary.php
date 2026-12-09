@@ -2,6 +2,29 @@
 /**
  * Ready Patterns: the consumer half of the pattern library.
  *
+ * @package ShapedPlugin\ShapedGallery
+ */
+
+declare(strict_types=1);
+
+namespace ShapedPlugin\ShapedGallery\Patterns;
+
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumDefaults;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumStyle;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\BlockId;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions;
+use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
+use ShapedPlugin\ShapedGallery\Core\ProFeatures;
+use ShapedPlugin\ShapedGallery\Modules\ReadyPatterns as ReadyPatternsModule;
+use WP_Error;
+
+if ( ! defined( 'WPINC' ) ) {
+	die;
+}
+
+/**
+ * Fetches, caches, hardens and imports the remote pattern catalogue.
+ *
  * The authoring site runs `shaped-gallery-demo-site-core` and publishes its read
  * routes — the pattern manifest, one pattern's markup, and the Album Demos list;
  * this class is everything on the customer side that is not transport.
@@ -35,28 +58,6 @@
  *    both builds and has no idea which tier is calling, so without it the free
  *    library advertises premium patterns it will refuse and layouts it renders
  *    as something else.
- *
- * @package ShapedPlugin\ShapedGallery
- */
-
-declare(strict_types=1);
-
-namespace ShapedPlugin\ShapedGallery\Patterns;
-
-use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumDefaults;
-use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumStyle;
-use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\BlockId;
-use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions;
-use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
-use ShapedPlugin\ShapedGallery\Core\ProFeatures;
-use ShapedPlugin\ShapedGallery\Modules\ReadyPatterns as ReadyPatternsModule;
-use WP_Error;
-
-if ( ! defined( 'WPINC' ) ) {
-	die; }
-
-/**
- * Fetches, caches, hardens and imports the remote pattern catalogue.
  */
 class PatternLibrary {
 
@@ -135,6 +136,16 @@ class PatternLibrary {
 	 * @var string[]
 	 */
 	public const SHOWCASE_TAGS = array( 'new', 'hot', 'upcoming' );
+
+	/**
+	 * This plugin's block namespace.
+	 *
+	 * Both builds register one block in it, the gallery; any other name in it in an
+	 * Album Demo's section is one this build cannot draw ({@see self::section_refused()}).
+	 *
+	 * @var string
+	 */
+	private const OWN_NAMESPACE = 'shaped-gallery/';
 
 	/**
 	 * Option holding this site's favourited pattern ids.
@@ -529,11 +540,19 @@ class PatternLibrary {
 	 * rather than trusted: {@see self::harden_gallery_markup()} keeps ONE plain
 	 * gallery block per gallery and drops everything else, so nothing in a bundle can
 	 * place an album, point at a post, carry a password, or bring any other block.
-	 * The design goes through {@see AlbumStyle::clean()} as "Use style" does. Never
-	 * cached: one request per click, and the provider counts it.
+	 * The design goes through {@see AlbumStyle::clean()} as "Use style" does. The
+	 * demo page around the album, when the provider sends it, goes through
+	 * {@see AlbumSection::harden()}. Never cached: one request per click, and the
+	 * provider counts it.
+	 *
+	 * **Judged whole, before anything is written.** Each gallery, the design and
+	 * every block of the section ({@see self::section_refused()}) go through the one
+	 * lock the demo list's digest runs; one refusal refuses the whole demo, as Get
+	 * Pro. The section is judged after it is hardened, so what is judged is what
+	 * Insert would place.
 	 *
 	 * @param int $id Showcase post id on the provider.
-	 * @return array<string,mixed>|WP_Error `{ name, style, galleries }`.
+	 * @return array<string,mixed>|WP_Error `{ name, style, galleries, section }`.
 	 */
 	public function album_bundle( int $id ) {
 		if ( $id < 1 ) {
@@ -578,9 +597,9 @@ class PatternLibrary {
 			}
 
 			$galleries[] = array(
-				'title'            => sanitize_text_field( (string) ( $gallery['title'] ?? '' ) ),
+				'title'            => self::plain_title( $gallery['title'] ?? '' ),
 				'description'      => sanitize_textarea_field( (string) ( $gallery['description'] ?? '' ) ),
-				'albumTitle'       => sanitize_text_field( (string) ( $gallery['albumTitle'] ?? '' ) ),
+				'albumTitle'       => self::plain_title( $gallery['albumTitle'] ?? '' ),
 				'albumDescription' => sanitize_textarea_field( (string) ( $gallery['albumDescription'] ?? '' ) ),
 				'markup'           => $markup,
 			);
@@ -601,11 +620,57 @@ class PatternLibrary {
 			return self::needs_pro();
 		}
 
+		$section = AlbumSection::harden( $body['section'] ?? '' );
+		if ( self::section_refused( $section ) ) {
+			return self::needs_pro();
+		}
+
 		return array(
-			'name'      => sanitize_text_field( (string) ( $body['name'] ?? '' ) ),
+			'name'      => self::plain_title( $body['name'] ?? '' ),
 			'style'     => $style,
 			'galleries' => $galleries,
+			'section'   => $section,
 		);
+	}
+
+	/**
+	 * Whether this build refuses anything an Album Demo's section would insert.
+	 *
+	 * The section rides the same Insert as the album, so it answers to the same
+	 * lock: this build inserts only what it could have made itself. Each gallery in
+	 * it is judged by {@see self::refuses()}, exactly as the demo's own galleries are
+	 * (its Visibility is already gone — {@see AlbumSection::harden()}). Any other
+	 * block in this plugin's own namespace refuses too: this build registers only
+	 * the gallery block, so another one can only have been made by a build that
+	 * registers it, and would land as a block this editor cannot draw. Blocks of
+	 * other plugins and core are hardening's business, not the tier's.
+	 *
+	 * The demo list's digest reports the album and its galleries, not the section,
+	 * so a demo refused only for its section shows as insertable and is refused
+	 * here, at the click — before anything is written.
+	 *
+	 * @param string $section Hardened section ('' for none).
+	 * @return bool
+	 */
+	private static function section_refused( string $section ): bool {
+		if ( self::premium_active() ) {
+			return false;
+		}
+
+		foreach ( AlbumSection::blocks( $section ) as $block ) {
+			if ( AlbumDefaults::BLOCK === $block['name'] ) {
+				if ( self::refuses( $block['attrs'] ) ) {
+					return true;
+				}
+				continue;
+			}
+
+			if ( 0 === strpos( $block['name'], self::OWN_NAMESPACE ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -750,8 +815,14 @@ class PatternLibrary {
 	/**
 	 * Insert an Album Demo as this site's own album and galleries.
 	 *
+	 * `content` is the demo's section with a placement of the new album where the
+	 * demo's album stood — what the editor inserts, so the page gets what the
+	 * preview showed. '' when the demo sent no section: the editor then places the
+	 * album alone. A section this build refuses never gets this far:
+	 * {@see self::album_bundle()} refuses the whole demo first.
+	 *
 	 * @param int $id Showcase post id on the provider.
-	 * @return array{album:int,galleries:int[]}|WP_Error
+	 * @return array{album:int,galleries:int[],content:string}|WP_Error
 	 */
 	public function insert_album( int $id ) {
 		$bundle = $this->album_bundle( $id );
@@ -759,7 +830,29 @@ class PatternLibrary {
 			return $bundle;
 		}
 
-		return $this->importer->import( $bundle, self::provider_base() . '#' . $id );
+		$made = $this->importer->import( $bundle, self::provider_base() . '#' . $id );
+		if ( is_wp_error( $made ) ) {
+			return $made;
+		}
+
+		$made['content'] = AlbumSection::place( (string) $bundle['section'], (int) $made['album'] );
+
+		return $made;
+	}
+
+	/**
+	 * A title from the serving site as plain text.
+	 *
+	 * The serving site sends titles as WordPress stores and filters them — "Nature
+	 * &amp; Wildlife", "Free&#8217;s album" — and this site saves them as post titles
+	 * its own screens print as text, where the entities would show. Decoded first,
+	 * then sanitized, so a decoded tag is stripped like any other.
+	 *
+	 * @param mixed $value Title from the provider.
+	 * @return string
+	 */
+	private static function plain_title( $value ): string {
+		return sanitize_text_field( html_entity_decode( is_scalar( $value ) ? (string) $value : '', ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 
 	/**
@@ -1230,8 +1323,14 @@ class PatternLibrary {
 	 * both are held to http(s) rather than to `esc_url_raw()`'s default protocol
 	 * list. The list arrives in the serving site's drag order and keeps it.
 	 *
+	 * Album Layouts travel as the manifest's Layout Types do: the facet list
+	 * through {@see self::harden_terms()}, each row's `layout` through
+	 * `sanitize_key()` as a pattern's group key is, so the Album tab filters by
+	 * layout exactly as the Gallery tab does. An older provider sends neither,
+	 * and the tab draws no layout group.
+	 *
 	 * @param array<string,mixed> $raw Decoded provider response.
-	 * @return array<string,mixed> `{ categories, showcases, fetchedAt }`.
+	 * @return array<string,mixed> `{ categories, layouts, showcases, fetchedAt }`.
 	 */
 	private function harden_showcases( array $raw ): array {
 		$rows = array();
@@ -1259,6 +1358,7 @@ class PatternLibrary {
 					'pro'        => ! empty( $item['pro'] ) || self::digest_refused( $item['blocks'] ?? null ),
 					// The slug becomes a CSS class: only a known one passes.
 					'tag'        => in_array( $tag, self::SHOWCASE_TAGS, true ) ? $tag : '',
+					'layout'     => isset( $item['layout'] ) && is_string( $item['layout'] ) ? sanitize_key( $item['layout'] ) : '',
 					'category'   => $this->harden_category_ids( $item['category'] ?? array() ),
 					// Whether "Use style" is offered. An older provider never sends
 					// it, and its demos stay view-only.
@@ -1269,6 +1369,7 @@ class PatternLibrary {
 
 		return array(
 			'categories' => $this->harden_terms( $raw['categories'] ?? array() ),
+			'layouts'    => $this->harden_terms( $raw['layouts'] ?? array() ),
 			'showcases'  => $rows,
 			'fetchedAt'  => time(),
 		);

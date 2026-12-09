@@ -85,6 +85,24 @@ final class Updates {
 	const LOCK_TIMEOUT = 900;
 
 	/**
+	 * ShapedGallery Pro's data version: how far ITS runner has migrated this site.
+	 *
+	 * Read, never written. While Pro is active this build stands down and its runner
+	 * never runs, so on a site that only ever ran Pro this build's own row is empty;
+	 * Pro's row says what Pro last did to the shared data — see {@see self::maybe_run()}.
+	 *
+	 * @var string
+	 */
+	const PRO_DB_VERSION = 'shaped_gallery_pro_db_version';
+
+	/**
+	 * The Pro release whose own runner gives albums their homes, as 1.2.5 does here.
+	 *
+	 * @var string
+	 */
+	const PRO_ALBUM_HOMES = '1.1.1';
+
+	/**
 	 * Every data migration, in the order they must run.
 	 *
 	 * Key is the release that introduced the step; value is a method on this class.
@@ -96,6 +114,7 @@ final class Updates {
 	 */
 	private const STEPS = array(
 		'1.2.0' => 'step_1_2_0_adopt_easy_lightbox_record',
+		'1.2.5' => 'step_1_2_5_adopt_album_homes',
 	);
 
 	/**
@@ -171,8 +190,20 @@ final class Updates {
 		 * A site with no data version is either brand new or arriving from Easy
 		 * Lightbox, and the two want opposite treatment: one needs every step, the
 		 * other needs none of them.
+		 *
+		 * Or it only ever ran ShapedGallery Pro, while this build stood down. Its
+		 * galleries are this build's to show now, so it baselines like a new site —
+		 * except for albums Pro made before homes existed: when Pro's own runner
+		 * has not homed them (its data version is older than
+		 * {@see self::PRO_ALBUM_HOMES}), nothing else will, so this does, once.
+		 * Outside the run lock, which is safe: the step only fills a home where none
+		 * is stored, so two first requests racing here write the same rows.
 		 */
 		if ( '' === self::db_version() && ! Install::is_migrated( $from_activation ) ) {
+			if ( self::pro_albums_without_homes() ) {
+				self::step_1_2_5_adopt_album_homes();
+			}
+
 			self::baseline();
 
 			return;
@@ -191,6 +222,19 @@ final class Updates {
 		} finally {
 			self::release_lock();
 		}
+	}
+
+	/**
+	 * Whether ShapedGallery Pro last ran a release that made albums without homes.
+	 *
+	 * An empty row means Pro never ran here, or was deleted with its data.
+	 *
+	 * @return bool
+	 */
+	private static function pro_albums_without_homes(): bool {
+		$pro = (string) get_option( self::PRO_DB_VERSION, '' );
+
+		return '' !== $pro && version_compare( $pro, self::PRO_ALBUM_HOMES, '<' );
 	}
 
 	/**
@@ -267,5 +311,20 @@ final class Updates {
 		}
 
 		Install::adopt_easy_lightbox_record();
+	}
+
+	/**
+	 * 1.2.5 — give each album made on a page before homes existed that page.
+	 *
+	 * From 1.2.5 a placement edits its album in place only on the album's home. An
+	 * album Add Galleries made in 1.2.4 recorded no home, so without this step the
+	 * page it was built on would show it read-only from the moment the update lands.
+	 * Not a step for the front end to wait on: a visitor sees the same album either
+	 * way, only the editor reads the home.
+	 *
+	 * @return void
+	 */
+	private static function step_1_2_5_adopt_album_homes(): void {
+		AlbumNaming::adopt_legacy_homes();
 	}
 }

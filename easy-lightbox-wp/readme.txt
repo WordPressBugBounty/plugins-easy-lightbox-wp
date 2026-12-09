@@ -4,7 +4,7 @@ Tags: image gallery, photo gallery, masonry gallery, video gallery, lightbox
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -225,6 +225,9 @@ To rebuild `dist/` from `app/`, run `npm install` and then `npm run build` in th
 
 == Upgrade Notice ==
 
+= 1.2.5 =
+An album now opens its settings only on the page it was made on, with Make a Copy for This Page everywhere else. Album Demos insert with their full section. Using ShapedGallery Pro? Update Pro to its matching release as well.
+
 = 1.2.4 =
 Adds Albums, a Trash with Undo, and keeps password-protected gallery copies made in ShapedGallery Pro protected. Using ShapedGallery Pro? Update Pro to its album release as well.
 
@@ -252,6 +255,25 @@ Easy Lightbox is now ShapedGallery: a full photo and video gallery builder, from
 8. Elementor addon with a drag-and-drop gallery grid
 
 == Changelog ==
+
+= Version 1.2.5 – Dec 09, 2026 =
+* New: Inserting an Album Demo from Ready Patterns now adds the demo's heading, text, and layout around the album, so a complete album page is ready in one click.
+* New: Make a Copy for This Page on an album placed from another page, so you can change it on one page without changing every page that shows it.
+* New: Album Demos in Ready Patterns can be filtered by Album Layout, so you find the right album style faster.
+* New: German, Spanish, French, Italian, Japanese, Dutch, Polish, and Portuguese (Brazil) translations, so the plugin speaks your site's language.
+* New: Click the version number on the dashboard to see what's new in each release without leaving WordPress.
+* Improved: An album's settings now open in place only on the page it was made on. Other pages show Edit Original, Make a Copy for This Page, and Replace Album, so a change on one page no longer changes every page that shows the album.
+* Improved: Albums built on a page before this update keep their settings on that page, so nothing needs to be set up again after updating.
+* Improved: Ready Patterns preview cards now show the whole design, so you can judge a pattern before inserting it.
+* Fixed: An album made on a new page is now named after the page once the page has a title, instead of staying "Untitled Album".
+* Fixed: Changes to an album on a page are now saved with the page's own Save, Publish, or Update button.
+* Fixed: Load More in the Media Library now keeps loading past the first 400 items.
+* Fixed: Inserted Album Demo titles with symbols, such as "Nature & Wildlife", now read correctly in Galleries & Albums.
+* Fixed: Inside an Album Demo's preview, Previous and Next now step through that album's galleries.
+* Fixed: ShapedGallery no longer changes the look of other blocks' settings in the editor, and settings panel headers show a keyboard focus outline again.
+* Fixed: The dashboard footer now stays at the bottom of the page when the admin menu is taller than the window.
+* Fixed: Support links in the dashboard now open the plugin's WordPress.org support forum.
+* Updated: The language (.pot) file.
 
 = 1.2.4 - Nov 24, 2026 =
 * New: Albums that group saved galleries behind cover tiles, so visitors can browse every collection from one page and open each gallery in place, with a link back to the album.

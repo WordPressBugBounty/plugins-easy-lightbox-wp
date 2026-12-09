@@ -12,6 +12,7 @@ import { ConfigProvider } from './ConfigContext';
 import { resolveConfig } from './config';
 import { DEFAULT_ROUTE, ROUTES, parseHash, resolveRoute } from './routes';
 import { syncSidebarActive } from './sidebar-sync';
+import { usePageFloor } from './utils/page-floor';
 import OfferBar from './components/OfferBar';
 import HeaderBar from './components/HeaderBar';
 import FooterBar from './components/FooterBar';
@@ -43,6 +44,7 @@ export default function Render( { route: dataRoute, config: rawConfig } ) {
 		resolveRoute( window.location.hash, dataRoute )
 	);
 
+	const rootRef = useRef( null );
 	const mainRef = useRef( null );
 	const didNavigateRef = useRef( false );
 
@@ -96,11 +98,14 @@ export default function Render( { route: dataRoute, config: rawConfig } ) {
 		mainRef.current?.focus( { preventScroll: true } );
 	}, [ route, config.sidebarMenu ] );
 
+	// The footer ends the page even when the side menu is what makes it long.
+	usePageFloor( rootRef );
+
 	const Page = PAGES[ route ] || GettingStarted;
 
 	return (
 		<ConfigProvider value={ config }>
-			<div className="sp-shaped-gallery-dash">
+			<div className="sp-shaped-gallery-dash" ref={ rootRef }>
 				<Toaster
 					position="top-right"
 					reverseOrder={ false }

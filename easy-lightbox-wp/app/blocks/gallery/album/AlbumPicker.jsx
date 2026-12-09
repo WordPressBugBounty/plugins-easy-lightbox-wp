@@ -1,8 +1,12 @@
 /**
  * "Use a Saved Album" — choose one of the site's saved albums to place here.
+ *
+ * The list is its own export too: a placement's sidebar opens it inside its "More
+ * album actions" menu (Replace Album…), in place of the menu, rather than in a
+ * second popover of its own.
  */
 import { Dropdown, Spinner } from '@wordpress/components';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { listSaved } from './api';
 
@@ -10,13 +14,22 @@ import { listSaved } from './api';
  * The list inside the dropdown; loads when opened.
  *
  * @param {Object}   props
- * @param {Function} props.onSelect  `( id ) => void`.
- * @param {number}   [props.exclude] An album id not to offer (the one already placed).
+ * @param {Function} props.onSelect       `( id ) => void`.
+ * @param {number}   [props.exclude]      An album id not to offer (the one already placed).
+ * @param {boolean}  [props.focusOnMount] Focus the search on opening: shown in place of
+ *                                        a menu, the item that had focus is gone.
  * @return {JSX.Element} List.
  */
-function AlbumList( { onSelect, exclude = 0 } ) {
+export function AlbumList( { onSelect, exclude = 0, focusOnMount = false } ) {
 	const [ state, setState ] = useState( { loading: true, error: false, items: [] } );
 	const [ search, setSearch ] = useState( '' );
+	const searchRef = useRef( null );
+
+	useEffect( () => {
+		if ( focusOnMount ) {
+			searchRef.current?.focus();
+		}
+	}, [ focusOnMount ] );
 
 	useEffect( () => {
 		let live = true;
@@ -36,6 +49,7 @@ function AlbumList( { onSelect, exclude = 0 } ) {
 	return (
 		<div className="sp-shaped-album-picker">
 			<input
+				ref={ searchRef }
 				type="search"
 				className="sp-shaped-album-picker__search"
 				value={ search }

@@ -56,6 +56,15 @@ class DashboardConfig {
 	const REVIEW_URL = 'https://wordpress.org/support/plugin/easy-lightbox-wp/reviews/';
 
 	/**
+	 * Where a free user's questions go: the wordpress.org support forum of the
+	 * Easy Lightbox listing this build ships from (§24). Pro keeps the helpdesk,
+	 * so no shapedplugin.com ticket or support URL belongs in this build.
+	 *
+	 * @var string
+	 */
+	const SUPPORT_URL = 'https://wordpress.org/support/plugin/easy-lightbox-wp/';
+
+	/**
 	 * Crisp website id used when `SHAPED_GALLERY_CRISP_WEBSITE_ID` is not defined.
 	 *
 	 * The ShapedPlugin support workspace — the same id WP Carousel ships in
@@ -191,7 +200,7 @@ class DashboardConfig {
 			'settings'       => Dashboard::page_url( 'settings' ),
 			'aboutUs'        => Dashboard::page_url( 'about-us' ),
 			'docs'           => self::docs(),
-			'support'        => 'https://shapedplugin.com/create-new-ticket/',
+			'support'        => self::SUPPORT_URL,
 			'community'      => 'https://www.facebook.com/groups/shapedplugin',
 			'youtube'        => 'https://www.youtube.com/@ShapedPlugin',
 			'featureRequest' => 'https://shapedgallery.com/contact-us/',
@@ -1025,12 +1034,20 @@ class DashboardConfig {
 	 */
 	private static function footer(): array {
 		return array(
-			'creditPrefix'    => __( 'Made with', 'easy-lightbox-wp' ),
-			'creditMiddle'    => __( 'by the', 'easy-lightbox-wp' ),
-			'creditLinkLabel' => __( 'ShapedPlugin LLC Team', 'easy-lightbox-wp' ),
-			'creditLinkUrl'   => 'https://shapedplugin.com/about-us/',
-			'socialLabel'     => __( 'Get Connected with', 'easy-lightbox-wp' ),
-			'socials'         => self::socials(),
+
+			/*
+			 * One sentence, not the three fragments it was: a translator has to be able
+			 * to move the heart and the link (§15). FooterBar.jsx draws `<heart/>` as the
+			 * glyph and `<link>` as the team page.
+			 */
+			'credit'        => sprintf(
+				/* translators: %s: the team name. <heart/> is a heart glyph and <link>…</link> links the name to the team page; keep both tags. */
+				__( 'Made with <heart/> by the <link>%s</link>', 'easy-lightbox-wp' ),
+				__( 'ShapedPlugin LLC Team', 'easy-lightbox-wp' )
+			),
+			'creditLinkUrl' => 'https://shapedplugin.com/about-us/',
+			'socialLabel'   => __( 'Get Connected with', 'easy-lightbox-wp' ),
+			'socials'       => self::socials(),
 		);
 	}
 
@@ -1132,11 +1149,10 @@ class DashboardConfig {
 	/**
 	 * About Us route: the intro card and the cross-sell grid.
 	 *
-	 * The intro paragraphs are stored as `{ prefix, strong, rest }` rather than as
-	 * one string with markup in it. The design bolds a term mid-sentence, and the two
-	 * alternatives are both worse: HTML in a translatable string has to be trusted at
-	 * render time, and splitting on a `%s` placeholder makes the sentence unreadable
-	 * for translators. Three plain strings keep React escaping everything.
+	 * Each intro paragraph is one translatable sentence whose bold name rides as a
+	 * `<strong>` tag. AboutUs/index.jsx turns ONLY the named tags into elements with
+	 * createInterpolateElement() and React escapes the rest, so nothing here is
+	 * trusted as HTML, and a translator can move the name where the language puts it.
 	 *
 	 * @return array<string,mixed>
 	 */
@@ -1144,24 +1160,27 @@ class DashboardConfig {
 		$brand = self::brand();
 
 		return array(
-			'heading'          => __( 'Beautiful Gallery Showcase Solution for WordPress by', 'easy-lightbox-wp' ),
-			'headingHighlight' => sprintf(
-				/* translators: %s: plugin name. */
-				__( '%s Team', 'easy-lightbox-wp' ),
+
+			/*
+			 * Whole sentences, with the highlighted and bold names inline as tags that
+			 * AboutUs/index.jsx interpolates: the pieces they were split into fixed
+			 * English word order into every translation (§15).
+			 */
+			'heading'         => sprintf(
+				/* translators: %s: plugin name. <mark>…</mark> is drawn in the accent colour; keep the tags. */
+				__( 'Beautiful Gallery Showcase Solution for WordPress by <mark>%s Team</mark>', 'easy-lightbox-wp' ),
 				$brand
 			),
-			'paragraphs'       => array(
-				array(
-					'prefix' => __( 'At ', 'easy-lightbox-wp' ),
-					'strong' => __( 'ShapedPlugin LLC', 'easy-lightbox-wp' ),
-					'rest'   => __( ', back in 2016, while building WordPress websites for clients and partners, we struggled to find a simple, flexible, and reliable way to showcase clients, partners, sponsors, and affiliates’ logos elegantly. Existing solutions lacked the design quality, usability, and customization options we needed—so we decided to build our own.', 'easy-lightbox-wp' ),
-				),
-				array(
-					'strong' => $brand,
-					'rest'   => __( ' offers a simple yet powerful way to showcase images through carousels, grids, lists, category filters, and sleek layouts. It helps you build trust, enhance credibility, and display social proof with ease—we’re sure you’ll enjoy using it.', 'easy-lightbox-wp' ),
+			'paragraphs'      => array(
+				/* translators: <strong>…</strong> is drawn bold; keep the tags. */
+				__( 'Since 2016, <strong>ShapedPlugin LLC</strong> has built WordPress websites for clients and partners, and again and again we reached for gallery plugins that were slow to load, hard to customize, or awkward to manage once a site held hundreds of photos. None of them had the design quality and control we needed—so we decided to build our own.', 'easy-lightbox-wp' ),
+				sprintf(
+					/* translators: %s: plugin name. <strong>…</strong> is drawn bold; keep the tags. */
+					__( '<strong>%s</strong> turns your photos and videos into fast, responsive galleries, with justified, grid, and masonry layouts, albums that organize your galleries, and a built-in lightbox. Design each gallery visually in the block editor, then place it anywhere with a block or shortcode—we’re sure you’ll enjoy using it.', 'easy-lightbox-wp' ),
+					$brand
 				),
 			),
-			'primaryCta'       => array(
+			'primaryCta'      => array(
 				'label' => sprintf(
 					/* translators: %s: plugin name. */
 					__( 'Explore %s', 'easy-lightbox-wp' ),
@@ -1169,7 +1188,7 @@ class DashboardConfig {
 				),
 				'url'   => 'https://shapedgallery.com/',
 			),
-			'secondaryCta'     => array(
+			'secondaryCta'    => array(
 				'label' => __( 'More About Us', 'easy-lightbox-wp' ),
 				'url'   => 'https://shapedplugin.com/about-us/',
 			),
@@ -1179,7 +1198,7 @@ class DashboardConfig {
 			 * drops to a single full-width column rather than reserving space for an
 			 * image that never arrives.
 			 */
-			'image'            => array(
+			'image'           => array(
 				'url'     => SHAPED_GALLERY_URL . 'assets/img/team.jpg',
 				'alt'     => __( 'The ShapedPlugin LLC team', 'easy-lightbox-wp' ),
 				'caption' => sprintf(
@@ -1188,9 +1207,9 @@ class DashboardConfig {
 					$brand
 				),
 			),
-			'pluginsTitle'     => __( 'Your Website Deserves More Than Typical - Go Premium Today!', 'easy-lightbox-wp' ),
-			'pluginsSubtitle'  => __( 'Unlock powerful plugins built to boost performance, elevate design, and grow your business.', 'easy-lightbox-wp' ),
-			'plugins'          => self::other_plugins(),
+			'pluginsTitle'    => __( 'Your Website Deserves More Than Typical - Go Premium Today!', 'easy-lightbox-wp' ),
+			'pluginsSubtitle' => __( 'Unlock powerful plugins built to boost performance, elevate design, and grow your business.', 'easy-lightbox-wp' ),
+			'plugins'         => self::other_plugins(),
 		);
 	}
 
@@ -1326,7 +1345,7 @@ class DashboardConfig {
 			'websiteId'   => self::sanitize_chat_id( $website_id ),
 			'label'       => __( 'Support', 'easy-lightbox-wp' ),
 			'openLabel'   => __( 'Chat with support', 'easy-lightbox-wp' ),
-			'fallbackUrl' => 'https://shapedplugin.com/support/',
+			'fallbackUrl' => self::SUPPORT_URL,
 		);
 	}
 

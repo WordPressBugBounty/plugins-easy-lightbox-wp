@@ -459,6 +459,26 @@
 		border-radius: 2px;
 		box-shadow: none;
 
+		/*
+		 * The browser's own spinner, still shown only on hover/focus (the UA's
+		 * opacity rule is left alone), with bigger arrows and no grey box. The box
+		 * is the native appearance, so `appearance: none` drops it; the arrows are
+		 * then a mask over a background colour, which keeps the glyph in the field's
+		 * own token rather than a hex baked into an SVG. `width` is only there
+		 * because an appearance-less spin button collapses to zero width — 12px is
+		 * the native one's. The button still steps on click: Blink hit-tests its
+		 * box's top/bottom half, not the drawing. Firefox ignores this pseudo and
+		 * keeps its own spinner.
+		 */
+		&::-webkit-inner-spin-button {
+			width: 12px;
+			height: 28px;
+			background-color: var(--sp-shaped-gallery-dash-muted);
+			cursor: pointer;
+			appearance: none;
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 18'%3E%3Cpath d='M5 3 9 8H1zM1 10h8l-4 5z'/%3E%3C/svg%3E") center / 10px 18px no-repeat;
+		}
+
 		&:focus {
 			border-color: var(--sp-shaped-gallery-dash-accent);
 			outline: 2px solid var(--sp-shaped-gallery-dash-accent);

@@ -17,6 +17,7 @@ use ShapedPlugin\ShapedGallery\Core\Updates;
 use ShapedPlugin\ShapedGallery\Core\DebugPerformance;
 use ShapedPlugin\ShapedGallery\Core\GalleryCache;
 use ShapedPlugin\ShapedGallery\Core\MediaCache;
+use ShapedPlugin\ShapedGallery\Core\AlbumNaming;
 use ShapedPlugin\ShapedGallery\Admin\Admin;
 use ShapedPlugin\ShapedGallery\Frontend\AlbumGate;
 use ShapedPlugin\ShapedGallery\Frontend\AlbumView;
@@ -30,6 +31,9 @@ use ShapedPlugin\ShapedGallery\Providers\GalleriesProvider;
 use ShapedPlugin\ShapedGallery\Providers\MediaLibraryProvider;
 use ShapedPlugin\ShapedGallery\Rest\GalleryController;
 use ShapedPlugin\ShapedGallery\Rest\PatternController;
+use ShapedPlugin\ShapedGallery\Rest\ChangelogController;
+use ShapedPlugin\ShapedGallery\Rest\AlbumEdits;
+use ShapedPlugin\ShapedGallery\Rest\AlbumHome;
 use ShapedPlugin\ShapedGallery\Deprecated\EasyLightboxCompat;
 
 // If this file is called directly, abort.
@@ -89,6 +93,8 @@ final class Plugin {
 		( new GalleryMeta() )->hooks();
 		// A gallery restored from the Trash comes back as it went, not as core's draft.
 		( new GalleryTrash() )->hooks();
+		// An album made on a page is renamed after that page's title when it is saved.
+		( new AlbumNaming() )->hooks();
 		( new Assets() )->hooks();
 		( new MediaCache() )->hooks();
 		// Owns the Clear Cache Timeout's one hook: a changed timeout drops the entries
@@ -114,7 +120,13 @@ final class Plugin {
 		// render_callback (running inside `the_content`) is far too late for.
 		( new GalleryPassword() )->hooks();
 		( new GalleryController() )->hooks();
+		// An album edited from a page saves with that page's own Save draft / Update.
+		( new AlbumEdits() )->hooks();
+		// Which page an album was made on: the one page its placement edits it from.
+		( new AlbumHome() )->hooks();
 		( new PatternController() )->hooks();
+		// The version pill's changelog drawer, read from WordPress.org on demand.
+		( new ChangelogController() )->hooks();
 		// Page-builder integrations. Reads the Integrations grid's switches and boots
 		// only the builders that are on; each one then checks for its builder LATE,
 		// inside an `init`-or-later callback, because the load order between this

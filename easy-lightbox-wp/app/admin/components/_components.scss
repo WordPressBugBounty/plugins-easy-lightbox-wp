@@ -746,3 +746,200 @@
 		background: var(--sp-shaped-gallery-dash-link-hover);
 	}
 }
+
+/* --- changelog drawer -------------------------------------------------------- */
+
+/*
+ * The shared Modal, laid out as a panel down the right edge (ChangelogDrawer.jsx).
+ * `.sp-shaped-gallery-modal.` outranks Modal's own centring whichever stylesheet
+ * prints first. Full height from the very top: the panel already sits above the
+ * admin bar, as every Modal does.
+ */
+.sp-shaped-gallery-modal.sp-shaped-gallery-changelog {
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: auto;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 440px;
+	max-height: none;
+	padding: 0;
+	overflow: hidden;
+	color: var(--sp-shaped-gallery-dash-text);
+	border-radius: 0;
+	box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+	transform: none;
+	animation: sp-shaped-gallery-changelog-in 0.2s ease-out;
+
+	/* The way back out, as long as ChangelogDrawer's CLOSE_MS; `forwards` holds it
+	   off-screen for the frame before it unmounts. */
+	&.is-closing {
+		animation: sp-shaped-gallery-changelog-out 0.2s ease-in forwards;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		&,
+		&.is-closing {
+			animation: none;
+		}
+	}
+
+	.sp-shaped-gallery-modal__close.components-button {
+		top: 16px;
+		right: 16px;
+	}
+}
+
+@keyframes sp-shaped-gallery-changelog-in {
+
+	from {
+		transform: translateX(100%);
+	}
+
+	to {
+		transform: none;
+	}
+}
+
+@keyframes sp-shaped-gallery-changelog-out {
+
+	from {
+		transform: none;
+	}
+
+	to {
+		transform: translateX(100%);
+	}
+}
+
+/*
+ * The backdrop fades with the panel. It is Modal's own node, printed just before
+ * the panel, so it is reached as the panel's previous sibling.
+ */
+.sp-shaped-gallery-modal__backdrop:has(+ .sp-shaped-gallery-changelog) {
+	animation: sp-shaped-gallery-changelog-fade 0.2s ease-out;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
+}
+
+.sp-shaped-gallery-modal__backdrop:has(+ .sp-shaped-gallery-changelog.is-closing) {
+	animation: sp-shaped-gallery-changelog-fade-out 0.2s ease-in forwards;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
+}
+
+/*
+ * Two keyframe sets, not one run in `reverse`: swapping only the direction of the
+ * animation already running does not restart it, so the backdrop would jump
+ * straight to its end and vanish while the panel is still sliding.
+ */
+@keyframes sp-shaped-gallery-changelog-fade {
+
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes sp-shaped-gallery-changelog-fade-out {
+
+	from {
+		opacity: 1;
+	}
+
+	to {
+		opacity: 0;
+	}
+}
+
+.sp-shaped-gallery-changelog {
+
+	&__head {
+		flex: none;
+		/* Clear of Modal's close button in the corner. */
+		padding: 18px 56px 18px 24px;
+		border-bottom: 1px solid var(--sp-shaped-gallery-dash-border-soft);
+	}
+
+	&__title {
+		margin: 0;
+		color: var(--sp-shaped-gallery-dash-text);
+		font-size: 18px;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	&__body {
+		flex: 1 1 auto;
+		padding: 8px 24px 32px;
+		overflow-y: auto;
+		color: var(--sp-shaped-gallery-dash-body);
+		font-size: 14px;
+		line-height: 1.6;
+	}
+
+	&__status {
+		margin: 16px 0 0;
+	}
+
+	/*
+	 * The store's markup: each release is a bold "Version x.y.z - date" line and a
+	 * list of entries. Scoped under the drawer so a theme's bare `ul` or `strong`
+	 * rule cannot repaint it.
+	 */
+	&__entries {
+
+		> strong,
+		h1,
+		h2,
+		h3,
+		h4 {
+			display: block;
+			margin: 24px 0 8px;
+			color: var(--sp-shaped-gallery-dash-text);
+			font-size: 15px;
+			font-weight: 600;
+			line-height: 1.4;
+		}
+
+		p {
+			margin: 0 0 12px;
+		}
+
+		ul,
+		ol {
+			margin: 0 0 8px;
+			padding-inline-start: 20px;
+		}
+
+		li {
+			margin: 0 0 6px;
+			list-style: disc;
+		}
+
+		a {
+			color: var(--sp-shaped-gallery-dash-link);
+
+			&:hover {
+				color: var(--sp-shaped-gallery-dash-link-hover);
+			}
+		}
+
+		code {
+			padding: 1px 5px;
+			font-size: 13px;
+			background: var(--sp-shaped-gallery-dash-bg);
+			border-radius: var(--sp-shaped-gallery-dash-radius-xs);
+		}
+	}
+}

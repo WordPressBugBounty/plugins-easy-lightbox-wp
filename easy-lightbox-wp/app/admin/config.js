@@ -91,7 +91,6 @@ export const DEFAULT_CONFIG = {
 	helpCenter: { label: '', items: [] },
 	about: {
 		heading: '',
-		headingHighlight: '',
 		paragraphs: [],
 		primaryCta: { label: '', url: '' },
 		secondaryCta: { label: '', url: '' },
@@ -109,9 +108,7 @@ export const DEFAULT_CONFIG = {
 		fallbackUrl: '',
 	},
 	footer: {
-		creditPrefix: '',
-		creditMiddle: '',
-		creditLinkLabel: '',
+		credit: '',
 		creditLinkUrl: '',
 		socialLabel: '',
 		socials: [],

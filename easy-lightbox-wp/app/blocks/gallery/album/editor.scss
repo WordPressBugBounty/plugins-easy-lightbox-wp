@@ -1568,6 +1568,70 @@ legend.sp-shaped-album-field__lbl {
 	margin-top: 8px;
 }
 
+/* The shortcode on a row of its own under the docs link: both are inline boxes,
+   and with no paragraph between them they shared a line. Full width here, unlike
+   the box elsewhere, which hugs its id: the action row under it is full width, and
+   a box stopping short of it left a ragged right edge. */
+.sp-shaped-album-refinfo__shortcode {
+	display: flex;
+	margin-top: 16px;
+
+	.sp-shaped-gallery-shortcode-field__box {
+		flex: 1;
+	}
+
+	/* The copy icon at the box's right edge, as before; the id keeps its own width. */
+	.sp-shaped-gallery-shortcode-field__action {
+		margin-left: auto;
+	}
+}
+
+/* Edit Original across the row, the ⋮ menu (Make a Copy, Replace Album…) at its end. */
+.sp-shaped-album-refinfo__actions {
+	display: flex;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.sp-shaped-album-refinfo__open {
+	flex: 1;
+	justify-content: center;
+}
+
+.sp-shaped-album-refinfo__more {
+	flex: none;
+}
+
+/* Room for the longer label on one line; core's menu group pads it. */
+.sp-shaped-album-refinfo__menu {
+	min-width: 220px;
+
+	/* Core's newer menu (the Site Editor's row actions), not this older one: the item
+	   under the pointer filled with the admin colour, a ring on keyboard focus. The
+	   older one only recolours the text, and its items read as text rather than as
+	   things to click. Doubled class: core's icon button padding is two classes.
+	   32px rows, core's: an 18px icon, 6px padding and the button's 1px border. */
+	.components-menu-item__button.components-button {
+		gap: 10px;
+		padding-top: 6px;
+		padding-bottom: 6px;
+		border-radius: 2px;
+
+		&:hover:not([aria-disabled="true"]) {
+			color: #fff;
+			background: var(--wp-admin-theme-color, #3858e9);
+		}
+
+		/* An outline, not core's box-shadow ring: themes and plugins in the wild (Astra,
+		   and several page-builder add-ons) set every focused core button's box-shadow
+		   to `none !important`, which left keyboard focus invisible here. */
+		&:focus-visible {
+			outline: var(--wp-admin-border-width-focus, 2px) solid var(--wp-admin-theme-color, #3858e9);
+			outline-offset: 0;
+		}
+	}
+}
+
 .sp-shaped-album-loading {
 	display: flex;
 	align-items: center;
@@ -2180,4 +2244,85 @@ button.sp-shaped-album-lpick__o.is-pro-lock {
 	margin: 10px 0 0;
 	color: $sp-album-lock-text;
 	font-size: 12px;
+}
+
+/*
+ * ---- Edit Original or Make a Copy: the question a change asks away from an album's home ----
+ *
+ * Core's Modal, tightened to one question: a 16px title, a sentence, and two buttons
+ * at the foot, right-aligned as in core's own confirm dialogs. Core's header is sized
+ * for long settings dialogs (a 72px band, a 24px close glyph at full ink), which
+ * dwarfs a question this short; here it sits on the same 24px grid as the body,
+ * with a quieter close. Pro's dialog, less its line on where else the album is shown.
+ */
+.sp-shaped-album-scope {
+	width: 440px;
+	max-width: calc(100vw - 32px);
+	border-radius: 8px;
+
+	/* Core keeps a 72px margin over the content for its header band; the header
+	   here is in the flow, as tall as its title. */
+	.components-modal__content {
+		margin-top: 0;
+		padding: 0 24px 24px;
+	}
+
+	.components-modal__header {
+		position: static;
+		height: auto;
+		gap: 16px;
+		align-items: flex-start;
+		margin: 0;
+		padding: 22px 0 0;
+		border: 0;
+	}
+
+	.components-modal__header-heading {
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 24px;
+		color: $sp-album-text;
+	}
+
+	/* The close: a 32px target with a 20px glyph in the body's muted grey, its glyph
+	   lined up with the title's cap height and the body's right edge. */
+	.components-modal__header .components-button.has-icon {
+		flex: none;
+		width: 32px;
+		min-width: 32px;
+		height: 32px;
+		margin: -4px -6px 0 0;
+		padding: 0;
+		color: $sp-album-muted-2;
+		border-radius: 4px;
+
+		svg {
+			width: 20px;
+			height: 20px;
+		}
+
+		&:hover {
+			color: $sp-album-text;
+			background: $sp-album-g100;
+		}
+	}
+
+	&__text {
+		margin: 8px 0 0;
+		font-size: 13px;
+		line-height: 20px;
+		color: $sp-album-body;
+	}
+
+	&__error {
+		margin: 16px 0 0;
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		justify-content: flex-end;
+		margin-top: 24px;
+	}
 }

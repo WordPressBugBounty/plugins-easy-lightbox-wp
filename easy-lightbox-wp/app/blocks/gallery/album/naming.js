@@ -1,6 +1,7 @@
 /**
  * Names made from a page title — "Summer album" for an album started on the page
- * "Summer". The JS twin of `PageGalleries::named()`'s rule on the PHP side.
+ * "Summer". The JS twin of `Core\AlbumNaming::name_after()` on the PHP side, which
+ * renames the album after the page's title when the page is saved.
  */
 import { sprintf } from '@wordpress/i18n';
 

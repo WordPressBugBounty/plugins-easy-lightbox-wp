@@ -11,6 +11,7 @@ use ShapedPlugin\ShapedGallery\Admin\GalleryEditor;
 use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumDefaults;
 use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\AlbumStyle;
 use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\BlockId;
+use ShapedPlugin\ShapedGallery\Core\AlbumNaming;
 use ShapedPlugin\ShapedGallery\Core\GalleryCache;
 use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
 use ShapedPlugin\ShapedGallery\Core\GalleryTrash;
@@ -372,6 +373,13 @@ class GalleryController {
 						'type'    => 'object',
 						'default' => array(),
 					),
+					// The post the editor named the album after (Add Galleries on a
+					// page): the album then keeps up with that post's title
+					// (AlbumNaming). 0, or a post the user cannot edit, ties it to none.
+					'named_for' => array(
+						'type'    => 'integer',
+						'default' => 0,
+					),
 				),
 			)
 		);
@@ -469,6 +477,14 @@ class GalleryController {
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'duplicate_gallery' ),
 				'permission_callback' => array( $this, 'can_manage' ),
+				'args'                => array(
+					// An album copied for the page being edited (see duplicate_gallery()).
+					// Cast, not absint()ed: a negative id is no post.
+					'page' => array(
+						'type'    => 'integer',
+						'default' => 0,
+					),
+				),
 			)
 		);
 	}
@@ -1199,6 +1215,14 @@ class GalleryController {
 	 * cached meta is recomputed by {@see \ShapedPlugin\ShapedGallery\Core\GalleryMeta}
 	 * from the copied content — nothing here duplicates that derivation.
 	 *
+	 * An optional `page` makes it an album's copy for that page — a placement's
+	 * Make a Copy, so the page can change the album without changing every other
+	 * page that shows it. The page becomes the copy's home, where its placement
+	 * edits it ({@see \ShapedPlugin\ShapedGallery\Rest\AlbumHome}), and the copy
+	 * keeps the source's name: visitors read an album's name in the link back to it,
+	 * where "(Copy)" has no place. Only for an album, and only a page the user may
+	 * edit ({@see AlbumNaming::page_for()}); otherwise `page` is ignored.
+	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response|\WP_Error
 	 */
@@ -1208,10 +1232,13 @@ class GalleryController {
 			return $post;
 		}
 
-		$copy_id = $this->duplicate( $post );
+		$page    = GalleryMeta::is_album( $post ) ? AlbumNaming::page_for( (int) $request->get_param( 'page' ) ) : 0;
+		$copy_id = $this->duplicate( $post, $page > 0 );
 		if ( is_wp_error( $copy_id ) ) {
 			return $copy_id;
 		}
+
+		AlbumNaming::remember_home( (int) $copy_id, $page );
 
 		$copy = get_post( $copy_id );
 
@@ -1514,6 +1541,11 @@ class GalleryController {
 	 * it is laid over those defaults by {@see AlbumStyle}, which drops anything that
 	 * names a post, so a style can change how the album looks but never what it holds.
 	 *
+	 * An optional `named_for` is the page the editor named the album after; the
+	 * album remembers it, and follows that page's title from then on
+	 * ({@see AlbumNaming}) — so one made before the page had a title stops being
+	 * "Untitled Album" once it gets one.
+	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response|\WP_Error
 	 */
@@ -1545,6 +1577,12 @@ class GalleryController {
 		}
 
 		$saved = get_post( (int) $result );
+
+		// The title as stored, not as sent: a later save compares the two.
+		$page = AlbumNaming::page_for( (int) $request->get_param( 'named_for' ) );
+		if ( $page > 0 && $saved instanceof \WP_Post ) {
+			AlbumNaming::remember( (int) $result, $page, (string) $saved->post_title );
+		}
 
 		return rest_ensure_response(
 			array(
@@ -1633,10 +1671,12 @@ class GalleryController {
 	/**
 	 * Copy a gallery post.
 	 *
-	 * @param \WP_Post $post Source gallery.
+	 * @param \WP_Post $post       Source gallery.
+	 * @param bool     $keep_title Keep the source's title rather than add "(Copy)"
+	 *                             (an album copied for a page, which visitors read).
 	 * @return int|\WP_Error New post id.
 	 */
-	private function duplicate( \WP_Post $post ) {
+	private function duplicate( \WP_Post $post, bool $keep_title = false ) {
 		$title = '' !== $post->post_title ? $post->post_title : __( 'Untitled Gallery', 'easy-lightbox-wp' );
 
 		// A copy is its own gallery: a fresh block id, so it has its own scoped
@@ -1655,7 +1695,7 @@ class GalleryController {
 					// The copy keeps the source's status so its shortcode renders straight
 					// away — a duplicate that silently shows nothing reads as a bug.
 					'post_status'   => in_array( $post->post_status, array( 'publish', 'draft' ), true ) ? $post->post_status : 'draft',
-					'post_title'    => sprintf(
+					'post_title'    => $keep_title ? $title : sprintf(
 						/* translators: %s: source gallery title. */
 						__( '%s (Copy)', 'easy-lightbox-wp' ),
 						$title

@@ -71,18 +71,27 @@ export function listSaved( { kind, search = '', page = 1, samples = '' } ) {
  * Create an album of saved galleries.
  *
  * @param {Object}        args
- * @param {string}        args.title     Album title.
- * @param {Array<number>} args.galleries Gallery ids, in order.
- * @param {?Object}       [args.style]   The album's design (block attributes); the
- *                                       server keeps only what may style an album.
- *                                       Omitted: the album defaults.
+ * @param {string}        args.title      Album title.
+ * @param {Array<number>} args.galleries  Gallery ids, in order.
+ * @param {?Object}       [args.style]    The album's design (block attributes); the
+ *                                        server keeps only what may style an album.
+ *                                        Omitted: the album defaults.
+ * @param {number}        [args.namedFor] The post the title was taken from: the
+ *                                        album then keeps up with that post's title
+ *                                        (`Core\AlbumNaming`). Omitted: none.
  * @return {Promise<Object>} `{ id, shortcode, item }`.
  */
-export function createAlbum( { title, galleries, style = null } ) {
+export function createAlbum( { title, galleries, style = null, namedFor = 0 } ) {
+	const page = Number( namedFor );
 	return apiFetch( {
 		path: `${ BASE }/albums`,
 		method: 'POST',
-		data: style ? { title, galleries, style } : { title, galleries },
+		data: {
+			title,
+			galleries,
+			...( style ? { style } : {} ),
+			...( Number.isInteger( page ) && page > 0 ? { named_for: page } : {} ),
+		},
 	} );
 }
 
@@ -119,4 +128,17 @@ export async function createGallery( { title, content } ) {
 	const [ item = null ] = await fetchGalleriesById( [ id ] ).catch( () => [] );
 
 	return { id, item };
+}
+
+/**
+ * Copy an album for the page being edited: the copy keeps the album's name, and
+ * that page becomes its home, where its placement edits it (`home.js`).
+ *
+ * @param {Object} args
+ * @param {number} args.id   The album to copy.
+ * @param {number} args.page The post being edited.
+ * @return {Promise<Object>} `{ id, item }`.
+ */
+export function copyAlbumForPage( { id, page } ) {
+	return apiFetch( { path: `${ BASE }/galleries/${ Number( id ) }/duplicate`, method: 'POST', data: { page: Number( page ) } } );
 }

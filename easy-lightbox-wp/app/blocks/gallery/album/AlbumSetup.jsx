@@ -24,6 +24,7 @@ import { createBlock } from '@wordpress/blocks';
 import { Placeholder } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useState } from '@wordpress/element';
+import { decodeEntities } from '@wordpress/html-entities';
 import { __ } from '@wordpress/i18n';
 import { AlbumMark } from '@shaped-gallery/icons';
 import AddGalleriesModal from './AddGalleriesModal';
@@ -43,10 +44,16 @@ const BLOCK = 'shaped-gallery/gallery';
 export default function AlbumSetup( { clientId, missing = false } ) {
 	const [ adding, setAdding ] = useState( false );
 	const { replaceBlocks, removeBlock } = useDispatch( blockEditorStore );
+	// As it reads: the editor holds "Nature & Wildlife" as "Nature &amp; Wildlife",
+	// and the album's name is shown as plain text (the server's AlbumNaming::plain()).
 	const pageTitle = useSelect(
-		( select ) => String( select( 'core/editor' )?.getEditedPostAttribute?.( 'title' ) || '' ).trim(),
+		( select ) => decodeEntities( String( select( 'core/editor' )?.getEditedPostAttribute?.( 'title' ) || '' ) ).trim(),
 		[]
 	);
+	// The post the name comes from. The server renames the album after it each time
+	// it is saved with a title, so an album made before the title was typed does not
+	// stay "Untitled Album". A template's id is a string: not a post, so none.
+	const pageId = useSelect( ( select ) => select( 'core/editor' )?.getCurrentPostId?.(), [] );
 	const attributes = useSelect( ( select ) => select( blockEditorStore ).getBlockAttributes( clientId ) || {}, [ clientId ] );
 
 	// The design the new album is made in. A missing placement is a `ref` block with
@@ -69,7 +76,7 @@ export default function AlbumSetup( { clientId, missing = false } ) {
 		) || __( 'Untitled Album', 'easy-lightbox-wp' );
 
 	const add = ( ids ) =>
-		createAlbum( { title: albumTitle, galleries: ids, style } ).then( ( response ) => {
+		createAlbum( { title: albumTitle, galleries: ids, style, namedFor: 'number' === typeof pageId ? pageId : 0 } ).then( ( response ) => {
 			if ( ! Number( response?.id ) ) {
 				// No "Nothing was changed": Add Galleries may already have saved galleries
 				// for it, and says which along with this.
@@ -89,7 +96,7 @@ export default function AlbumSetup( { clientId, missing = false } ) {
 							'The saved gallery or album this block showed has been deleted. Visitors see nothing here. Add galleries to make a new album, choose a saved album, or remove the block.',
 							'easy-lightbox-wp'
 						)
-						: __( 'Show saved galleries as covers. Each cover opens its gallery on this page.', 'easy-lightbox-wp' )
+						: __( 'Add galleries to build a new album, or use one you’ve already made.', 'easy-lightbox-wp' )
 				}
 			>
 				<div className="sp-shaped-album-setup__actions">
