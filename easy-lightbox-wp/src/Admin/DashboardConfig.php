@@ -795,16 +795,16 @@ class DashboardConfig {
 	}
 
 	/**
-	 * Where the shared BFCM 2026 admin notice links.
+	 * Where the shared offer notice links, for the current campaign.
 	 *
 	 * Spelled here with the other pricing URLs, but deliberately NOT through
 	 * {@see self::pro_url()}: the notice is one campaign across every ShapedPlugin
 	 * free plugin, tagged from the marketing sheet, and only `utm_medium` tells the
-	 * plugins apart. Dead after the campaign ends on 10 December 2026.
+	 * plugins apart. Retag `utm_campaign` with each campaign.
 	 *
 	 * @var string
 	 */
-	public const BFCM_2026_URL = 'https://shapedgallery.com/pricing/?utm_source=dashboard&utm_medium=sg_dealbutton&utm_campaign=bfcm26';
+	public const OFFER_NOTICE_URL = 'https://shapedgallery.com/pricing/?utm_source=dashboard&utm_medium=sg_dealbutton&utm_campaign=holiday27';
 
 	/**
 	 * The scheduled Pro offer: what the block inspector's upgrade link, the plugins

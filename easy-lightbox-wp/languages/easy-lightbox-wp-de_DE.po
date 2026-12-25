@@ -60,16 +60,16 @@ msgstr "https://shapedplugin.com"
 msgid "ShapedGallery requires PHP 8.1 or higher. Please upgrade PHP to use this plugin."
 msgstr "ShapedGallery erfordert PHP 8.1 oder höher. Bitte aktualisieren Sie PHP, um dieses Plugin zu verwenden."
 
-#: src/Admin/Admin.php:167
+#: src/Admin/Admin.php:169
 msgid "Getting Started"
 msgstr "Erste Schritte"
 
-#: src/Admin/Admin.php:180
+#: src/Admin/Admin.php:182
 msgid "Go Pro"
 msgstr "Zu Pro wechseln"
 
 #. translators: %d: discount percentage for new customers, e.g. 75.
-#: src/Admin/Admin.php:221
+#: src/Admin/Admin.php:223
 #: app/components/pro/ProNotice.jsx:101
 #, php-format,js-format
 msgid "Up to %d%% off"
@@ -4538,3 +4538,25 @@ msgstr "Seit 2016 erstellt <strong>ShapedPlugin LLC</strong> WordPress-Websites 
 #, php-format
 msgid "<strong>%s</strong> turns your photos and videos into fast, responsive galleries, with justified, grid, and masonry layouts, albums that organize your galleries, and a built-in lightbox. Design each gallery visually in the block editor, then place it anywhere with a block or shortcode—we’re sure you’ll enjoy using it."
 msgstr "<strong>%s</strong> verwandelt Ihre Fotos und Videos in schnelle, responsive Galerien – mit Blocksatz-, Raster- und Masonry-Layouts, Alben, die Ihre Galerien ordnen, und einer integrierten Lightbox. Gestalten Sie jede Galerie visuell im Block-Editor und platzieren Sie sie dann überall per Block oder Shortcode – wir sind sicher, dass Sie es gerne verwenden werden."
+
+#: src/Admin/Admin.php:259
+msgid "Holiday & New Year Sale:"
+msgstr "Weihnachts- und Neujahrsangebot:"
+
+#. translators: 1: Pro plugin name, 2: discount, e.g. 50%
+#: src/Admin/Admin.php:261
+#, php-format
+msgid "get %1$s at up to <strong>%2$s off</strong>."
+msgstr "%1$s mit <strong>bis zu %2$s Rabatt</strong> sichern."
+
+#: src/Admin/Admin.php:262
+msgid "Upgrade now"
+msgstr "Jetzt upgraden"
+
+#: src/Admin/Admin.php:263
+msgid "Dismiss this offer"
+msgstr "Dieses Angebot ausblenden"
+
+#: src/Admin/Admin.php:264
+msgid "Holiday sale offer"
+msgstr "Weihnachtsangebot"

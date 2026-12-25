@@ -477,13 +477,13 @@ class Dashboard {
 	}
 
 	/**
-	 * Whether a notice callback is the shared ShapedPlugin BFCM 2026 notice.
+	 * Whether a notice callback is the shared ShapedPlugin offer notice.
 	 *
 	 * That notice is family, not a third party: every ShapedPlugin free plugin ships
-	 * the same `ShapedPlugin_BFCM_Notice_2026` class and the first to load declares
-	 * it. Which file that is comes down to load order, so the path test in
-	 * {@see self::notice_is_removable()} would sweep it whenever another ShapedPlugin
-	 * plugin loaded first. Matched by class name, and kept pure for the verifier.
+	 * the same `ShapedPlugin_Offer_Notice` class and the newest copy declares it.
+	 * That copy is often another plugin's, so the path test in
+	 * {@see self::notice_is_removable()} would sweep it. Matched by class name, and
+	 * kept pure for the verifier.
 	 *
 	 * @param mixed $callback Registered callback.
 	 * @return bool
@@ -495,7 +495,7 @@ class Dashboard {
 
 		$owner = is_object( $callback[0] ) ? get_class( $callback[0] ) : (string) $callback[0];
 
-		return 'ShapedPlugin_BFCM_Notice_2026' === ltrim( $owner, '\\' );
+		return 'ShapedPlugin_Offer_Notice' === ltrim( $owner, '\\' );
 	}
 
 	/**

@@ -60,16 +60,16 @@ msgstr "https://shapedplugin.com"
 msgid "ShapedGallery requires PHP 8.1 or higher. Please upgrade PHP to use this plugin."
 msgstr "ShapedGallery nécessite PHP 8.1 ou supérieur. Veuillez mettre à jour PHP pour utiliser cette extension."
 
-#: src/Admin/Admin.php:167
+#: src/Admin/Admin.php:169
 msgid "Getting Started"
 msgstr "Prise en main"
 
-#: src/Admin/Admin.php:180
+#: src/Admin/Admin.php:182
 msgid "Go Pro"
 msgstr "Passer à Pro"
 
 #. translators: %d: discount percentage for new customers, e.g. 75.
-#: src/Admin/Admin.php:221
+#: src/Admin/Admin.php:223
 #: app/components/pro/ProNotice.jsx:101
 #, php-format,js-format
 msgid "Up to %d%% off"
@@ -4538,3 +4538,25 @@ msgstr "Depuis 2016, <strong>ShapedPlugin LLC</strong> crée des sites WordPress
 #, php-format
 msgid "<strong>%s</strong> turns your photos and videos into fast, responsive galleries, with justified, grid, and masonry layouts, albums that organize your galleries, and a built-in lightbox. Design each gallery visually in the block editor, then place it anywhere with a block or shortcode—we’re sure you’ll enjoy using it."
 msgstr "<strong>%s</strong> transforme vos photos et vidéos en galeries rapides et responsives, avec des mises en page justifiée, en grille et en maçonnerie, des albums pour organiser vos galeries et une lightbox intégrée. Concevez chaque galerie visuellement dans l'éditeur de blocs, puis placez-la où vous voulez avec un bloc ou un code court. Nous sommes sûrs que vous apprécierez de l'utiliser."
+
+#: src/Admin/Admin.php:259
+msgid "Holiday & New Year Sale:"
+msgstr "Offre de Noël et du Nouvel An :"
+
+#. translators: 1: Pro plugin name, 2: discount, e.g. 50%
+#: src/Admin/Admin.php:261
+#, php-format
+msgid "get %1$s at up to <strong>%2$s off</strong>."
+msgstr "obtenez %1$s avec <strong>jusqu’à %2$s de réduction</strong>."
+
+#: src/Admin/Admin.php:262
+msgid "Upgrade now"
+msgstr "Mettre à niveau maintenant"
+
+#: src/Admin/Admin.php:263
+msgid "Dismiss this offer"
+msgstr "Masquer cette offre"
+
+#: src/Admin/Admin.php:264
+msgid "Holiday sale offer"
+msgstr "Offre de fin d’année"

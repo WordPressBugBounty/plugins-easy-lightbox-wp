@@ -60,16 +60,16 @@ msgstr "https://shapedplugin.com"
 msgid "ShapedGallery requires PHP 8.1 or higher. Please upgrade PHP to use this plugin."
 msgstr "ShapedGallery vereist PHP 8.1 of hoger. Werk PHP bij om deze plugin te gebruiken."
 
-#: src/Admin/Admin.php:167
+#: src/Admin/Admin.php:169
 msgid "Getting Started"
 msgstr "Aan de slag"
 
-#: src/Admin/Admin.php:180
+#: src/Admin/Admin.php:182
 msgid "Go Pro"
 msgstr "Kies voor Pro"
 
 #. translators: %d: discount percentage for new customers, e.g. 75.
-#: src/Admin/Admin.php:221
+#: src/Admin/Admin.php:223
 #: app/components/pro/ProNotice.jsx:101
 #, php-format,js-format
 msgid "Up to %d%% off"
@@ -4538,3 +4538,25 @@ msgstr "Sinds 2016 bouwt <strong>ShapedPlugin LLC</strong> WordPress-websites vo
 #, php-format
 msgid "<strong>%s</strong> turns your photos and videos into fast, responsive galleries, with justified, grid, and masonry layouts, albums that organize your galleries, and a built-in lightbox. Design each gallery visually in the block editor, then place it anywhere with a block or shortcode—we’re sure you’ll enjoy using it."
 msgstr "<strong>%s</strong> maakt van je foto's en video's snelle, responsieve galerijen, met uitgevulde, raster- en masonry-lay-outs, albums die je galerijen ordenen en een ingebouwde lightbox. Ontwerp elke galerij visueel in de blokeditor en plaats hem daarna overal met een blok of shortcode. We weten zeker dat je er met plezier mee werkt."
+
+#: src/Admin/Admin.php:259
+msgid "Holiday & New Year Sale:"
+msgstr "Kerst- en nieuwjaarsactie:"
+
+#. translators: 1: Pro plugin name, 2: discount, e.g. 50%
+#: src/Admin/Admin.php:261
+#, php-format
+msgid "get %1$s at up to <strong>%2$s off</strong>."
+msgstr "krijg %1$s met <strong>tot %2$s korting</strong>."
+
+#: src/Admin/Admin.php:262
+msgid "Upgrade now"
+msgstr "Nu upgraden"
+
+#: src/Admin/Admin.php:263
+msgid "Dismiss this offer"
+msgstr "Deze aanbieding verbergen"
+
+#: src/Admin/Admin.php:264
+msgid "Holiday sale offer"
+msgstr "Kerstaanbieding"

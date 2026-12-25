@@ -60,16 +60,16 @@ msgstr "https://shapedplugin.com"
 msgid "ShapedGallery requires PHP 8.1 or higher. Please upgrade PHP to use this plugin."
 msgstr "O ShapedGallery requer PHP 8.1 ou superior. Atualize o PHP para usar este plugin."
 
-#: src/Admin/Admin.php:167
+#: src/Admin/Admin.php:169
 msgid "Getting Started"
 msgstr "Primeiros passos"
 
-#: src/Admin/Admin.php:180
+#: src/Admin/Admin.php:182
 msgid "Go Pro"
 msgstr "Seja Pro"
 
 #. translators: %d: discount percentage for new customers, e.g. 75.
-#: src/Admin/Admin.php:221
+#: src/Admin/Admin.php:223
 #: app/components/pro/ProNotice.jsx:101
 #, php-format,js-format
 msgid "Up to %d%% off"
@@ -4538,3 +4538,25 @@ msgstr "Desde 2016, a <strong>ShapedPlugin LLC</strong> cria sites WordPress par
 #, php-format
 msgid "<strong>%s</strong> turns your photos and videos into fast, responsive galleries, with justified, grid, and masonry layouts, albums that organize your galleries, and a built-in lightbox. Design each gallery visually in the block editor, then place it anywhere with a block or shortcode—we’re sure you’ll enjoy using it."
 msgstr "<strong>%s</strong> transforma suas fotos e vídeos em galerias rápidas e responsivas, com layouts justificado, em grade e em alvenaria, álbuns que organizam suas galerias e um lightbox integrado. Crie cada galeria visualmente no editor de blocos e coloque-a em qualquer lugar com um bloco ou shortcode — temos certeza de que você vai gostar de usá-lo."
+
+#: src/Admin/Admin.php:259
+msgid "Holiday & New Year Sale:"
+msgstr "Promoção de Natal e Ano-Novo:"
+
+#. translators: 1: Pro plugin name, 2: discount, e.g. 50%
+#: src/Admin/Admin.php:261
+#, php-format
+msgid "get %1$s at up to <strong>%2$s off</strong>."
+msgstr "adquira o %1$s com <strong>até %2$s de desconto</strong>."
+
+#: src/Admin/Admin.php:262
+msgid "Upgrade now"
+msgstr "Fazer upgrade agora"
+
+#: src/Admin/Admin.php:263
+msgid "Dismiss this offer"
+msgstr "Dispensar esta oferta"
+
+#: src/Admin/Admin.php:264
+msgid "Holiday sale offer"
+msgstr "Oferta de fim de ano"

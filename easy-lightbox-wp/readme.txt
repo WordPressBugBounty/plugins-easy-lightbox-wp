@@ -4,7 +4,7 @@ Tags: image gallery, photo gallery, masonry gallery, video gallery, lightbox
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -225,6 +225,9 @@ To rebuild `dist/` from `app/`, run `npm install` and then `npm run build` in th
 
 == Upgrade Notice ==
 
+= 1.2.6 =
+Adds a Holiday & New Year sale notice in the admin, dismissible with one click.
+
 = 1.2.5 =
 An album now opens its settings only on the page it was made on, with Make a Copy for This Page everywhere else. Album Demos insert with their full section. Using ShapedGallery Pro? Update Pro to its matching release as well.
 
@@ -255,6 +258,10 @@ Easy Lightbox is now ShapedGallery: a full photo and video gallery builder, from
 8. Elementor addon with a drag-and-drop gallery grid
 
 == Changelog ==
+
+= Version 1.2.6 – Dec 25, 2026 =
+* New: Holiday & New Year sale notice in the admin, so you can see the current ShapedGallery Pro offer. One click dismisses it.
+* Updated: The language (.pot) file and all eight bundled translations.
 
 = Version 1.2.5 – Dec 09, 2026 =
 * New: Inserting an Album Demo from Ready Patterns now adds the demo's heading, text, and layout around the album, so a complete album page is ready in one click.

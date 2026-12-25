@@ -65,7 +65,9 @@ class Admin {
 		( new Dashboard() )->hooks();
 		( new GalleryEditor() )->hooks();
 
-		$this->register_bfcm_notice();
+		// Shared ShapedPlugin offer notice: loaded before `init` picks the newest copy.
+		require_once SHAPED_GALLERY_PATH . 'src/Admin/offer-notice/shapedplugin-offer-notice.php';
+		add_action( 'init', array( $this, 'register_offer_notice' ) );
 
 		add_filter( 'plugin_action_links_' . SHAPED_GALLERY_BASENAME, array( $this, 'action_links' ) );
 	}
@@ -226,28 +228,42 @@ class Admin {
 	}
 
 	/**
-	 * Register this plugin's banner with the shared ShapedPlugin BFCM 2026 notice.
+	 * Register this plugin's offer with the shared ShapedPlugin offer notice.
 	 *
-	 * The class is byte-identical in every ShapedPlugin free plugin and declared by
-	 * whichever loads first, so only one notice renders site-wide and one dismiss
-	 * hides it for all of them. On this plugin's own screens — the gallery post type
+	 * The library is byte-identical in every ShapedPlugin free plugin and the newest
+	 * copy loads, so only one notice renders site-wide and one dismiss hides a
+	 * campaign for all of them. On this plugin's own screens — the gallery post type
 	 * and the dashboard pages, whose notice sweep keeps it
-	 * ({@see Dashboard::is_shared_notice()}) — it shows this plugin's deal.
-	 * The submenu prefix comes from the "ShapedGallery" menu title.
+	 * ({@see Dashboard::is_shared_notice()}) — it shows this plugin's offer.
+	 * The submenu prefix comes from the "ShapedGallery" menu title. On `init`, so
+	 * the strings are translated after the text domain loads.
 	 *
 	 * @return void
 	 */
-	private function register_bfcm_notice(): void {
-		require_once SHAPED_GALLERY_PATH . 'src/Admin/shapedplugin-bfcm-notice.php';
-
-		\ShapedPlugin_BFCM_Notice_2026::register(
+	public function register_offer_notice(): void {
+		\ShapedPlugin_Offer_Notice::register(
 			array(
 				'slug'       => 'easy-lightbox-wp',
-				'name'       => 'ShapedGallery Pro',
-				'image'      => SHAPED_GALLERY_URL . 'assets/img/bfcm-notice-2026.webp',
-				'link'       => DashboardConfig::BFCM_2026_URL,
+				'icon'       => SHAPED_GALLERY_URL . 'assets/img/offer-notice-icon.webp',
 				'post_types' => array( SHAPED_GALLERY_POST_TYPE ),
 				'screen_ids' => array( 'toplevel_page_' . Menu::SLUG, 'shapedgallery_page_' . Menu::SLUG ),
+				'campaign'   => array(
+					'id'       => 'holiday-2026',
+					'start'    => '2026-12-22T00:00:00-05:00',
+					'end'      => '2027-01-07T20:59:59-05:00', // 3h before the store sale ends.
+					'type'     => 'bar',
+					'name'     => 'ShapedGallery Pro',
+					'discount' => '50%',
+					'link'     => DashboardConfig::OFFER_NOTICE_URL,
+					'strings'  => array(
+						'heading' => __( 'Holiday & New Year Sale:', 'easy-lightbox-wp' ),
+						/* translators: 1: Pro plugin name, 2: discount, e.g. 50% */
+						'message' => __( 'get %1$s at up to <strong>%2$s off</strong>.', 'easy-lightbox-wp' ),
+						'button'  => __( 'Upgrade now', 'easy-lightbox-wp' ),
+						'dismiss' => __( 'Dismiss this offer', 'easy-lightbox-wp' ),
+						'label'   => __( 'Holiday sale offer', 'easy-lightbox-wp' ),
+					),
+				),
 			)
 		);
 	}

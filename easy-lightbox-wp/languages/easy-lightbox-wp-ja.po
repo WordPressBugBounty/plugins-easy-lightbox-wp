@@ -60,16 +60,16 @@ msgstr "https://shapedplugin.com"
 msgid "ShapedGallery requires PHP 8.1 or higher. Please upgrade PHP to use this plugin."
 msgstr "ShapedGallery には PHP 8.1 以上が必要です。このプラグインを使用するには PHP をアップグレードしてください。"
 
-#: src/Admin/Admin.php:167
+#: src/Admin/Admin.php:169
 msgid "Getting Started"
 msgstr "はじめに"
 
-#: src/Admin/Admin.php:180
+#: src/Admin/Admin.php:182
 msgid "Go Pro"
 msgstr "Pro を入手"
 
 #. translators: %d: discount percentage for new customers, e.g. 75.
-#: src/Admin/Admin.php:221
+#: src/Admin/Admin.php:223
 #: app/components/pro/ProNotice.jsx:101
 #, php-format,js-format
 msgid "Up to %d%% off"
@@ -4499,3 +4499,25 @@ msgstr "<strong>ShapedPlugin LLC</strong> は 2016 年からクライアント�
 #, php-format
 msgid "<strong>%s</strong> turns your photos and videos into fast, responsive galleries, with justified, grid, and masonry layouts, albums that organize your galleries, and a built-in lightbox. Design each gallery visually in the block editor, then place it anywhere with a block or shortcode—we’re sure you’ll enjoy using it."
 msgstr "<strong>%s</strong> は、写真や動画を高速でレスポンシブなギャラリーに変えます。ジャスティファイ・グリッド・メイソンリーのレイアウト、ギャラリーを整理するアルバム、内蔵のライトボックスを備えています。ブロックエディターで各ギャラリーを視覚的にデザインし、ブロックまたはショートコードでどこにでも配置できます。きっと気に入っていただけるはずです。"
+
+#: src/Admin/Admin.php:259
+msgid "Holiday & New Year Sale:"
+msgstr "ホリデー＆新年セール:"
+
+#. translators: 1: Pro plugin name, 2: discount, e.g. 50%
+#: src/Admin/Admin.php:261
+#, php-format
+msgid "get %1$s at up to <strong>%2$s off</strong>."
+msgstr "%1$s が<strong>最大 %2$s オフ</strong>。"
+
+#: src/Admin/Admin.php:262
+msgid "Upgrade now"
+msgstr "今すぐアップグレード"
+
+#: src/Admin/Admin.php:263
+msgid "Dismiss this offer"
+msgstr "このオファーを非表示にする"
+
+#: src/Admin/Admin.php:264
+msgid "Holiday sale offer"
+msgstr "ホリデーセールのオファー"

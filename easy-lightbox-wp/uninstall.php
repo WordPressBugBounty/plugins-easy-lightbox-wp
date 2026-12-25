@@ -137,7 +137,12 @@ $shaped_gallery_uninstall_site = static function () {
 	delete_option( 'shaped_gallery_migrated_from_version' );
 	delete_option( 'shaped_gallery_db_version' );
 
-	// The shared ShapedPlugin BFCM 2026 notice's dismiss flag.
+	// The shared offer notice's dismissals stay while another ShapedPlugin plugin
+	// still runs the notice.
+	if ( ! class_exists( 'ShapedPlugin_Offer_Notice', false ) ) {
+		delete_option( 'shapedplugin_offer_notice_dismissed' );
+	}
+	// The old BFCM 2026 notice's dismiss flag.
 	delete_option( 'shapedplugin_bfcm_2026_dismissed' );
 
 	/*
