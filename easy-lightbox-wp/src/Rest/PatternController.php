@@ -324,7 +324,8 @@ class PatternController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_patterns( WP_REST_Request $request ) {
-		$manifest = $this->library->manifest( (bool) $request->get_param( 'refresh' ) );
+		$refresh  = (bool) $request->get_param( 'refresh' ) && $this->library->refresh_due( PatternLibrary::CACHE_KEY );
+		$manifest = $this->library->manifest( $refresh );
 
 		return is_wp_error( $manifest ) ? $manifest : rest_ensure_response( $manifest );
 	}
@@ -335,7 +336,7 @@ class PatternController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function refresh_patterns() {
-		$manifest = $this->library->manifest( true );
+		$manifest = $this->library->manifest( $this->library->refresh_due( PatternLibrary::CACHE_KEY ) );
 
 		return is_wp_error( $manifest ) ? $manifest : rest_ensure_response( $manifest );
 	}
@@ -347,7 +348,8 @@ class PatternController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_showcases( WP_REST_Request $request ) {
-		$list = $this->library->showcases( (bool) $request->get_param( 'refresh' ) );
+		$refresh = (bool) $request->get_param( 'refresh' ) && $this->library->refresh_due( PatternLibrary::SHOWCASE_CACHE_KEY );
+		$list    = $this->library->showcases( $refresh );
 
 		return is_wp_error( $list ) ? $list : rest_ensure_response( $list );
 	}
@@ -358,7 +360,7 @@ class PatternController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function refresh_showcases() {
-		$list = $this->library->showcases( true );
+		$list = $this->library->showcases( $this->library->refresh_due( PatternLibrary::SHOWCASE_CACHE_KEY ) );
 
 		return is_wp_error( $list ) ? $list : rest_ensure_response( $list );
 	}

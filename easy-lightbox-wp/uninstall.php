@@ -12,7 +12,15 @@
  * With the flag on it removes everything this plugin ever wrote to the CURRENT blog:
  * gallery posts and their meta, the settings row, the media-cache version, the
  * pattern-library favourites, the install record, every `shaped_gallery_` transient, the
- * password verifiers, and the gallery capabilities on every role.
+ * password verifiers, and the gallery capabilities on every role. On a network, the
+ * network-origin row goes too once every site's data has gone.
+ *
+ * One row is kept on purpose: `easy_lightbox_current_version`, Easy Lightbox's own
+ * record (§25), which `Core\Install` keeps in step on a migrated site. It is the
+ * evidence that the site ran Easy Lightbox, whose `.litebox` markup stays in its posts
+ * after the galleries go. Deleted, a reinstall would read as a new site and switch
+ * the compatibility layer off, and those lightboxes would stop working with nothing
+ * to say why.
  *
  * Idempotent throughout — every delete is a no-op against data that is already gone,
  * so a re-run, a half-finished run, or an install that never stored a thing all end
@@ -248,14 +256,27 @@ if ( is_multisite() ) {
 		)
 	);
 
+	$shaped_gallery_kept_any = false;
+
 	foreach ( $shaped_gallery_site_ids as $shaped_gallery_site_id ) {
 		switch_to_blog( (int) $shaped_gallery_site_id );
 
 		if ( $shaped_gallery_cleanup_enabled() ) {
 			$shaped_gallery_uninstall_site();
+		} else {
+			$shaped_gallery_kept_any = true;
 		}
 
 		restore_current_blog();
+	}
+
+	/*
+	 * The network-origin row (Core\Install::SITE_OPTION_NETWORK_ORIGIN) is one per
+	 * network: it tells a fresh subsite from one upgraded in place. A site that kept
+	 * its data still relies on it, so it goes only when every site's data went.
+	 */
+	if ( ! $shaped_gallery_kept_any ) {
+		delete_site_option( 'shaped_gallery_network_origin' );
 	}
 } elseif ( $shaped_gallery_cleanup_enabled() ) {
 	$shaped_gallery_uninstall_site();

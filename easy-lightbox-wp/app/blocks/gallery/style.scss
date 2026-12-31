@@ -437,6 +437,32 @@
 	opacity: 1;
 }
 
+/* ---- Hover Animations ----
+ * Frame, the one hover animation this build draws (Album Settings → Style; Pro's
+ * others are locked there, `albumHoverAnimation`): a white rule drawn inside the
+ * cover on hover or focus. It is drawn on the media frame, as Pro draws it on a
+ * stacked cover's face (`__clip`): on the tile it boxed the cover AND its Classic
+ * title and count, the rule's lower edge white on the white caption, so it read
+ * as no frame at all. `::before`, because the preloader shimmer holds the frame's
+ * `::after`. It is colour, not motion, so reduced motion keeps it. */
+.sp-shaped-gallery--hv-frame .sp-shaped-gallery__frame::before {
+	content: "";
+	position: absolute;
+	inset: 10px;
+	z-index: 2;
+	pointer-events: none;
+	border: 3px solid transparent;
+	border-radius: inherit;
+	transition-duration: calc(var(--sp-shaped-gallery-iv-dur, 400) * 1ms);
+	transition-timing-function: ease;
+	transition-property: border-color;
+}
+
+.sp-shaped-gallery--hv-frame .sp-shaped-gallery__item:hover .sp-shaped-gallery__frame::before,
+.sp-shaped-gallery--hv-frame .sp-shaped-gallery__item:focus-within .sp-shaped-gallery__frame::before {
+	border-color: rgba(255, 255, 255, 0.8);
+}
+
 /* ---- Video Play Mode: Popup ----
  * The video popup (app/frontend/video-popup.js) — its own player, not the
  * lightbox, so it is styled here with the rest of the gallery rather than in the

@@ -4,7 +4,7 @@ Tags: image gallery, photo gallery, masonry gallery, video gallery, lightbox
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -209,6 +209,16 @@ Provides the ready-made gallery designs and album demos in the Ready Patterns li
 
 The Ready Patterns module can be switched off in **ShapedGallery → Settings → Modules**, which stops these requests.
 
+= Crisp live chat (crisp.chat) =
+
+Runs the support chat on the ShapedGallery dashboard, so you can message the plugin's support team without leaving WordPress.
+
+* **When it is called:** only when a signed-in administrator clicks the chat button in the corner of a ShapedGallery dashboard screen. Opening the dashboard loads nothing from Crisp, and visitors to your site never trigger it.
+* **What is sent:** once the button is clicked, the administrator's browser loads Crisp's chat script from `client.crisp.chat`. Crisp then receives their IP address, browser details and the address of the dashboard page, sets its own cookies in their browser, and stores whatever they type into the chat. Nothing else about your site, its content or its users is sent.
+* **Terms and privacy:** [Crisp Terms of Use](https://crisp.chat/en/terms/) and [Crisp Privacy Policy](https://crisp.chat/en/privacy/).
+
+The chat button can be hidden in **ShapedGallery → Settings → Advanced Controls → Live Chat Support**.
+
 = YouTube (youtube.com, youtube-nocookie.com) =
 
 Plays a YouTube video added to a gallery. When a visitor plays the video, their browser loads YouTube's player and YouTube receives their IP address and browser details. The privacy-enhanced `youtube-nocookie.com` host is used where the platform allows. [YouTube Terms of Service](https://www.youtube.com/t/terms) and [Google Privacy Policy](https://policies.google.com/privacy).
@@ -224,6 +234,9 @@ The scripts and styles in `dist/` are compiled and minified. The readable source
 To rebuild `dist/` from `app/`, run `npm install` and then `npm run build` in the plugin folder. It uses `@wordpress/scripts` with the `package.json`, `webpack.config.js`, `babel.config.json` and `generate-json.js` files included in the plugin.
 
 == Upgrade Notice ==
+
+= 1.2.7 =
+Adds the Masonry album layout, a Frame hover for album covers, and previews of Pro options. A gallery password now returns visitors to the page they were on, and the dashboard support chat loads only when you click it.
 
 = 1.2.6 =
 Adds a Holiday & New Year sale notice in the admin, dismissible with one click.
@@ -258,6 +271,32 @@ Easy Lightbox is now ShapedGallery: a full photo and video gallery builder, from
 8. Elementor addon with a drag-and-drop gallery grid
 
 == Changelog ==
+
+= Version 1.2.7 – Dec 31, 2026 =
+* New: Choose an album's look first. A new album opens on the layout picker, so you see the design before you add galleries.
+* New: Masonry album layout, so tall and wide album covers keep their natural shape instead of being cropped to match.
+* New: Frame hover animation for album covers, with a speed you control, so visitors can see at a glance which album they are about to open.
+* New: Name an album while you create it, so visitors see the right name in the "Back to" link from the start.
+* New: Preview Pro options before you upgrade. Click an item in a Pro note to see hover effects, lightbox features, pagination, image filters, and more at work.
+* Improved: Rename albums and covers faster. Click a cover's title on the canvas to change it for that album only, or rename the whole album in Edit Album.
+* Improved: Album settings are easier to find, now split into Settings and Style tabs.
+* Improved: More privacy in your dashboard. The support chat loads only when you click it, so nothing is sent to the chat service (Crisp) before that, and the About Us page no longer loads images from other websites.
+* Improved: Set different values for desktop, tablet, and mobile more easily. The device and unit switchers now work by click and keyboard, and the device switcher no longer covers the slider below it.
+* Improved: Ready Patterns are checked on your site before they are inserted, so a pattern can only ever add a gallery to your page.
+* Fixed: Your galleries are safer. The lightbox and the Original image link now open only images, videos, and regular web addresses, so a gallery item can no longer be used to run a script.
+* Fixed: The password of a gallery in a widget can now be changed only by users who can edit widgets, so your protected galleries stay protected.
+* Fixed: Draft galleries stay private. Page-builder gallery pickers no longer list them to users who cannot edit them.
+* Fixed: Visitors who enter the correct gallery password now go straight back to the page they were on, instead of a "page not found" error, including on HTTPS sites behind a proxy or load balancer.
+* Fixed: Load More now works for every visitor on sites with full-page caching (WP Rocket, LiteSpeed, Cloudflare, and others), so nobody misses the rest of your gallery.
+* Fixed: Galleries on phones now always use your Mobile settings, even when the page content is wider than the screen.
+* Fixed: Duplicate or paste a gallery and style the copy freely. Each copy now has its own styles, so the original stays as it was.
+* Fixed: Failed image uploads on WordPress 7.1 and later are now clearly marked, instead of staying stuck on "Uploading", and the progress bar moves as your images upload.
+* Fixed: Switch between Free and Pro without losing work. Polaroid and Bento galleries made in ShapedGallery Pro keep their layout settings when saved in the free plugin.
+* Fixed: One damaged gallery item no longer stops the whole page from loading.
+* Fixed: Empty Trash now deletes everything it can in one go and tells you if any items are left.
+* Fixed: Activating several plugins at once no longer takes you away to the ShapedGallery dashboard.
+* Fixed: Layout settings and the video player's screen-reader title now appear in your language.
+* Updated: The language (.pot) file and all eight bundled translations: Dutch, French, German, Italian, Japanese, Polish, Portuguese (Brazil), and Spanish (Spain).
 
 = Version 1.2.6 – Dec 25, 2026 =
 * New: Holiday & New Year sale notice in the admin, so you can see the current ShapedGallery Pro offer. One click dismisses it.

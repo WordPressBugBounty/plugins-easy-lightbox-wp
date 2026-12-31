@@ -30,6 +30,13 @@
  * `GalleryOptions::ASPECT_RATIO_LAYOUTS`; the other two are built from each image's
  * own ratio). That is a deliberate call for this build's teaser, not an oversight —
  * Pro's own panel is unchanged.
+ *
+ * Every bullet is one a reader cannot picture from the name, so each opens a
+ * picture of itself at work beside the note — still a bullet, not a control: the
+ * ratios cropping one photo and its filters and overlays (`ImageStylePreview`,
+ * the album's own scenes, with one that runs Hue, both overlays, then Blur for
+ * the single Image Filter & Overlay bullet), the watermark and right-click
+ * protection (`ProtectPreview`) and the hover animations (`HoverPreview`).
  */
 import { createInterpolateElement, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -46,6 +53,7 @@ import {
 	Divider,
 	ProNotice,
 } from '@shaped-gallery/components';
+import { HoverPreview, ImageStylePreview, ProtectPreview } from '@shaped-gallery/components/pro';
 import { IMAGE_RADIUS_DEFAULT, radiusFor } from '@shaped-gallery/lib/style';
 
 /** Chrome autoplay policy — the external reference shown in the AutoPlay note. */
@@ -220,7 +228,7 @@ function StyleTab( { attributes, setAttributes } ) {
 			/>
 
 			<Spacing
-				label={ __( 'Border Radius', 'easy-lightbox-wp' ) }
+				label={ __( 'Image Border Radius', 'easy-lightbox-wp' ) }
 				attributes={ radiusFor( stateStyle.borderRadius, state ) }
 				attributesKey="borderRadius"
 				setAttributes={ setStyleAttr }
@@ -280,11 +288,26 @@ export default function ImageVideoSettings( { attributes, setAttributes } ) {
 			<ProNotice
 				showOffer
 				features={ [
-					__( 'Aspect Ratio', 'easy-lightbox-wp' ),
-					__( 'Image Watermark', 'easy-lightbox-wp' ),
-					__( 'Right Click Protection', 'easy-lightbox-wp' ),
-					__( 'Hover Animations', 'easy-lightbox-wp' ),
-					__( 'Image Filter & Overlay', 'easy-lightbox-wp' ),
+					{
+						label: __( 'Aspect Ratio', 'easy-lightbox-wp' ),
+						preview: <ImageStylePreview scene="aspect" />,
+					},
+					{
+						label: __( 'Image Watermark', 'easy-lightbox-wp' ),
+						preview: <ProtectPreview scene="watermark" />,
+					},
+					{
+						label: __( 'Right Click Protection', 'easy-lightbox-wp' ),
+						preview: <ProtectPreview scene="right-click" />,
+					},
+					{
+						label: __( 'Hover Animations', 'easy-lightbox-wp' ),
+						preview: <HoverPreview />,
+					},
+					{
+						label: __( 'Image Filter & Overlay', 'easy-lightbox-wp' ),
+						preview: <ImageStylePreview scene="filter-overlay" />,
+					},
 				] }
 			/>
 		</ChildPanelBody>

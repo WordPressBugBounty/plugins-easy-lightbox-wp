@@ -28,6 +28,33 @@ export function isValidUrl(value) {
 }
 
 /**
+ * Whether a stored media URL is safe to link to: it opens an http(s) page once
+ * the browser resolves it against the current one.
+ *
+ * `isValidUrl()` gates what a user pastes and wants an absolute URL. This one
+ * reads what is already stored, which block attributes carry verbatim: anyone who
+ * can edit a post can save `javascript:` there, and React 18 only warns before
+ * rendering it as an href. A root-relative URL (a plugin filtering
+ * `wp_get_attachment_url`) is a real file on this site, so it is accepted rather
+ * than dropped; the browser resolves it the same way when it follows the link.
+ *
+ * @param {string} value  Stored URL.
+ * @param {string} [base] URL a relative value resolves against.
+ * @return {boolean} True when following the link opens an http(s) URL.
+ */
+export function isHttpLink(value, base = window.location.href) {
+	if (typeof value !== "string" || "" === value.trim()) {
+		return false;
+	}
+	try {
+		const url = new URL(value.trim(), base);
+		return "http:" === url.protocol || "https:" === url.protocol;
+	} catch (e) {
+		return false;
+	}
+}
+
+/**
  * Host of a media URL for display ("images.pexels.com"), minus a leading `www.`.
  * Names where the file lives without claiming to know the brand behind it.
  *

@@ -16,7 +16,10 @@
  *   moving focus. The pointer can travel into it to follow a link (the close waits
  *   `CLOSE_DELAY`), and moving to the next lock of the same group swaps the card at
  *   once, the way a tooltip group does. The pill rolls to "Upgrade" at the same
- *   moment (`ProBadge` `hoverLabel`), so the mark itself says what is on offer.
+ *   moment (`ProBadge` `hoverLabel`), so the mark itself says what is on offer —
+ *   unless the lock passes `rolls={ false }`: a small control whose card already
+ *   opens on hover (a switch, a filter pill) keeps its PRO, so two things do not
+ *   move at once in a few pixels.
  * - PIN — a click, a tap or Enter/Space keeps it open as a small non-modal dialog:
  *   focus moves to Upgrade to Pro and Tab stays inside it. Touch has no hover, so
  *   this is touch's way in. Escape, a click outside or a second click on the control
@@ -24,6 +27,9 @@
  * - A screen reader hears the sentence as the control's description
  *   (`aria-describedby`) on focus, so nobody has to activate a lock to learn why it
  *   is one; the PRO pill is heard as "(Pro feature)" in its name.
+ *
+ * The peek / pin timing is `usePeek`'s, shared with the pictures a Pro note's
+ * bullets open (`ProNotice`), so every floating Pro card behaves alike.
  *
  * It floats (core `Popover`) instead of opening in the flow, so nothing in the
  * sidebar, a modal or the dashboard's bar jumps when it appears.
@@ -37,6 +43,11 @@
  * - Escape closes the card and stops there — a lock inside a modal or another
  *   popover never closes it. When no card is open, Escape is left alone.
  *
+ * A lock may open its card on a picture of the feature at work (`preview`, drawn
+ * above the title — Stacked Covers' moving deck): the sentence says what Pro adds,
+ * the picture shows it, for a feature this build cannot draw on the canvas. It is
+ * decoration: the card's title and sentence still say everything.
+ *
  * `useProLock()` is the behaviour alone, for a surface that draws its own control
  * (the layout lists, where several locks share one card); `ProLock` is the usual
  * button. Either way the surface renders `note` once, beside its locks: it holds
@@ -49,58 +60,30 @@
  */
 import { Popover, VisuallyHidden } from '@wordpress/components';
 import { useInstanceId } from '@wordpress/compose';
-import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import ProBadge from './ProBadge';
 import ProNotice from './ProNotice';
+import usePeek from './usePeek';
 import { upsell } from './features';
 import './editor.scss';
 
-/**
- * How long the pointer rests on a lock before its card peeks, in ms. Long enough
- * that a pointer passing over a lock on its way elsewhere opens nothing, short
- * enough that one stopping on it sees the card at once.
- */
-export const OPEN_DELAY = 100;
-
-/** How long a peeking card waits for the pointer to reach it, in ms. */
-export const CLOSE_DELAY = 200;
-
-/**
- * How long after a card closes a click on its own control is read as the end of
- * that close, in ms. Clicking the control of a pinned card blurs the card first,
- * which closes it a moment before the click lands; without this, that click would
- * pin the card straight back.
- */
-const REOPEN_GUARD = 400;
-
-/**
- * Whether a control took focus from the keyboard. A mouse press focuses a button
- * too (outside Safari), and a peek there would race the click that pins.
- *
- * @param {Element} node Focused control.
- * @return {boolean} Keyboard focus.
- */
-function isKeyboardFocus( node ) {
-	try {
-		return node.matches( ':focus-visible' );
-	} catch {
-		return false;
-	}
-}
+export { OPEN_DELAY, CLOSE_DELAY } from './usePeek';
 
 /**
  * The PRO pill inside a lock: the kit's badge for the eye, rolling to "Upgrade"
  * while the lock is hovered, focused or open, and a phrase for the ear so the
  * button's name says the control is locked rather than broken.
  *
+ * @param {Object}  [props]
+ * @param {boolean} [props.rolls=true] Whether the pill rolls to "Upgrade"; false
+ *                                     keeps it reading PRO.
  * @return {JSX.Element} Pill.
  */
-export function ProPill() {
+export function ProPill( { rolls = true } = {} ) {
 	return (
 		<>
 			<span className="sp-shaped-gallery-pro-lock__pill" aria-hidden="true">
-				<ProBadge isInline isSmall hoverLabel={ __( 'Upgrade', 'easy-lightbox-wp' ) } />
+				<ProBadge isInline isSmall hoverLabel={ rolls ? __( 'Upgrade', 'easy-lightbox-wp' ) : '' } />
 			</span>
 			<VisuallyHidden as="span">{ __( '(Pro feature)', 'easy-lightbox-wp' ) }</VisuallyHidden>
 		</>
@@ -117,63 +100,13 @@ export function ProPill() {
  *                                       locks; each lock's own box by default.
  * @param {string}   [options.placement] Where the card opens against it; under it,
  *                                       left-aligned, by default.
+ * @param {?Node}    [options.preview]   Drawn at the top of the card.
  * @return {{ lockProps: Function, note: JSX.Element, openKey: ?string, close: Function }} Lock.
  */
-export function useProLock( feature, { anchor: groupAnchor = null, placement = 'bottom-start' } = {} ) {
+export function useProLock( feature, { anchor: groupAnchor = null, placement = 'bottom-start', preview = null } = {} ) {
 	const noteId = useInstanceId( useProLock, 'sp-shaped-gallery-pro-note' );
 	const descId = `${ noteId }-description`;
-	const [ open, setOpen ] = useState( null );
-
-	// Timers and the last close outlive a render; `current` mirrors `open` for them.
-	const current = useRef( null );
-	const timer = useRef();
-	const quiet = useRef( { key: null, at: 0 } );
-	current.current = open;
-
-	const clear = () => {
-		window.clearTimeout( timer.current );
-		timer.current = undefined;
-	};
-
-	useEffect( () => clear, [] );
-
-	// A control can leave the page with its card open (the Change Layout popover
-	// closing around it): forget the card rather than keep it anchored to nothing.
-	useEffect( () => {
-		if ( open && ! open.anchor?.isConnected ) {
-			setOpen( null );
-		}
-	} );
-
-	/**
-	 * Close whatever is open. The control it belonged to stays quiet until the
-	 * pointer or focus leaves it, so a card closed with Escape does not peek again
-	 * the moment focus returns.
-	 */
-	const close = () => {
-		clear();
-		if ( current.current ) {
-			quiet.current = { key: current.current.key, at: Date.now() };
-		}
-		setOpen( null );
-	};
-
-	const peek = ( key, label, anchor ) => {
-		clear();
-		if ( quiet.current.key === key || current.current?.pinned ) {
-			return;
-		}
-		setOpen( { key, label, anchor, pinned: false } );
-	};
-
-	const leave = () => {
-		clear();
-		timer.current = window.setTimeout( () => {
-			if ( current.current && ! current.current.pinned ) {
-				setOpen( null );
-			}
-		}, CLOSE_DELAY );
-	};
+	const { open, triggerProps, cardProps, close } = usePeek();
 
 	/**
 	 * Props for one locked control.
@@ -193,56 +126,7 @@ export function useProLock( feature, { anchor: groupAnchor = null, placement = '
 			'aria-controls': isPinned ? noteId : undefined,
 			'aria-describedby': descId,
 			'data-sp-pro-lock': '',
-			onClick: ( event ) => {
-				event.preventDefault();
-				clear();
-				if ( isPinned ) {
-					close();
-					return;
-				}
-				if ( quiet.current.key === key && Date.now() - quiet.current.at < REOPEN_GUARD ) {
-					return;
-				}
-				quiet.current = { key: null, at: 0 };
-				setOpen( { key, label, anchor: event.currentTarget, pinned: true } );
-			},
-			onMouseEnter: ( event ) => {
-				const anchor = event.currentTarget;
-				clear();
-				if ( open?.key === key ) {
-					return;
-				}
-				// A card already peeking means the reader is moving along a group:
-				// swap at once instead of making them wait again.
-				const delay = open && ! open.pinned ? 0 : OPEN_DELAY;
-				timer.current = window.setTimeout( () => peek( key, label, anchor ), delay );
-			},
-			onMouseLeave: () => {
-				if ( quiet.current.key === key ) {
-					quiet.current = { ...quiet.current, key: null };
-				}
-				leave();
-			},
-			onFocus: ( event ) => {
-				if ( isKeyboardFocus( event.currentTarget ) ) {
-					peek( key, label, event.currentTarget );
-				}
-			},
-			onBlur: () => {
-				if ( quiet.current.key === key ) {
-					quiet.current = { ...quiet.current, key: null };
-				}
-				if ( open?.key === key && ! open.pinned ) {
-					leave();
-				}
-			},
-			onKeyDown: ( event ) => {
-				if ( 'Escape' === event.key && current.current ) {
-					event.preventDefault();
-					event.stopPropagation();
-					close();
-				}
-			},
+			...triggerProps( key, label ),
 		};
 	};
 
@@ -274,10 +158,9 @@ export function useProLock( feature, { anchor: groupAnchor = null, placement = '
 						className="sp-shaped-gallery-pro-lock__card"
 						role={ open.pinned ? 'dialog' : undefined }
 						aria-label={ open.pinned ? copy.title : undefined }
-						onMouseEnter={ clear }
-						onMouseLeave={ leave }
+						{ ...cardProps }
 					>
-						<ProNotice upsell={ copy } />
+						<ProNotice upsell={ copy } preview={ preview } />
 					</div>
 				</Popover>
 			) }
@@ -288,21 +171,23 @@ export function useProLock( feature, { anchor: groupAnchor = null, placement = '
 }
 
 /**
- * @param {Object} props
- * @param {string} props.feature     Capability-map feature id.
- * @param {string} [props.label]     What the card names (a layout's label).
- * @param {string} [props.className] Extra classes for the button.
- * @param {Node}   props.children    The control's own content.
+ * @param {Object}  props
+ * @param {string}  props.feature      Capability-map feature id.
+ * @param {string}  [props.label]      What the card names (a layout's label).
+ * @param {string}  [props.className]  Extra classes for the button.
+ * @param {?Node}   [props.preview]    Drawn at the top of the card.
+ * @param {boolean} [props.rolls=true] Whether the pill rolls to "Upgrade" (`ProPill`).
+ * @param {Node}    props.children     The control's own content.
  * @return {JSX.Element} The locked control and its note.
  */
-export default function ProLock( { feature, label = '', className = '', children } ) {
-	const { lockProps, note } = useProLock( feature );
+export default function ProLock( { feature, label = '', className = '', preview = null, rolls = true, children } ) {
+	const { lockProps, note } = useProLock( feature, { preview } );
 
 	return (
 		<>
 			<button { ...lockProps( feature, label ) } className={ `sp-shaped-gallery-pro-lock ${ className }`.trim() }>
 				{ children }
-				<ProPill />
+				<ProPill rolls={ rolls } />
 			</button>
 			{ note }
 		</>

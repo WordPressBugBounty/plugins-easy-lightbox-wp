@@ -3,10 +3,13 @@
  * right-hand details panel — Gallery Details for the gallery last clicked, Album
  * Details when none is — like the media window's Attachment Details.
  */
+import { VisuallyHidden } from '@wordpress/components';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Icon } from '@wordpress/icons';
 import { photosIcon } from '@shaped-gallery/icons';
+import InfoTip from '@shaped-gallery/components/infoTip';
 import { LAYOUTS, PRO_LAYOUTS } from '@shaped-gallery/picker';
+import { hasAlbumColumns } from './kinds';
 
 /**
  * A layout's registry entry, by id — Pro's layouts included, so a gallery saved in
@@ -64,45 +67,119 @@ export function GalleryStack( { url, count } ) {
 }
 
 /**
+ * A field's label with its help behind an info icon beside it, so the panel reads as
+ * labels and values. The tooltip describes only the icon, so the help also stays the
+ * field's own description (`aria-describedby` on a hidden copy, `helpId`).
+ *
+ * @param {Object} props
+ * @param {string} props.htmlFor The field's id.
+ * @param {string} props.label   Label.
+ * @param {string} props.help    Help text.
+ * @param {string} props.helpId  Id for the field's `aria-describedby`.
+ * @return {JSX.Element} Label row.
+ */
+export function FieldHead( { htmlFor, label, help, helpId } ) {
+	return (
+		<>
+			<div className="sp-shaped-album-field__head">
+				<label className="sp-shaped-album-field__lbl" htmlFor={ htmlFor }>
+					{ label }
+				</label>
+				<InfoTip text={ help } />
+			</div>
+			<VisuallyHidden id={ helpId }>{ help }</VisuallyHidden>
+		</>
+	);
+}
+
+/**
  * Album Details: the album at a glance, and what to do next.
  *
+ * The album's name is a field here (`nameField`) wherever it can be named: Add
+ * Galleries while the album is being made, and Edit Album on the page it was made
+ * on. Nothing on the album itself shows the name — visitors read it only on the
+ * way back from one of its galleries ("Back to Summer album") — so the field sits
+ * with what the album is, not with how its covers look, and its help says where
+ * the name shows. Elsewhere (another page placing it, the album's own editor, which
+ * has core's title) the name is text.
+ *
  * @param {Object}        props
- * @param {string}        props.name    Album name.
- * @param {number}        props.count   Galleries in the album.
- * @param {string}        props.layout  Layout id.
- * @param {number}        props.columns Desktop columns.
- * @param {Array<string>} props.covers  Cover URLs, in album order.
- * @param {string}        props.hint    The panel's one line of guidance.
+ * @param {string}        props.name        Album name.
+ * @param {?Object}       [props.nameField] `{ value, placeholder, onChange }` to edit
+ *                                          the name. Omitted: shown as text.
+ * @param {number}        props.count       Galleries in the album.
+ * @param {string}        props.layout      Layout id.
+ * @param {number}        props.columns     Desktop columns (named only for a layout drawn in them).
+ * @param {Array<string>} props.covers      Cover URLs, in album order.
+ * @param {string}        props.hint        The panel's one line of guidance.
  * @return {JSX.Element} Panel.
  */
-export function AlbumDetails( { name, count, layout, columns, covers, hint } ) {
+export function AlbumDetails( { name, nameField = null, count, layout, columns, covers, hint } ) {
 	const label = layoutOf( layout )?.label || layout;
 	const shown = covers.slice( 0, 8 );
+	let summary;
+	if ( ! hasAlbumColumns( layout ) ) {
+		summary = count
+			? sprintf(
+				/* translators: 1: number of galleries, 2: layout name. */
+				_n( '%1$d gallery · %2$s', '%1$d galleries · %2$s', count, 'easy-lightbox-wp' ),
+				count,
+				label
+			)
+			: sprintf(
+				/* translators: %s: layout name. */
+				__( 'No galleries yet · %s', 'easy-lightbox-wp' ),
+				label
+			);
+	} else {
+		summary = count
+			? sprintf(
+				/* translators: 1: number of galleries, 2: layout name, 3: number of columns. */
+				_n( '%1$d gallery · %2$s, %3$d columns', '%1$d galleries · %2$s, %3$d columns', count, 'easy-lightbox-wp' ),
+				count,
+				label,
+				columns
+			)
+			: sprintf(
+				/* translators: 1: layout name, 2: number of columns. */
+				__( 'No galleries yet · %1$s, %2$d columns', 'easy-lightbox-wp' ),
+				label,
+				columns
+			);
+	}
 
 	return (
 		<aside className="sp-shaped-album-details" aria-labelledby="sp-shaped-album-details-h">
 			<h2 className="sp-shaped-album-details__h" id="sp-shaped-album-details-h">
 				{ __( 'Album Details', 'easy-lightbox-wp' ) }
 			</h2>
-			<div className="sp-shaped-album-details__id">
-				<b className="sp-shaped-album-details__t">{ name }</b>
-				<span className="sp-shaped-album-details__m">
-					{ count
-						? sprintf(
-							/* translators: 1: number of galleries, 2: layout name, 3: number of columns. */
-							_n( '%1$d gallery · %2$s, %3$d columns', '%1$d galleries · %2$s, %3$d columns', count, 'easy-lightbox-wp' ),
-							count,
-							label,
-							columns
-						)
-						: sprintf(
-							/* translators: 1: layout name, 2: number of columns. */
-							__( 'No galleries yet · %1$s, %2$d columns', 'easy-lightbox-wp' ),
-							label,
-							columns
-						) }
-				</span>
-			</div>
+			{ nameField ? (
+				<div className="sp-shaped-album-field">
+					<FieldHead
+						htmlFor="sp-shaped-album-details-name"
+						label={ __( 'Album Name', 'easy-lightbox-wp' ) }
+						help={ __( 'Visitors see it in the link back to the album.', 'easy-lightbox-wp' ) }
+						helpId="sp-shaped-album-details-name-help"
+					/>
+					<input
+						id="sp-shaped-album-details-name"
+						className="sp-shaped-album-input"
+						value={ nameField.value }
+						placeholder={ nameField.placeholder }
+						autoComplete="off"
+						aria-describedby="sp-shaped-album-details-name-help sp-shaped-album-details-summary"
+						onChange={ ( event ) => nameField.onChange( event.target.value ) }
+					/>
+					<span className="sp-shaped-album-details__m" id="sp-shaped-album-details-summary">
+						{ summary }
+					</span>
+				</div>
+			) : (
+				<div className="sp-shaped-album-details__id">
+					<b className="sp-shaped-album-details__t">{ name }</b>
+					<span className="sp-shaped-album-details__m">{ summary }</span>
+				</div>
+			) }
 			{ shown.length > 0 && (
 				<div className="sp-shaped-album-details__covs" aria-hidden="true">
 					{ shown.map( ( url, index ) =>

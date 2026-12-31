@@ -11,11 +11,26 @@
 export const ALBUM_PROVIDER = 'galleries';
 
 /**
- * The layouts an album is offered, Pro's list. In this build the capability map
- * locks Metro (`albumMetroLayout`): it is shown as a lock, and the server draws a
- * Metro album as Grid (`GalleriesProvider::layouts()`, `ProFeatures::clamp()`).
+ * The layouts an album is offered: Pro's six, in the order the pickers draw them —
+ * the free ones first (Grid, Masonry), then the locks with Pro's album-only
+ * Carousel leading (Carousel, Metro, Justified, Staggered). In this build the
+ * capability map (`albumProLayouts`) offers Grid and Masonry, which draw a cover as
+ * a tile like any photo, and locks the other four: they are shown as locks, and the
+ * server draws an album stored in one as Grid (`GalleriesProvider::layouts()`,
+ * `ProFeatures::clamp()`).
  */
-export const ALBUM_LAYOUTS = [ 'grid', 'metro' ];
+export const ALBUM_LAYOUTS = [ 'grid', 'masonry', 'carousel', 'metro', 'justified', 'staggered' ];
+
+/**
+ * Whether an album layout is drawn in the album's Columns — Pro's rule. Metro keeps
+ * its own tracks, Justified fills rows to a height and the Carousel sizes its slides
+ * by Visible Neighbours, so none offers the control, and a column count named
+ * beside them describes nothing on the page.
+ *
+ * @param {string} layout Layout id.
+ * @return {boolean} Whether Columns applies.
+ */
+export const hasAlbumColumns = ( layout ) => ! [ 'metro', 'justified', 'carousel' ].includes( layout );
 
 /**
  * Which editor a block gets.

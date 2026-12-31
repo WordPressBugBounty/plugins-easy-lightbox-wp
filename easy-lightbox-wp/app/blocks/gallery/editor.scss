@@ -205,22 +205,15 @@ $sp-shaped-gallery-card-link: #007cba; /* Gutenberg/Blue — Documentation link.
 		}
 	}
 
-	&__hint {
-		margin: 16px 0 8px;
-		color: #50575e;
-		font-size: 12px;
-		line-height: 16px;
-
-		a {
-			color: $sp-shaped-gallery-card-link;
-			font-weight: 600;
-			text-decoration: none;
-
-			&:hover,
-			&:focus-visible {
-				text-decoration: underline;
-			}
-		}
+	/* The shortcode field under the docs link (`GalleryInfo`), on a row of its own:
+	 * both are inline-level, and with no line between them the field sat beside the
+	 * link. Still as wide as its value (`fit-content`). Here, not on the shared
+	 * field, which also sits in Manage Galleries' rows and dialogs; a placement's
+	 * header spaces its own (`.sp-shaped-album-refinfo__shortcode`). */
+	&:not(.sp-shaped-album-refinfo) .sp-shaped-gallery-shortcode-field {
+		display: flex;
+		width: fit-content;
+		margin-top: 8px;
 	}
 }
 

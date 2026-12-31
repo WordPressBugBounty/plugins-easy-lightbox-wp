@@ -38,11 +38,14 @@
  *
  * Under the Lightbox note, a closing Pro note (`ProNotice` with a feature list)
  * naming what Pro's viewer adds. It is shown only while the choice IS Lightbox,
- * the one moment the user is thinking about the viewer.
+ * the one moment the user is thinking about the viewer. Each bullet opens a
+ * picture of that option at work beside the note (`LightboxPreview`): the reader
+ * is deciding about the viewer right now, and a name alone does not show it.
  */
 import { createInterpolateElement } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { ChildPanelBody, ButtonGroup, ProNotice } from '@shaped-gallery/components';
+import { LightboxPreview } from '@shaped-gallery/components/pro';
 
 /**
  * Click Action Type — what a tile click does at all. "Lightbox" / "URL" are
@@ -146,10 +149,22 @@ export default function ClickActionSettings( { attributes, setAttributes } ) {
 				<ProNotice
 					showOffer
 					features={ [
-						__( 'Lightbox Icon on Hover', 'easy-lightbox-wp' ),
-						__( 'Image Title & Caption', 'easy-lightbox-wp' ),
-						__( 'Lightbox Toolbar (zoom, share, download)', 'easy-lightbox-wp' ),
-						__( 'Thumbnail Navigation', 'easy-lightbox-wp' ),
+						{
+							label: __( 'Lightbox Icon on Hover', 'easy-lightbox-wp' ),
+							preview: <LightboxPreview scene="icon" />,
+						},
+						{
+							label: __( 'Image Title & Caption', 'easy-lightbox-wp' ),
+							preview: <LightboxPreview scene="caption" />,
+						},
+						{
+							label: __( 'Lightbox Toolbar (zoom, share, download)', 'easy-lightbox-wp' ),
+							preview: <LightboxPreview scene="toolbar" />,
+						},
+						{
+							label: __( 'Thumbnail Navigation', 'easy-lightbox-wp' ),
+							preview: <LightboxPreview scene="thumbnails" />,
+						},
 					] }
 				/>
 			) }

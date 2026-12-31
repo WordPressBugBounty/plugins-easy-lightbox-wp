@@ -1,10 +1,10 @@
 {
-	"albumMetroLayout": {
+	"albumProLayouts": {
 		"scope": "album",
 		"surfaces": [ "layoutSettings" ],
 		"attribute": "layout",
-		"free": [ "grid" ],
-		"locked": [ "metro" ],
+		"free": [ "grid", "masonry" ],
+		"locked": [ "carousel", "metro", "justified", "staggered" ],
 		"onLocked": "fallback"
 	},
 	"albumCoverImage": {
@@ -15,12 +15,28 @@
 		"locked": "*",
 		"onLocked": "fallback"
 	},
+	"albumAspectRatio": {
+		"scope": "album",
+		"surfaces": [ "albumSettings" ],
+		"attribute": "imageVideo.aspectRatio",
+		"free": [ "default" ],
+		"locked": [ "original", "1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "21:9", "custom" ],
+		"onLocked": "fallback"
+	},
 	"albumStackedCovers": {
 		"scope": "album",
 		"surfaces": [ "albumSettings" ],
 		"attribute": "album.stacked",
 		"free": [ false ],
 		"locked": "*",
+		"onLocked": "fallback"
+	},
+	"albumHoverAnimation": {
+		"scope": "album",
+		"surfaces": [ "albumSettings" ],
+		"attribute": "imageVideo.hoverAnimation",
+		"free": [ "none", "frame" ],
+		"locked": [ "zoom", "lift", "tilt", "color-pop" ],
 		"onLocked": "fallback"
 	},
 	"albumPasswordVisibility": {
@@ -52,7 +68,23 @@
 		"surfaces": [ "newGalleryModal", "layoutPicker" ],
 		"attribute": "layout",
 		"free": [ "justified", "grid", "masonry" ],
-		"locked": [ "metro", "thumbnails", "staggered", "perspective" ],
+		"locked": [ "metro", "thumbnails", "staggered", "perspective", "polaroid", "bento" ],
+		"onLocked": "fallback"
+	},
+	"galleryCategoryFilter": {
+		"scope": "gallery",
+		"surfaces": [ "filterSearchPanel" ],
+		"attribute": "filterSearch.enable",
+		"free": [ false ],
+		"locked": "*",
+		"onLocked": "fallback"
+	},
+	"galleryImageSearch": {
+		"scope": "gallery",
+		"surfaces": [ "filterSearchPanel" ],
+		"attribute": "filterSearch.imageSearch",
+		"free": [ false ],
+		"locked": "*",
 		"onLocked": "fallback"
 	}
 }

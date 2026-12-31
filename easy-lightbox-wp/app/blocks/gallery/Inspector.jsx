@@ -18,8 +18,8 @@
  * PANELS in ./album/kinds.js for why each other panel is dropped (the server holds
  * the matching values: `GalleriesProvider::locked_options()`). Its Layout Settings
  * describe the layout the page draws (`clampAttributes()`: a Pro album's Metro is
- * Grid here), and their Change Layout opens the album's own picker — Grid, and
- * Metro as a lock (`albumLayoutPicker()`).
+ * Grid here), and their Change Layout opens the album's own picker — Grid and
+ * Masonry, and Pro's album layouts as locks (`albumLayoutPicker()`).
  *
  * Built from the shared `@shaped-gallery/components` control library — the
  * responsive controls own per-device read/write internally, so this panel stays
@@ -29,7 +29,6 @@
  * opening a panel closes the one that was open.
  */
 import { InspectorControls } from '@wordpress/block-editor';
-import { Suspense } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
 	ChildPanelBody,
@@ -65,9 +64,6 @@ import { clampAttributes } from '@shaped-gallery/components/pro/features';
  * @param {?Object}      [props.layoutPopover] The toolbar's Change Layout panel
  *                                             (`useLayoutPopover()`), which the panel's
  *                                             link opens in the toolbar's place.
- * @param {?Object}      [props.albumName]     A placement's album name, `{ value, onChange }`,
- *                                             shown first in Album Settings; the album's own
- *                                             editor has core's title instead.
  * @return {JSX.Element} Inspector.
  */
 export default function Inspector( {
@@ -76,7 +72,6 @@ export default function Inspector( {
 	info = null,
 	onApplyLayout = null,
 	layoutPopover = null,
-	albumName = null,
 } ) {
 	const {
 		horizontalGap,
@@ -115,9 +110,7 @@ export default function Inspector( {
 				>
 					<LayoutSource layout={ layout } picker={ picker } shared={ layoutPopover } />
 
-					<Suspense fallback={ null }>
-						<LayoutControls attributes={ attributes } setAttributes={ setAttributes } />
-					</Suspense>
+					<LayoutControls attributes={ attributes } setAttributes={ setAttributes } />
 
 					<SPRangeControl
 						label={ __( 'Horizontal Gap', 'easy-lightbox-wp' ) }
@@ -169,7 +162,7 @@ export default function Inspector( {
 					) }
 				</ChildPanelBody>
 
-				{ panels.album && <AlbumSettings attributes={ attributes } setAttributes={ setAttributes } name={ albumName } /> }
+				{ panels.album && <AlbumSettings attributes={ attributes } setAttributes={ setAttributes } /> }
 
 				{ /* Ajax Pagination panel — shown only when the Layout Settings
 				   "Ajax Pagination" toggle is enabled, and mounted straight under that

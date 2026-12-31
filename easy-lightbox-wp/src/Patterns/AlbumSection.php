@@ -203,7 +203,7 @@ final class AlbumSection {
 		}
 
 		// An album or a placement names posts on the serving site.
-		if ( GalleryMeta::ALBUM_PROVIDER === ( $attrs['provider'] ?? '' ) || ! empty( $attrs['ref'] ) ) {
+		if ( GalleryMeta::KIND_ALBUM === GalleryMeta::kind_of( $attrs ) || ! empty( $attrs['ref'] ) ) {
 			return null;
 		}
 

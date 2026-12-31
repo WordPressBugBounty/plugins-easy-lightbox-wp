@@ -64,6 +64,7 @@ class ComposerStaticInit5cfac6b414c540fa64911d539d615501
         'ShapedPlugin\\ShapedGallery\\Frontend\\Frontend' => __DIR__ . '/../..' . '/src/Frontend/Frontend.php',
         'ShapedPlugin\\ShapedGallery\\Frontend\\GalleryPassword' => __DIR__ . '/../..' . '/src/Frontend/GalleryPassword.php',
         'ShapedPlugin\\ShapedGallery\\Frontend\\GalleryVisibility' => __DIR__ . '/../..' . '/src/Frontend/GalleryVisibility.php',
+        'ShapedPlugin\\ShapedGallery\\Frontend\\PageUrl' => __DIR__ . '/../..' . '/src/Frontend/PageUrl.php',
         'ShapedPlugin\\ShapedGallery\\Includes\\Functions' => __DIR__ . '/../..' . '/src/Includes/Functions.php',
         'ShapedPlugin\\ShapedGallery\\Includes\\Plugin' => __DIR__ . '/../..' . '/src/Includes/Plugin.php',
         'ShapedPlugin\\ShapedGallery\\Integrations\\BeaverGalleryModule' => __DIR__ . '/../..' . '/src/Integrations/BeaverGalleryModule.php',

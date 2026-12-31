@@ -392,15 +392,32 @@ export default function ManageGalleries() {
 
 		if ( 'empty' === pending.kind ) {
 			emptyTrash()
-				.then( ( deleted ) =>
-					setNotice( {
-						status: 'success',
-						msg: sprintf(
-							/* translators: %d: number of items deleted. */
-							_n( '%d item deleted permanently.', '%d items deleted permanently.', deleted, 'easy-lightbox-wp' ),
-							deleted
-						),
-					} )
+				.then( ( { deleted, failed } ) =>
+					setNotice(
+						failed
+							? {
+								status: 'warning',
+								msg: sprintf(
+									/* translators: 1: number of items deleted, 2: number of items that could not be deleted. */
+									_n(
+										'%1$d deleted permanently. %2$d item could not be deleted and is still in the Trash.',
+										'%1$d deleted permanently. %2$d items could not be deleted and are still in the Trash.',
+										failed,
+										'easy-lightbox-wp'
+									),
+									deleted,
+									failed
+								),
+							}
+							: {
+								status: 'success',
+								msg: sprintf(
+									/* translators: %d: number of items deleted. */
+									_n( '%d item deleted permanently.', '%d items deleted permanently.', deleted, 'easy-lightbox-wp' ),
+									deleted
+								),
+							}
+					)
 				)
 				.catch( fail );
 			return;

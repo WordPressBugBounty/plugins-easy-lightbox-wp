@@ -219,6 +219,32 @@ final class AlbumNaming {
 	}
 
 	/**
+	 * Tie a new album to the page it was made on, by the name it was made with.
+	 *
+	 * Add Galleries names a new album after the page unless the user types a name of
+	 * their own into its Album Details. The page's name is remembered as given, so
+	 * the album keeps up with the page's title ({@see self::remember()}); a name of
+	 * the user's own makes the page its home alone ({@see self::remember_home()}),
+	 * as a rename by hand would — the next save of the page would otherwise rename
+	 * it straight back. A typed placeholder ("Untitled Album") is no name, so it
+	 * still follows the page.
+	 *
+	 * @param int    $album_id Album post id.
+	 * @param int    $page_id  The post it was made on (from {@see self::page_for()}).
+	 * @param string $name     The name it was saved with.
+	 * @param bool   $own      Whether the user typed that name.
+	 * @return void
+	 */
+	public static function settle_new( int $album_id, int $page_id, string $name, bool $own ): void {
+		if ( $own && '' !== trim( $name ) && ! self::is_placeholder( $name ) ) {
+			self::remember_home( $album_id, $page_id );
+			return;
+		}
+
+		self::remember( $album_id, $page_id, $name );
+	}
+
+	/**
 	 * Make a post an album's home without naming the album after it.
 	 *
 	 * For an album made on a page that keeps a name of its own — an inserted Album

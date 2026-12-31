@@ -154,8 +154,17 @@ class BlocksInit {
 		);
 
 		// The ONLY data the frontend runtime needs: the public pagination endpoint,
-		// a rest nonce (used for logged-in requests; the route is a public read), the
-		// live-region strings, and the Lightbox module's viewer configuration.
+		// a rest nonce, the live-region strings, and the Lightbox module's viewer
+		// configuration.
+		//
+		// The nonce is printed for a signed-in visitor only. The route is a public
+		// read; the nonce is what core's cookie auth needs to keep a signed-in
+		// visitor signed in, so a Private gallery they may see still renders. But
+		// core verifies ANY nonce that is sent, for user 0 too, and a page cache
+		// stores this payload in the HTML: once that copy is older than the nonce's
+		// life, every anonymous Load More was a 403. Caches pass signed-in visitors
+		// by, and pagination.js retries a 403 once without the header for a tab left
+		// open too long (the same hazard GalleryPassword documents for its form).
 		// Attached at registration so it prints whenever the handle is enqueued
 		// (Gallery::render(), frontend only). Kept minimal — no admin/provider
 		// payload reaches the frontend.
@@ -168,7 +177,7 @@ class BlocksInit {
 			'shaped_gallery_frontend',
 			array(
 				'restUrl'  => esc_url_raw( rest_url( GalleryController::NAMESPACE . '/gallery-page' ) ),
-				'nonce'    => wp_create_nonce( 'wp_rest' ),
+				'nonce'    => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 				'lightbox' => LightboxModule::frontend_config(),
 				'i18n'     => array(
 					'loading'    => __( 'Loading more images…', 'easy-lightbox-wp' ),

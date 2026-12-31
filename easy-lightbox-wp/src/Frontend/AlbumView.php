@@ -177,7 +177,7 @@ final class AlbumView {
 			return false;
 		}
 
-		return GalleriesProvider::ID === ( $block['attrs']['provider'] ?? '' ) && 0 === BlockReference::ref_of( $block['attrs'] );
+		return GalleryMeta::KIND_ALBUM === GalleryMeta::kind_of( $block['attrs'] ) && 0 === BlockReference::ref_of( $block['attrs'] );
 	}
 
 	/**

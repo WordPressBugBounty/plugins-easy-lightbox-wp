@@ -105,19 +105,32 @@ export function addEntry( batch, { id, cid = '', name = '', size = 0, kind = '',
  * Record bytes sent for an in-flight file. Clamped to the file size; settled
  * entries are left untouched (a late progress tick must not revive them).
  *
- * @param {Array}  batch  Batch entries.
- * @param {string} key    Plupload file id or attachment cid.
- * @param {number} loaded Bytes sent so far.
+ * Plupload reports a running byte count. WordPress 7.1+'s client-side media
+ * pipeline (an image on a secure page: https, or localhost) reports only a
+ * percent, estimated from the steps it has finished, so bytes are derived from
+ * it when that is the larger figure. That estimate steps DOWN when the pipeline
+ * appends steps (thumbnails after the upload), so an entry never moves back —
+ * the bar only climbs.
+ *
+ * @param {Array}  batch     Batch entries.
+ * @param {string} key       Plupload file id or attachment cid.
+ * @param {number} loaded    Bytes sent so far.
+ * @param {number} [percent] Percent done, when no byte count is reported.
  * @return {Array} Next batch.
  */
-export function setEntryProgress( batch, key, loaded ) {
+export function setEntryProgress( batch, key, loaded, percent = 0 ) {
 	const index = indexOf( batch, key );
 	if ( -1 === index || ENTRY_STATUS.UPLOADING !== batch[ index ].status ) {
 		return batch;
 	}
 	const { size } = batch[ index ];
-	const bytes = Math.max( 0, Number( loaded ) || 0 );
-	return patchAt( batch, index, { loaded: size ? Math.min( bytes, size ) : bytes } );
+	let bytes = Math.max( 0, Number( loaded ) || 0 );
+	const share = Math.min( 100, Math.max( 0, Number( percent ) || 0 ) );
+	if ( size && share ) {
+		bytes = Math.max( bytes, Math.floor( ( size * share ) / 100 ) );
+	}
+	const next = Math.max( batch[ index ].loaded, size ? Math.min( bytes, size ) : bytes );
+	return patchAt( batch, index, { loaded: next } );
 }
 
 /**
@@ -137,24 +150,60 @@ export function markEntryDone( batch, key, item ) {
 }
 
 /**
+ * Index of the still-uploading entry a name-only failure belongs to: of the
+ * uploading entries with that name, the one whose model is gone, else the first.
+ *
+ * @param {Array}    batch  Batch entries.
+ * @param {string}   name   File name.
+ * @param {Function} isGone `( cid ) => bool`: the entry's attachment model is gone.
+ * @return {number} Index, or -1.
+ */
+const indexOfUploadingNamed = ( batch, name, isGone ) => {
+	const named = batch.reduce(
+		( found, entry, i ) => ( ENTRY_STATUS.UPLOADING === entry.status && name === entry.name ? [ ...found, i ] : found ),
+		[]
+	);
+	const gone = named.find( ( i ) => batch[ i ].cid && isGone( batch[ i ].cid ) );
+	if ( undefined !== gone ) {
+		return gone;
+	}
+	return named.length ? named[ 0 ] : -1;
+};
+
+/**
  * Mark a file as failed. Files rejected by plupload's filters (too large, bad
  * extension) fail before they were ever added, so an unknown id is appended
  * as a failed entry instead of being dropped — the batch must still count it.
  *
- * @param {Array}  batch             Batch entries.
- * @param {Object} failure           Failure descriptor.
- * @param {string} failure.id        Plupload file id (or attachment cid).
- * @param {string} [failure.name]    File name.
- * @param {string} [failure.message] Error message to show for the file.
+ * A failure with no id at all is WordPress 7.1+'s client-side media pipeline
+ * (an image on a secure page: https, or localhost). Its bridge,
+ * `wp-admin/js/media-frame-upload.js`, destroys the placeholder model and then
+ * reports the failure with the file NAME alone. Keyed on the id only, that
+ * failure was appended as a second row while the real one stayed "Uploading"
+ * for good, so the batch never settled. It is matched to a still-uploading entry
+ * of that name instead, preferring the one whose model is gone — the model the
+ * bridge just destroyed — which tells two files of one name apart. A failure
+ * that carries an id is never matched by name: a filter rejection of a file
+ * that shares a name with an upload in flight must not fail that upload.
+ *
+ * @param {Array}    batch             Batch entries.
+ * @param {Object}   failure           Failure descriptor.
+ * @param {string}   [failure.id]      Plupload file id (or attachment cid).
+ * @param {string}   [failure.name]    File name.
+ * @param {string}   [failure.message] Error message to show for the file.
+ * @param {Function} [isGone]          `( cid ) => bool`: that entry's attachment model is gone.
  * @return {Array} Next batch.
  */
-export function markEntryFailed( batch, { id, name = '', message = '' } ) {
-	const index = indexOf( batch, id );
+export function markEntryFailed( batch, { id = '', name = '', message = '' }, isGone = () => false ) {
+	let index = indexOf( batch, id );
+	if ( -1 === index && ! id && name ) {
+		index = indexOfUploadingNamed( batch, name, isGone );
+	}
 	if ( -1 === index ) {
 		return [
 			...batch,
 			{
-				id,
+				id: id || `error-${ batch.length }`,
 				cid: '',
 				name,
 				size: 0,

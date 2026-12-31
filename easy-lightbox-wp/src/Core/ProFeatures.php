@@ -217,7 +217,7 @@ final class ProFeatures {
 	 * @return string `album` or `gallery`.
 	 */
 	public static function scope_of( array $attrs ): string {
-		return GalleryMeta::ALBUM_PROVIDER === ( $attrs['provider'] ?? '' ) ? 'album' : 'gallery';
+		return GalleryMeta::KIND_ALBUM === GalleryMeta::kind_of( $attrs ) ? 'album' : 'gallery';
 	}
 
 	/**

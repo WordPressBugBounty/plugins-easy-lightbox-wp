@@ -16,7 +16,7 @@
 import { useState, useRef, useEffect } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { normalizeAttachment } from './normalize';
-import { externalHost } from './external';
+import { externalHost, isHttpLink } from './external';
 
 /**
  * Lazily load core's `media-grid` script, which defines the Edit Image frame
@@ -167,7 +167,11 @@ export default function useAttachmentDetails( item, { onUpdate, onDelete } = {} 
 	// control that render-time silently ignores, never the reverse.
 	const imageCustomUrlEnabled = localize.imageCustomUrlEnabled ?? true;
 
-	const fileUrl = item ? item.full || item.url || '' : '';
+	// Both panels link this and offer to copy it, and it comes straight from the
+	// stored attributes, so anything that would not open an http(s) page (a saved
+	// `javascript:` URL) is left out rather than rendered as an href.
+	const storedUrl = item ? item.full || item.url || '' : '';
+	const fileUrl = isHttpLink( storedUrl ) ? storedUrl : '';
 	const displayTitle = item ? item.title || attachmentData?.title || fileNameFromUrl( fileUrl ) : '';
 	const uploadDate = attachmentData?.dateFormatted || '';
 	const fileSize = attachmentData?.filesizeHumanReadable || '';

@@ -214,7 +214,7 @@ export default function Library( { onClose, initialLayout = 'all' } ) {
 	const handleNext = useCallback( () => step( 1 ), [ step ] );
 
 	/*
-	 * Album Demos browse by their own Album Layouts (Grid, Metro), as patterns do by
+	 * Album Demos browse by their own Album Layouts (Grid, Metro, Masonry…), as patterns do by
 	 * Layout Type. A provider older than that sends none, and an empty list is what
 	 * makes the Sidebar leave the group out.
 	 */

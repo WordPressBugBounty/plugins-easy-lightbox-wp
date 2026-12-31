@@ -27,7 +27,9 @@
  * (`ProNotice` with a feature list), not drawn as locked controls among the
  * working ones: disabled rows in a panel the user is actively editing are noise.
  * The note writes nothing — this build stores no `ajaxPagination.type` and its
- * pagination runtime only knows Load More.
+ * pagination runtime only knows Load More. Number Pagination and Infinity Load
+ * each open a picture of the mode at work beside the note (`PaginationPreview`):
+ * this build cannot show either on the canvas.
  */
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -45,6 +47,7 @@ import {
 	Spacing,
 	Divider,
 } from '@shaped-gallery/components';
+import { PaginationPreview } from '@shaped-gallery/components/pro';
 import { AlignLeftIcon, AlignCenterIcon, AlignRightIcon } from '@shaped-gallery/icons';
 import { PAGINATION_TYPE_DEFAULTS } from '../type-defaults';
 
@@ -257,8 +260,14 @@ export default function AjaxPaginationSettings( { attributes, setAttributes } ) 
 			<ProNotice
 				showOffer
 				features={ [
-					__( 'Number Pagination', 'easy-lightbox-wp' ),
-					__( 'Infinity Load (on scroll)', 'easy-lightbox-wp' ),
+					{
+						label: __( 'Number Pagination', 'easy-lightbox-wp' ),
+						preview: <PaginationPreview scene="number" />,
+					},
+					{
+						label: __( 'Infinity Load (on scroll)', 'easy-lightbox-wp' ),
+						preview: <PaginationPreview scene="infinite" />,
+					},
 					__( 'Page Number Styling', 'easy-lightbox-wp' ),
 				] }
 			/>

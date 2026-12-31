@@ -178,6 +178,23 @@ class PatternLibrary {
 	private const FAIL_TTL = 10 * MINUTE_IN_SECONDS;
 
 	/**
+	 * Suffix of the transient that marks a list as just refreshed on request.
+	 *
+	 * Appended to the list's own cache key, so it sits under the purgeable
+	 * `shaped_gallery_patterns_` prefix (§17) with no allow-list entry of its own.
+	 *
+	 * @var string
+	 */
+	public const REFRESHED_SUFFIX = '_refreshed';
+
+	/**
+	 * How long a requested refresh is answered from the cache it just filled.
+	 *
+	 * @var int
+	 */
+	private const REFRESH_GAP = MINUTE_IN_SECONDS;
+
+	/**
 	 * Outbound request timeout, in seconds.
 	 *
 	 * @var int
@@ -357,6 +374,31 @@ class PatternLibrary {
 	}
 
 	/**
+	 * Whether a refresh asked for over REST may skip the cache — at most once a
+	 * minute per list.
+	 *
+	 * The library's Refresh is any author's (`edit_posts`, §4b), and a forced read
+	 * is an outbound request the author waits up to TIMEOUT for. Unthrottled, a loop
+	 * of them kept PHP workers busy on the provider and the provider busy answering.
+	 * Inside the minute the cache the last refresh filled is already as fresh as the
+	 * catalogue gets, so it is served instead. The direct `manifest( true )` /
+	 * `showcases( true )` calls stay unconditional; only requests pass through here.
+	 *
+	 * @param string $key The list's cache key (self::CACHE_KEY or self::SHOWCASE_CACHE_KEY).
+	 * @return bool True when this request may refetch; it then starts the minute.
+	 */
+	public function refresh_due( string $key ): bool {
+		$marker = $key . self::REFRESHED_SUFFIX;
+		if ( false !== get_transient( $marker ) ) {
+			return false;
+		}
+
+		set_transient( $marker, 1, self::REFRESH_GAP );
+
+		return true;
+	}
+
+	/**
 	 * Serve a cached provider read, or fetch it and cache the outcome.
 	 *
 	 * The manifest and the Album Demos list share this, so both get the same
@@ -401,11 +443,16 @@ class PatternLibrary {
 	}
 
 	/**
-	 * One pattern's block markup, ready to `parse()` in the editor.
+	 * One pattern's block markup, hardened for this site, ready to `parse()` in the editor.
 	 *
 	 * Never cached: it is a single request made when a human clicks Insert, and
 	 * the provider bumps a popularity counter on it — caching would both waste a
 	 * row per pattern and silently stop reporting imports.
+	 *
+	 * The markup is the provider's, so it is rebuilt rather than forwarded, like the
+	 * manifest and an Album Demo's ({@see self::harden_pattern_markup()}): only
+	 * plain gallery blocks come back. Anything else in it — Custom HTML, which would
+	 * run in the editor of whoever clicks Insert, a shortcode, an album — is gone.
 	 *
 	 * @param int $id Pattern post id on the provider.
 	 * @return string|WP_Error Block markup.
@@ -477,7 +524,16 @@ class PatternLibrary {
 			);
 		}
 
-		return $body['rawData'];
+		$markup = self::harden_pattern_markup( $body['rawData'] );
+		if ( null === $markup ) {
+			return new WP_Error(
+				'shaped_gallery_patterns_import_failed',
+				__( 'That pattern could not be imported.', 'easy-lightbox-wp' ),
+				array( 'status' => 502 )
+			);
+		}
+
+		return $markup;
 	}
 
 	/**
@@ -871,6 +927,8 @@ class PatternLibrary {
 	 * opening an imported gallery marks it changed and the page asks to leave unsaved
 	 * work. A fresh {@see BlockId} is what the album itself already gets.
 	 *
+	 * **No item keeps its `id`** ({@see self::without_item_ids()}), as for a pattern.
+	 *
 	 * @param string $markup Gallery markup from the provider.
 	 * @return string|null
 	 */
@@ -880,29 +938,137 @@ class PatternLibrary {
 				continue;
 			}
 
-			$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
-			if ( GalleryMeta::ALBUM_PROVIDER === ( $attrs['provider'] ?? '' ) ) {
+			$attrs = self::imported_gallery_attrs( $block );
+			if ( null === $attrs ) {
 				return null;
-			}
-
-			unset( $attrs['galleryId'], $attrs['ref'] );
-			if ( isset( $attrs['advanced'] ) && is_array( $attrs['advanced'] ) ) {
-				unset( $attrs['advanced']['visibility'] );
 			}
 			$attrs['uniqueId'] = BlockId::generate();
 
-			return serialize_block(
-				array(
-					'blockName'    => AlbumDefaults::BLOCK,
-					'attrs'        => $attrs,
-					'innerBlocks'  => array(),
-					'innerHTML'    => '',
-					'innerContent' => array(),
-				)
-			);
+			return self::gallery_block( self::without_item_ids( $attrs ) );
 		}
 
 		return null;
+	}
+
+	/**
+	 * A gallery's attributes with no item `id` left, and no item that is not an array.
+	 *
+	 * §4b: an item's `id` is the attachment id on the site that authored it, and the
+	 * renderer re-reads a numeric one from THIS site's Media Library — a different
+	 * photo of its own, or none. A non-numeric one is inert on both sides (the editor
+	 * keys it by URL), so all of them go: one rule for every import.
+	 *
+	 * @param array<string,mixed> $attrs Gallery attributes.
+	 * @return array<string,mixed>
+	 */
+	private static function without_item_ids( array $attrs ): array {
+		if ( ! isset( $attrs['items'] ) || ! is_array( $attrs['items'] ) ) {
+			return $attrs;
+		}
+
+		$items = array();
+		foreach ( $attrs['items'] as $item ) {
+			if ( is_array( $item ) ) {
+				unset( $item['id'] );
+				$items[] = $item;
+			}
+		}
+		$attrs['items'] = $items;
+
+		return $attrs;
+	}
+
+	/**
+	 * A pattern's markup, reduced to the plain gallery blocks in it.
+	 *
+	 * Ready Patterns insert galleries, so a gallery block is all a pattern may bring,
+	 * found at any depth (a provider may wrap one in a Group) and re-serialized from
+	 * its attributes alone. Dropped: every other block — Custom HTML above all — and
+	 * an album block, which would place this site's galleries by id. Each gallery's
+	 * attributes lose what {@see self::imported_gallery_attrs()} strips for an Album
+	 * Demo, plus what §4b says must never survive an import: `uniqueId` (the editor
+	 * mints one, as `scrubBlocks()` has it do) and every item's `id` — the provider's
+	 * attachment id, which this site's Media Library would resolve to a different
+	 * photo of its own. The provider strips both already; the plugins update apart.
+	 *
+	 * @param string $markup Pattern markup from the provider.
+	 * @return string|null Hardened markup, or null when no gallery is left.
+	 */
+	private static function harden_pattern_markup( string $markup ): ?string {
+		$out = array();
+		foreach ( self::gallery_blocks( parse_blocks( $markup ) ) as $block ) {
+			$attrs = self::imported_gallery_attrs( $block );
+			if ( null === $attrs ) {
+				continue;
+			}
+			unset( $attrs['uniqueId'] );
+			$out[] = self::gallery_block( self::without_item_ids( $attrs ) );
+		}
+
+		return $out ? implode( "\n\n", $out ) : null;
+	}
+
+	/**
+	 * Every gallery block in a parsed tree, outermost first, in document order.
+	 *
+	 * @param array<int,array<string,mixed>> $blocks Parsed blocks.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function gallery_blocks( array $blocks ): array {
+		$found = array();
+		foreach ( $blocks as $block ) {
+			if ( AlbumDefaults::BLOCK === ( $block['blockName'] ?? '' ) ) {
+				$found[] = $block;
+				continue;
+			}
+			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+				$found = array_merge( $found, self::gallery_blocks( $block['innerBlocks'] ) );
+			}
+		}
+
+		return $found;
+	}
+
+	/**
+	 * An imported gallery block's attributes, with everything that names this site removed.
+	 *
+	 * `galleryId` and `ref` point at posts; the Visibility settings would arrive with
+	 * a password nobody here knows (a demo gallery travels Public). An album block is
+	 * refused: `null`.
+	 *
+	 * @param array<string,mixed> $block Parsed gallery block.
+	 * @return array<string,mixed>|null
+	 */
+	private static function imported_gallery_attrs( array $block ): ?array {
+		$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+		if ( GalleryMeta::KIND_ALBUM === GalleryMeta::kind_of( $attrs ) ) {
+			return null;
+		}
+
+		unset( $attrs['galleryId'], $attrs['ref'] );
+		if ( isset( $attrs['advanced'] ) && is_array( $attrs['advanced'] ) ) {
+			unset( $attrs['advanced']['visibility'] );
+		}
+
+		return $attrs;
+	}
+
+	/**
+	 * A gallery block's markup, from its attributes alone.
+	 *
+	 * @param array<string,mixed> $attrs Block attributes.
+	 * @return string
+	 */
+	private static function gallery_block( array $attrs ): string {
+		return serialize_block(
+			array(
+				'blockName'    => AlbumDefaults::BLOCK,
+				'attrs'        => $attrs,
+				'innerBlocks'  => array(),
+				'innerHTML'    => '',
+				'innerContent' => array(),
+			)
+		);
 	}
 
 	/**

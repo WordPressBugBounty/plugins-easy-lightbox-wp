@@ -38,3 +38,39 @@ export function nameAfterTitle( title, template ) {
 
 	return sprintf( template, base );
 }
+
+/**
+ * The name a new album is made with, and whether it is the user's own.
+ *
+ * Add Galleries' Album Details offers the page's name (`given`) as a placeholder.
+ * Left empty, or typed out as that very name, the album takes the page's name and
+ * keeps up with the page's title. Anything else typed is the album's own, which the
+ * page never renames (`Core\AlbumNaming::settle_new()`).
+ *
+ * @param {string} typed What was typed into the name field.
+ * @param {string} given The name the page gives ("Summer album", "Untitled Album").
+ * @return {{title: string, own: boolean}} The name to save, and whether it is the user's.
+ */
+export function newAlbumName( typed, given ) {
+	const name = String( typed || '' ).trim();
+
+	return '' !== name && name !== given ? { title: name, own: true } : { title: given, own: false };
+}
+
+/**
+ * The name an existing album is renamed to, or null when it keeps its own.
+ *
+ * Compared trimmed, so a stray space typed or deleted at either end is no rename:
+ * an untouched name must never write the album's title, which would stop it
+ * following its page ({@see AlbumNaming::follows()}). An emptied field is a rename
+ * to no name, as core's own title field allows; the album then reads as
+ * "Untitled Album" in the editor and "Back to album" for visitors.
+ *
+ * @param {string} typed  What the field holds.
+ * @param {string} stored The album's name as stored, entities decoded.
+ * @return {?string} The new name, trimmed, or null.
+ */
+export function renamedTo( typed, stored ) {
+	const name = String( typed ?? '' ).trim();
+	return name === String( stored ?? '' ).trim() ? null : name;
+}

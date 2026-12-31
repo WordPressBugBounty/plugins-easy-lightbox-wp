@@ -49,6 +49,7 @@ return array(
     'ShapedPlugin\\ShapedGallery\\Frontend\\Frontend' => $baseDir . '/src/Frontend/Frontend.php',
     'ShapedPlugin\\ShapedGallery\\Frontend\\GalleryPassword' => $baseDir . '/src/Frontend/GalleryPassword.php',
     'ShapedPlugin\\ShapedGallery\\Frontend\\GalleryVisibility' => $baseDir . '/src/Frontend/GalleryVisibility.php',
+    'ShapedPlugin\\ShapedGallery\\Frontend\\PageUrl' => $baseDir . '/src/Frontend/PageUrl.php',
     'ShapedPlugin\\ShapedGallery\\Includes\\Functions' => $baseDir . '/src/Includes/Functions.php',
     'ShapedPlugin\\ShapedGallery\\Includes\\Plugin' => $baseDir . '/src/Includes/Plugin.php',
     'ShapedPlugin\\ShapedGallery\\Integrations\\BeaverGalleryModule' => $baseDir . '/src/Integrations/BeaverGalleryModule.php',

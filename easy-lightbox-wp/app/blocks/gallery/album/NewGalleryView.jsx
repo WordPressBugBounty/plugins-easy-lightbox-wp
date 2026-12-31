@@ -11,7 +11,7 @@
  * when the selection is added to the album (see AddGalleriesModal).
  *
  * Gallery Layout offers this build's layouts (Justified, Grid, Masonry) as radios,
- * and Pro's (Metro, Thumbnails, Staggered, Perspective) after them as locks (§26,
+ * and Pro's (Metro, Thumbnails, Staggered, Perspective, Polaroid, Bento) after them as locks (§26,
  * `galleryProLayouts`): each a `ProLock` button in the group, sharing one upgrade
  * card that names the layout pointed at, focused or clicked. A lock never changes
  * the draft's layout, and carries no `title`: the browser's own tooltip would sit

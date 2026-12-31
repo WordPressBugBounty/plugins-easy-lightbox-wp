@@ -135,6 +135,17 @@ function isPreloaderActive( attributes ) {
 }
 
 /**
+ * Whether a hover animation is active (mirrors
+ * `GalleryOptions::hover_animation_active()`).
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {boolean} Whether the animation class / duration var apply.
+ */
+function isHoverAnimationActive( attributes ) {
+	return 'none' !== ( attributes.imageVideo?.hoverAnimation ?? 'none' );
+}
+
+/**
  * Build the Image & Video CSS-custom-property style object for the editor preview.
  *
  * @param {Object} attributes Block attributes (imageVideo, margin, layout).
@@ -164,12 +175,27 @@ export function imageVideoStyle( attributes = {}, device = 'desktop' ) {
 		) }px`;
 	}
 
+	// Unitless — the stylesheet multiplies it (`calc(var(…) * 1ms)`). The clamp and
+	// the 500 fallback are the ones `GalleryOptions::normalize_image_video()` applies,
+	// because a preview that clamped differently from the server would draw a
+	// duration the front end never renders: 500 only for an absent value, and an
+	// explicit 0 (or anything PHP's `(int)` reads as 0) stays 0.
+	if ( isHoverAnimationActive( attributes ) ) {
+		vars[ '--sp-shaped-gallery-iv-dur' ] =
+			null === ( iv.animationDuration ?? null )
+				? 500
+				: Math.max( 0, Math.min( 2000, parseInt( iv.animationDuration, 10 ) || 0 ) );
+	}
+
 	return vars;
 }
 
 /**
  * Editor mirror of LayoutRenderer's Image & Video container modifier classes
- * (preloader placeholder, play-icon reveal).
+ * (hover animation, preloader placeholder, play-icon reveal).
+ *
+ * An album's canvas passes the capability map's answer (`clampAttributes()`), so
+ * a Pro animation it stored is drawn as None, as the page draws it.
  *
  * The preloader's `is-js` marker is deliberately NOT mirrored: the placeholder CSS
  * requires it, and the editor has no load-watching runtime to clear it, so the
@@ -182,6 +208,9 @@ export function imageVideoClasses( attributes = {} ) {
 	const iv = attributes.imageVideo ?? {};
 	const classes = [];
 
+	if ( isHoverAnimationActive( attributes ) ) {
+		classes.push( `sp-shaped-gallery--hv-${ iv.hoverAnimation }` );
+	}
 	if ( isPreloaderActive( attributes ) ) {
 		classes.push( 'sp-shaped-gallery--preloader' );
 	}

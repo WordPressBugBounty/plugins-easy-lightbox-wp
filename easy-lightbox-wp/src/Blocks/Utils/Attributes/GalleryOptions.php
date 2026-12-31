@@ -17,6 +17,7 @@
 
 namespace ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes;
 
+use ShapedPlugin\ShapedGallery\Core\GalleryMeta;
 use ShapedPlugin\ShapedGallery\Core\ProFeatures;
 use ShapedPlugin\ShapedGallery\Includes\Functions;
 use ShapedPlugin\ShapedGallery\Modules\ImageCustomUrl as ImageCustomUrlModule;
@@ -44,6 +45,28 @@ final class GalleryOptions {
 	 * provider as a `size` fetch argument (see LayoutRenderer::provider_items()).
 	 */
 	public const RESOLUTIONS = array( 'thumbnail', 'medium', 'large', 'full' );
+
+	/**
+	 * Hover Animation allow-list — ShapedGallery Pro's, value for value, so a value
+	 * Pro stored is a known one here rather than junk. This build draws Frame alone
+	 * (style.scss, "Hover Animations"); an album's other Pro values fall back to None
+	 * through the capability map (`albumHoverAnimation`, {@see ProFeatures::clamp()}),
+	 * which runs before this.
+	 */
+	private const HOVER_ANIMATIONS = array( 'none', 'zoom', 'lift', 'tilt', 'frame', 'color-pop' );
+
+	/**
+	 * Item fields the renderer reads as one string or number.
+	 *
+	 * `items` is a bare array in the block schema (§7), so a field holds whatever the
+	 * post's JSON says, and any `edit_posts` user writes that JSON. An array here
+	 * fataled the page: `lightbox_data()` takes its caption as a typed `string`, and
+	 * core's `esc_url()` opens with `ltrim()`. Fields that are structured on purpose
+	 * stay out of this list — an album's `coverImage`, a tile's `duotone`.
+	 *
+	 * @var string[]
+	 */
+	private const ITEM_SCALAR_FIELDS = array( 'id', 'url', 'full', 'thumb', 'poster', 'type', 'provider', 'caption', 'title', 'alt', 'description', 'link', 'linkTarget', 'meta', 'srcset', 'sizes', 'styleClass', 'width', 'height' );
 
 	/**
 	 * Advanced → Visibility: the Hide on <device> flag → wrapper class map.
@@ -122,9 +145,8 @@ final class GalleryOptions {
 			// downstream guard should be needed once normalize() carries a key through).
 			'galleryId'      => absint( $a['galleryId'] ?? $d['galleryId'] ?? 0 ),
 			'layout'         => self::enum( $a['layout'] ?? null, self::LAYOUTS, $d['layout'] ),
-			'provider'       => isset( $a['provider'] ) ? sanitize_key( $a['provider'] ) : $d['provider'],
-			// Only array entries are items: the renderer's methods are typed `array`, so a stored `["x"]` threw a TypeError on every front-end view of the page.
-			'items'          => isset( $a['items'] ) && is_array( $a['items'] ) ? array_values( array_filter( $a['items'], 'is_array' ) ) : $d['items'],
+			'provider'       => isset( $a['provider'] ) ? GalleryMeta::provider_of( $a ) : $d['provider'],
+			'items'          => isset( $a['items'] ) && is_array( $a['items'] ) ? self::normalize_items( $a['items'] ) : $d['items'],
 			'rowHeightMode'  => isset( $a['rowHeightMode'] ) && 'custom' === $a['rowHeightMode'] ? 'custom' : $d['rowHeightMode'],
 			'maxRowHeight'   => isset( $a['maxRowHeight'] ) ? (int) $a['maxRowHeight'] : (int) $d['maxRowHeight'],
 			'columns'        => self::responsive_clamped_int( $a['columns'] ?? null, $d['columns'], 1, 8 ),
@@ -156,7 +178,37 @@ final class GalleryOptions {
 			'advanced'       => self::normalize_advanced( $a['advanced'] ?? null, (array) $d['advanced'] ),
 		);
 
-		return self::apply_provider_rules( $normalized );
+		return self::apply_provider_rules( $normalized, $a['layout'] ?? null );
+	}
+
+	/**
+	 * Keep the stored items the renderer can draw, each field in the shape it reads.
+	 *
+	 * Only array entries are items: the renderer's methods are typed `array`, so a
+	 * stored `["x"]` threw a TypeError on every front-end view of the page. Within an
+	 * item, a text field that is not a scalar ({@see self::ITEM_SCALAR_FIELDS}) is
+	 * dropped rather than cast, so the item draws from its other fields — a missing
+	 * `url` falls back to `full`, a missing caption shows none — instead of printing
+	 * "Array". The stored post is untouched: this runs at render time only.
+	 *
+	 * @param array<int|string,mixed> $items Raw `items` attribute.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function normalize_items( array $items ): array {
+		$out = array();
+		foreach ( $items as $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+			foreach ( self::ITEM_SCALAR_FIELDS as $field ) {
+				if ( isset( $item[ $field ] ) && ! is_scalar( $item[ $field ] ) ) {
+					unset( $item[ $field ] );
+				}
+			}
+			$out[] = $item;
+		}
+
+		return $out;
 	}
 
 	/**
@@ -169,20 +221,28 @@ final class GalleryOptions {
 	 * per provider. Every provider that existed before albums declares neither, which
 	 * leaves a gallery's attributes exactly as they were. ShapedGallery Pro's method.
 	 *
+	 * The layout is checked as stored, not as `self::LAYOUTS` left it: this build's
+	 * gallery list knows no Pro layout, so a stored Thumbnails was already the
+	 * gallery default (Justified) by now, which an album can render too — and the
+	 * album drew as Justified where Pro draws it as Grid. A layout that was not
+	 * stored at all is the default, as before.
+	 *
 	 * @since 1.2.4
 	 *
-	 * @param array<string,mixed> $attrs Normalized attributes.
+	 * @param array<string,mixed> $attrs         Normalized attributes.
+	 * @param mixed               $stored_layout The layout as stored, before validation.
 	 * @return array<string,mixed>
 	 */
-	private static function apply_provider_rules( array $attrs ): array {
+	private static function apply_provider_rules( array $attrs, $stored_layout = null ): array {
 		$provider = Provider_Registry::get( (string) $attrs['provider'] );
 		if ( ! $provider ) {
 			return $attrs;
 		}
 
 		$layouts = $provider->layouts();
-		if ( $layouts && ! in_array( $attrs['layout'], $layouts, true ) ) {
-			$attrs['layout'] = $layouts[0];
+		if ( $layouts ) {
+			$layout          = is_string( $stored_layout ) ? $stored_layout : $attrs['layout'];
+			$attrs['layout'] = in_array( $layout, $layouts, true ) ? $layout : $layouts[0];
 		}
 
 		$locked = $provider->locked_options();
@@ -268,6 +328,13 @@ final class GalleryOptions {
 			? max( 12, min( 120, (int) $iv['playIconSize'] ) )
 			: (int) $defaults['playIconSize'];
 
+		// Album Settings → Style. Milliseconds, clamped to the control's 0-2000 range,
+		// as Pro clamps it.
+		$iv['hoverAnimation']    = self::enum( $iv['hoverAnimation'] ?? null, self::HOVER_ANIMATIONS, $defaults['hoverAnimation'] );
+		$iv['animationDuration'] = isset( $iv['animationDuration'] )
+			? max( 0, min( 2000, (int) $iv['animationDuration'] ) )
+			: (int) $defaults['animationDuration'];
+
 		/*
 		 * Per-state style bundles pass through (sanitized at CSS-emit time), but they
 		 * are MERGED over their defaults rather than substituted for them.
@@ -315,6 +382,22 @@ final class GalleryOptions {
 		}
 
 		return $iv;
+	}
+
+	/**
+	 * Whether a hover animation is active.
+	 *
+	 * Shared by the markup (the `sp-shaped-gallery--hv-<name>` container modifier)
+	 * and the styling (the `--sp-shaped-gallery-iv-dur` transition duration) so a
+	 * block with the animation off contributes neither; mirrored in
+	 * app/lib/style/image-video-vars.js. Pro's predicate, less its layout-trait
+	 * check: none of this build's layouts drops the hover.
+	 *
+	 * @param array<string,mixed> $attrs Normalized attributes.
+	 * @return bool
+	 */
+	public static function hover_animation_active( array $attrs ): bool {
+		return 'none' !== ( $attrs['imageVideo']['hoverAnimation'] ?? 'none' );
 	}
 
 	/**

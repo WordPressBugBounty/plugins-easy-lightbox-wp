@@ -58,7 +58,9 @@ export default function SourceFilter( { value, count, pending, onChange } ) {
 				) ) }
 				<button { ...lockProps() } className="sp-shaped-gallery-pro-lock sp-shaped-album-filter__lock">
 					{ __( 'On Pages', 'easy-lightbox-wp' ) }
-					<ProPill />
+					{ /* PRO, not rolling to Upgrade: a pill this small reads as
+					   jitter, and the card says Upgrade on the same hover. */ }
+					<ProPill rolls={ false } />
 				</button>
 			</div>
 			{ note }

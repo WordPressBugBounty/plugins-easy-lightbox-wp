@@ -9,7 +9,7 @@
  * link puts the album's toolbar back first (`shared.reveal`). Only while the toolbar
  * has no Change Layout at all (an empty block, the toolbar hidden while typing)
  * does the link open the same cards itself (`picker`: the gallery's layouts and
- * handler, or an album's Grid + locked Metro from `albumLayoutPicker()`), beside the
+ * handler, or an album's cards and locks from `albumLayoutPicker()`), beside the
  * sidebar so it covers none of the panel.
  *
  * A text link rather than the pair of outlined buttons this row once carried under

@@ -19,6 +19,13 @@ import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 const BASE = 'shaped-gallery/v1/galleries';
 
 /**
+ * Most refused ids an Empty Trash run carries between rounds — the route's
+ * `maxItems` (`GalleryController::TRASH_SKIP_MAX`). Past it the run ends and the
+ * screen reports what stayed.
+ */
+const TRASH_SKIP_MAX = 1000;
+
+/**
  * Galleries per page. Matches the REST default; the endpoint caps at 100.
  *
  * @type {number}
@@ -296,20 +303,29 @@ export default function useGalleries() {
 
 	/**
 	 * Empty the Trash: the server deletes in batches, so ask again while it says more
-	 * remain — and stop if a round deleted nothing, so a post the server cannot delete
-	 * never loops. The list is refreshed once, at the end.
+	 * remain. Each round names the posts earlier rounds could not delete (`skip`), so
+	 * the server tries the next ones instead of the same refusals; a round that
+	 * neither deleted nor refused anything ends the run, so it can never loop. The
+	 * list is refreshed once, at the end.
 	 *
-	 * @return {Promise<number>} How many were deleted.
+	 * @return {Promise<{deleted: number, failed: number}>} How many went, and how many stayed.
 	 */
 	const emptyTrash = useCallback( async () => {
 		setBusy( true );
 		let deleted = 0;
+		const failed = [];
 		try {
 			for ( ;; ) {
-				const response = await apiFetch( { path: `${ BASE }/trash`, method: 'DELETE' } );
-				const round = Array.isArray( response?.deleted ) ? response.deleted.length : 0;
-				deleted += round;
-				if ( ! response?.remaining || ! round ) {
+				const response = await apiFetch( {
+					path: `${ BASE }/trash`,
+					method: 'DELETE',
+					data: { skip: [ ...failed ] },
+				} );
+				const gone = Array.isArray( response?.deleted ) ? response.deleted : [];
+				const refused = Array.isArray( response?.failed ) ? response.failed : [];
+				deleted += gone.length;
+				failed.push( ...refused );
+				if ( ! response?.remaining || ! ( gone.length || refused.length ) || failed.length >= TRASH_SKIP_MAX ) {
 					break;
 				}
 			}
@@ -317,7 +333,7 @@ export default function useGalleries() {
 			await reload();
 			setBusy( false );
 		}
-		return deleted;
+		return { deleted, failed: failed.length };
 	}, [ reload ] );
 
 	/**

@@ -31,13 +31,17 @@ import { albumUpgradeUrl } from './upgrade';
  * Feature ids, so a caller names one without a string literal of its own.
  */
 export const FEATURE = Object.freeze( {
-	ALBUM_METRO_LAYOUT: 'albumMetroLayout',
+	ALBUM_PRO_LAYOUTS: 'albumProLayouts',
 	ALBUM_COVER_IMAGE: 'albumCoverImage',
+	ALBUM_ASPECT_RATIO: 'albumAspectRatio',
 	ALBUM_STACKED_COVERS: 'albumStackedCovers',
+	ALBUM_HOVER_ANIMATION: 'albumHoverAnimation',
 	ALBUM_PASSWORD_VISIBILITY: 'albumPasswordVisibility',
 	ALBUM_BULK_ADD: 'albumBulkAdd',
 	ALBUM_PAGE_GALLERIES: 'albumPageGalleries',
 	GALLERY_PRO_LAYOUTS: 'galleryProLayouts',
+	GALLERY_CATEGORY_FILTER: 'galleryCategoryFilter',
+	GALLERY_IMAGE_SEARCH: 'galleryImageSearch',
 } );
 
 /** `GalleryMeta::ALBUM_PROVIDER`: the provider that makes a block an album. */
@@ -332,25 +336,42 @@ export function deniedBy( attributes ) {
  *
  * @param {string} id            Feature id.
  * @param {Object} options       Options.
- * @param {string} options.label A layout's display name, for `galleryProLayouts`.
+ * @param {string} options.label A layout's display name, for the layout features.
  * @return {{title: string, description: string}} Copy.
  */
 function copyFor( id, { label = '' } = {} ) {
 	switch ( id ) {
-		case FEATURE.ALBUM_METRO_LAYOUT:
+		case FEATURE.ALBUM_PRO_LAYOUTS:
 			return {
-				title: __( 'Metro layout is a Pro feature', 'easy-lightbox-wp' ),
-				description: __( 'Mix large and small covers in a mosaic.', 'easy-lightbox-wp' ),
+				title: label
+					? sprintf(
+							/* translators: %s: layout name, e.g. "Metro". */
+							__( '%s layout is a Pro feature', 'easy-lightbox-wp' ),
+							label
+					  )
+					: __( 'This album layout is a Pro feature', 'easy-lightbox-wp' ),
+				description: __( 'Use Carousel, Metro, Justified or Staggered.', 'easy-lightbox-wp' ),
 			};
 		case FEATURE.ALBUM_COVER_IMAGE:
 			return {
 				title: __( 'Custom cover images are a Pro feature', 'easy-lightbox-wp' ),
 				description: __( 'Choose your own cover for each gallery.', 'easy-lightbox-wp' ),
 			};
+		case FEATURE.ALBUM_ASPECT_RATIO:
+			return {
+				title: __( 'Aspect Ratio is a Pro feature', 'easy-lightbox-wp' ),
+				description: __( 'Crop every cover to the same shape.', 'easy-lightbox-wp' ),
+			};
 		case FEATURE.ALBUM_STACKED_COVERS:
 			return {
-				title: __( 'Stacked covers is a Pro feature', 'easy-lightbox-wp' ),
-				description: __( 'Show each cover as a stack of photos.', 'easy-lightbox-wp' ),
+				title: __( 'Stacked Covers is a Pro feature', 'easy-lightbox-wp' ),
+				// Pro's Stacked Covers comes with Stack Style and Stack Color.
+				description: __( 'Stack each cover, in your own style and color.', 'easy-lightbox-wp' ),
+			};
+		case FEATURE.ALBUM_HOVER_ANIMATION:
+			return {
+				title: __( 'More hover animations are a Pro feature', 'easy-lightbox-wp' ),
+				description: __( 'Zoom, lift, tilt or color-pop each cover.', 'easy-lightbox-wp' ),
 			};
 		case FEATURE.ALBUM_PASSWORD_VISIBILITY:
 			return {
@@ -376,7 +397,17 @@ function copyFor( id, { label = '' } = {} ) {
 							label
 					  )
 					: __( 'This layout is a Pro feature', 'easy-lightbox-wp' ),
-				description: __( 'Get Metro, Thumbnails, Staggered and Perspective.', 'easy-lightbox-wp' ),
+				description: __( 'Add Metro, Thumbnails, Polaroid, Bento and more.', 'easy-lightbox-wp' ),
+			};
+		case FEATURE.GALLERY_CATEGORY_FILTER:
+			return {
+				title: __( 'Category Filter is a Pro feature', 'easy-lightbox-wp' ),
+				description: __( 'Let visitors filter the gallery by category.', 'easy-lightbox-wp' ),
+			};
+		case FEATURE.GALLERY_IMAGE_SEARCH:
+			return {
+				title: __( 'Live Image Search is a Pro feature', 'easy-lightbox-wp' ),
+				description: __( 'Let visitors find images as they type.', 'easy-lightbox-wp' ),
 			};
 		default:
 			return { title: __( 'This is a Pro feature', 'easy-lightbox-wp' ), description: '' };
@@ -389,7 +420,7 @@ function copyFor( id, { label = '' } = {} ) {
  *
  * @param {string} id            Feature id.
  * @param {Object} options       Options.
- * @param {string} options.label A layout's display name, for `galleryProLayouts`.
+ * @param {string} options.label A layout's display name, for the layout features.
  * @return {{title: string, description: string, upgradeLabel: string, upgradeUrl: string}} Note.
  */
 export function upsell( id, options = {} ) {

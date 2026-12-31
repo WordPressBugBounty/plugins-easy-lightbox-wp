@@ -145,24 +145,32 @@ final class GalleryTrash {
 	 * Ids of trashed galleries and albums, oldest trashed first — Empty Trash's
 	 * batch.
 	 *
-	 * @param int $limit Most ids.
+	 * `$skip` is what earlier rounds of the same Empty Trash could not delete. Without
+	 * it, a batch made entirely of such posts (another user's, under a role that may
+	 * not delete those, or one a plugin's filter vetoes) came back every round, so the
+	 * run ended there and every newer trashed post stayed.
+	 *
+	 * @param int   $limit Most ids.
+	 * @param array $skip  Ids to leave out.
 	 * @return int[]
 	 */
-	public static function ids( int $limit ): array {
-		return array_map(
-			'intval',
-			get_posts(
-				array(
-					'post_type'      => PostType::POST_TYPE,
-					'post_status'    => 'trash',
-					'posts_per_page' => max( 1, $limit ),
-					'fields'         => 'ids',
-					'orderby'        => 'modified',
-					'order'          => 'ASC',
-					'no_found_rows'  => true,
-				)
-			)
+	public static function ids( int $limit, array $skip = array() ): array {
+		$query = array(
+			'post_type'      => PostType::POST_TYPE,
+			'post_status'    => 'trash',
+			'posts_per_page' => max( 1, $limit ),
+			'fields'         => 'ids',
+			'orderby'        => 'modified',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
 		);
+
+		$skip = array_values( array_filter( array_map( 'intval', array_filter( $skip, 'is_numeric' ) ), static fn( int $id ): bool => $id > 0 ) );
+		if ( $skip ) {
+			$query['post__not_in'] = $skip;
+		}
+
+		return array_map( 'intval', get_posts( $query ) );
 	}
 
 	/**

@@ -14,6 +14,8 @@ export { default as ProNotice } from './ProNotice';
 export { default as ProPanel } from './ProPanel';
 export { default as ProLock, ProPill, useProLock } from './ProLock';
 export { default as ProSelect } from './ProSelect';
+export { default as ProToggle } from './ProToggle';
+export { HoverPreview, ImageStylePreview, LightboxPreview, PaginationPreview, ProtectPreview } from './previews';
 export { upgradeUrl, albumUpgradeUrl, openUpgrade, openMediaUpgrade } from './upgrade';
 export {
 	FEATURE,

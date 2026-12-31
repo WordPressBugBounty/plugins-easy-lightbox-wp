@@ -49,12 +49,24 @@ class Frontend {
 	private static array $rendering = array();
 
 	/**
+	 * The gallery whose password form is being drawn, and the page it returns to.
+	 *
+	 * Set only for the length of one {@see get_the_password_form()} call, so the
+	 * permalink filter answers for that one post and that one call.
+	 *
+	 * @var array{id:int,url:string}|null
+	 */
+	private static ?array $password_return = null;
+
+	/**
 	 * Hook registration.
 	 *
 	 * @return void
 	 */
 	public function hooks(): void {
 		add_shortcode( self::TAG, array( $this, 'render_shortcode' ) );
+		// Last, so the page being viewed is the answer whatever ran before it.
+		add_filter( 'post_type_link', array( $this, 'password_return_link' ), PHP_INT_MAX, 2 );
 	}
 
 	/**
@@ -155,7 +167,7 @@ class Frontend {
 				wp_enqueue_style( 'shaped-gallery-style' );
 			}
 
-			return '<div class="sp-shaped-gallery-password">' . get_the_password_form( $post ) . '</div>';
+			return '<div class="sp-shaped-gallery-password">' . self::password_form( $post ) . '</div>';
 		}
 
 		self::$rendering[ $id ] = true;
@@ -186,5 +198,56 @@ class Frontend {
 		 * @param \WP_Post $gallery The gallery post.
 		 */
 		return (string) apply_filters( 'shaped_gallery_shortcode_output', $html, $id, $post );
+	}
+
+	/**
+	 * Core's password form for a gallery, set to return the visitor to this page.
+	 *
+	 * Since WordPress 6.8 the form posts a `redirect_to` of the protected post's own
+	 * permalink, and wp-login.php sends the visitor there once the cookie is set. A
+	 * gallery post has no public page, so that permalink is a 404: the password is
+	 * accepted and the visitor is left on an error page. For the length of this one
+	 * call the gallery's permalink is the page being viewed instead, which also lets
+	 * core's "Invalid password." notice (it compares the referrer with the same
+	 * permalink) show after a wrong password on that page.
+	 *
+	 * With no page to name (a REST or ajax render with no post) the form is core's
+	 * as it stands.
+	 *
+	 * @param \WP_Post $post Locked gallery or album.
+	 * @return string
+	 */
+	private static function password_form( \WP_Post $post ): string {
+		$page = PageUrl::absolute( PageUrl::current() );
+		if ( '' === $page ) {
+			return get_the_password_form( $post );
+		}
+
+		self::$password_return = array(
+			'id'  => (int) $post->ID,
+			'url' => $page,
+		);
+
+		try {
+			return get_the_password_form( $post );
+		} finally {
+			self::$password_return = null;
+		}
+	}
+
+	/**
+	 * The page being viewed, as the permalink of the gallery whose password form is
+	 * being drawn ({@see self::password_form()}); every other link as it was.
+	 *
+	 * @param string   $link Permalink.
+	 * @param \WP_Post $post Post the permalink is for.
+	 * @return string
+	 */
+	public function password_return_link( $link, $post ) {
+		if ( null === self::$password_return || ! $post instanceof \WP_Post || self::$password_return['id'] !== (int) $post->ID ) {
+			return $link;
+		}
+
+		return self::$password_return['url'];
 	}
 }

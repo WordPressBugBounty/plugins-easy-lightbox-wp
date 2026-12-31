@@ -77,10 +77,11 @@ class Settings {
 			'browserCaching'    => true,
 			'debugPerformance'  => false,
 			'retinaImages'      => true,
-			// The Crisp support chat on the plugin's own dashboard — admin UI only, no
+			// The support chat button on the plugin's own dashboard — admin UI only, no
 			// front-end effect. Ships ON so a site that never visits this screen keeps
-			// the chat it had before the switch existed. Read by
-			// DashboardConfig::live_chat().
+			// the button it had before the switch existed; ON offers the button and
+			// nothing more, since Crisp's script loads only when it is clicked
+			// (app/admin/live-chat.js). Read by DashboardConfig::live_chat().
 			'liveChatSupport'   => true,
 			// Modules — the grid's on/off switches, and each module panel's own
 			// options. All are nested branches rather than flattened keys so a

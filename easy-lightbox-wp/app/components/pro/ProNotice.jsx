@@ -12,9 +12,20 @@
  *    capability map (`features.js` → `upsell()`), so a lock passes the feature's
  *    answer through and spells nothing out itself. It is the card `ProLock` floats
  *    beside a locked control. One action, not two: a second link beside it only
- *    split the click, and both went to the same pricing page.
+ *    split the click, and both went to the same pricing page. A lock may pass a
+ *    `preview` drawn above the title, hidden from assistive tech.
  *  - otherwise   — one closing line at the foot of a working panel: `message`
  *    followed by an "Upgrade to Pro!" link.
+ *
+ * A card's bullet can carry a picture of the option at work: pass it as
+ * `{ label, preview }` instead of a string. The bullet stays a bullet — the option
+ * is listed, not drawn as a control — and only its label gains a quiet dotted
+ * underline, the cue that pointing at it shows something. Pointer rest, keyboard
+ * focus or a tap opens the picture in a small card beside the list (`usePeek`, the
+ * behaviour the locks' cards use), placed to the left so it covers the canvas, not
+ * the list's next bullets. The picture is decoration, hidden from assistive tech:
+ * the label already names the option, and a screen reader hears the bullet as
+ * before.
  *
  * `message` is always a whole sentence and the link text a second one, so the two
  * are never glued into one translatable fragment (§15).
@@ -34,9 +45,10 @@
  * so to assistive tech.
  */
 import { __, sprintf } from '@wordpress/i18n';
-import { VisuallyHidden } from '@wordpress/components';
+import { Popover, VisuallyHidden } from '@wordpress/components';
 import { noticeUrl } from './upgrade';
 import useCurrentOffer from './useCurrentOffer';
+import usePeek from './usePeek';
 import './editor.scss';
 
 /**
@@ -107,15 +119,75 @@ function OfferBadge() {
 }
 
 /**
- * @param {Object}        props
- * @param {string}        [props.title]     Card title.
- * @param {string}        [props.subtitle]  Card lead-in.
- * @param {string}        [props.message]   Closing-line sentence.
- * @param {Array<string>} [props.features]  Card bullets; selects the card shape.
- * @param {string}        [props.linkText]  Link / button text.
- * @param {boolean}       [props.showOffer] Name the current Pro offer in the card's link.
- * @param {string}        [props.className] Extra classes.
- * @param {?Object}       [props.upsell]    A lock's note (`upsell()`); selects that shape.
+ * The card's bullets. A bullet with a `preview` opens it beside the list; the
+ * others are plain text.
+ *
+ * One `usePeek()` for the whole list, so moving the pointer down it swaps one
+ * picture for the next at once, the way a tooltip group does. A pinned picture
+ * closes once its label loses focus (`blurCloses`): the card holds nothing to
+ * focus, so there is no dialog to move into.
+ *
+ * @param {Object}                                      props
+ * @param {Array<(string|{label:string,preview:Node})>} props.features Bullets.
+ * @return {JSX.Element} List, and the open picture.
+ */
+function FeatureList( { features } ) {
+	const { open, triggerProps, cardProps, close } = usePeek( { blurCloses: true } );
+	const items = features.map( ( feature ) => ( 'string' === typeof feature ? { label: feature } : feature ) );
+	const shown = open && items.find( ( item ) => item.label === open.key && item.preview );
+
+	return (
+		<>
+			<ul className="sp-shaped-gallery-pro-notice__list">
+				{ items.map( ( { label, preview } ) => (
+					<li key={ label }>
+						{ preview ? (
+							<button
+								type="button"
+								className="sp-shaped-gallery-pro-notice__peek"
+								data-open={ open?.key === label ? '' : undefined }
+								{ ...triggerProps( label ) }
+							>
+								{ label }
+							</button>
+						) : (
+							label
+						) }
+					</li>
+				) ) }
+			</ul>
+			{ shown && open.anchor?.isConnected && (
+				<Popover
+					anchor={ open.anchor }
+					placement="left-start"
+					offset={ 16 }
+					shift
+					animate={ ! open.pinned }
+					focusOnMount={ false }
+					onClose={ close }
+					className="sp-shaped-gallery-pro-peek__popover"
+				>
+					<div className="sp-shaped-gallery-pro-peek__card" aria-hidden="true" { ...cardProps }>
+						{ shown.preview }
+					</div>
+				</Popover>
+			) }
+		</>
+	);
+}
+
+/**
+ * @param {Object}  props
+ * @param {string}  [props.title]     Card title.
+ * @param {string}  [props.subtitle]  Card lead-in.
+ * @param {string}  [props.message]   Closing-line sentence.
+ * @param {Array}   [props.features]  Card bullets — a label, or `{ label, preview }`;
+ *                                    selects the card shape.
+ * @param {string}  [props.linkText]  Link / button text.
+ * @param {boolean} [props.showOffer] Name the current Pro offer in the card's link.
+ * @param {string}  [props.className] Extra classes.
+ * @param {?Object} [props.upsell]    A lock's note (`upsell()`); selects that shape.
+ * @param {?Node}   [props.preview]   A lock's picture, above its note's title.
  * @return {JSX.Element} Notice.
  */
 export default function ProNotice( {
@@ -127,6 +199,7 @@ export default function ProNotice( {
 	showOffer = false,
 	className = '',
 	upsell = null,
+	preview = null,
 } ) {
 	const root = `sp-shaped-gallery-pro-notice${ className ? ` ${ className }` : '' }`;
 
@@ -134,7 +207,12 @@ export default function ProNotice( {
 		// No role of its own: `ProLock` floats it in a popover, which is a dialog
 		// once pinned, and wires the sentence to the control as its description.
 		return (
-			<div className={ `${ root } is-upsell` }>
+			<div className={ `${ root } is-upsell${ preview ? ' has-preview' : '' }` }>
+				{ preview && (
+					<div className="sp-shaped-gallery-pro-notice__preview" aria-hidden="true">
+						{ preview }
+					</div>
+				) }
 				<p className="sp-shaped-gallery-pro-notice__title">{ upsell.title }</p>
 				<p className="sp-shaped-gallery-pro-notice__subtitle">{ upsell.description }</p>
 				<div className="sp-shaped-gallery-pro-notice__actions">
@@ -151,11 +229,7 @@ export default function ProNotice( {
 			<div className={ `${ root } is-card` }>
 				<p className="sp-shaped-gallery-pro-notice__title">{ title }</p>
 				{ !! subtitle && <p className="sp-shaped-gallery-pro-notice__subtitle">{ subtitle }</p> }
-				<ul className="sp-shaped-gallery-pro-notice__list">
-					{ features.map( ( feature ) => (
-						<li key={ feature }>{ feature }</li>
-					) ) }
-				</ul>
+				<FeatureList features={ features } />
 				<UpgradeLink
 					className="sp-shaped-gallery-pro-notice__button"
 					badge={ showOffer ? <OfferBadge /> : null }

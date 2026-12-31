@@ -403,7 +403,7 @@ export const LayoutMasonry = layoutPreset( [
 ] );
 
 /*
- * The four Pro layouts — drawn here only as the artwork of their LOCKED picker
+ * The Pro layouts — drawn here only as the artwork of their LOCKED picker
  * cards (`PRO_LAYOUTS` in `app/picker/layouts.data.js`). This build has no renderer
  * for any of them; the thumbnails are copied verbatim from ShapedGallery Pro so a
  * card here is the same picture of the layout the user gets after upgrading.
@@ -516,6 +516,109 @@ export const LayoutPerspective = (
 		</defs>
 	</svg>
 );
+
+/* ------------------------------------------------------------------ *
+ * Pro's showcase layout presets (Polaroid, Bento) and the album Carousel
+ *
+ * Locked-card artwork only, copied verbatim from ShapedGallery Pro like the four
+ * above. Drawn on the same 158x100 board and usable band, so the cards line up in
+ * the picker. Polaroid and Bento are not plain tile lists (turned cards, mixed
+ * spans), so they are built with the small `presetRect()` / `presetBoard()`
+ * helpers below rather than `layoutPreset()`; the numbers are the design's own.
+ * ------------------------------------------------------------------ */
+
+/** A card's white face, for the presets that draw paper (Polaroid). @type {string} */
+const PRESET_PAPER = '#ffffff';
+
+/**
+ * One preset tile.
+ *
+ * @param {string} key React key.
+ * @param {number} x   Left.
+ * @param {number} y   Top.
+ * @param {number} w   Width.
+ * @param {number} h   Height.
+ * @param {Object} [o] `rx`, `fill`, `opacity`, `stroke`, `strokeWidth`.
+ * @return {JSX.Element} Rect.
+ */
+const presetRect = ( key, x, y, w, h, o = {} ) => (
+	<rect
+		key={ key }
+		x={ x }
+		y={ y }
+		width={ w }
+		height={ h }
+		rx={ undefined !== o.rx ? o.rx : PRESET_RADIUS }
+		fill={ o.fill || PRESET_FG }
+		opacity={ o.opacity }
+		stroke={ o.stroke }
+		strokeWidth={ o.strokeWidth }
+	/>
+);
+
+/**
+ * The board, then whatever the preset draws on it.
+ *
+ * @param {JSX.Element[]} children Preset artwork.
+ * @return {JSX.Element} Thumbnail.
+ */
+const presetBoard = ( children ) => (
+	<svg width="158" height="100" viewBox="0 0 158 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<path className="sp-shaped-gallery-layout-icon-bg" fill={ PRESET_BG } d="M0 0h158v100H0z" />
+		{ children }
+	</svg>
+);
+
+/**
+ * A polaroid card: white frame, photo window, caption line — turned.
+ *
+ * @param {string} key React key.
+ * @param {number} cx  Centre x.
+ * @param {number} cy  Centre y.
+ * @param {number} rot Degrees.
+ * @return {JSX.Element} Card.
+ */
+const polaroidCard = ( key, cx, cy, rot ) => (
+	<g key={ key } transform={ `translate(${ cx } ${ cy }) rotate(${ rot })` }>
+		{ presetRect( 'f', -17, -21, 34, 42, { fill: PRESET_PAPER, stroke: PRESET_FG, strokeWidth: 1.2, rx: 1.2 } ) }
+		{ presetRect( 'p', -14, -18, 28, 27, { rx: 0.8 } ) }
+		{ presetRect( 'c', -9, 13, 18, 2.6, { opacity: 0.55, rx: 1.3 } ) }
+	</g>
+);
+
+/** Polaroid — three white-framed cards, each turned a little. */
+export const LayoutPolaroid = presetBoard( [
+	polaroidCard( 'a', 44, 52, -9 ),
+	polaroidCard( 'b', 79, 47, 4 ),
+	polaroidCard( 'c', 114, 53, -4 ),
+] );
+
+/** Bento — one 2 × 2 feature, a tall and a wide tile, the rest single cells. */
+export const LayoutBento = presetBoard(
+	[
+		[ 'a', 23.25, 12.85, 53.9, 48.3 ],
+		[ 'b', 80.85, 12.85, 25.1, 22.3 ],
+		[ 'c', 109.65, 12.85, 25.1, 48.3 ],
+		[ 'd', 80.85, 38.85, 25.1, 22.3 ],
+		[ 'e', 23.25, 64.85, 25.1, 22.3 ],
+		[ 'f', 52.05, 64.85, 53.9, 22.3 ],
+		[ 'g', 109.65, 64.85, 25.1, 22.3 ],
+	].map( ( [ k, x, y, w, h ] ) => presetRect( k, x, y, w, h, { rx: 3.2 } ) )
+);
+
+/**
+ * Centered Carousel — one cover centred, a smaller neighbour either side, the
+ * pagination dots below. The neighbours are shorter, not fainter: the preset draws
+ * one fill, and size alone already reads as "further back".
+ */
+export const LayoutCarousel = layoutPreset( [
+	[ 49, 12.85, 60, 62 ],
+	[ 23.25, 22.85, 21.75, 42 ],
+	[ 113, 22.85, 21.75, 42 ],
+	[ 70, 81.85, 5, 3 ],
+	[ 77, 81.85, 5, 3 ],
+	[ 84, 81.85, 5, 3 ],
+] );
 
 /* ------------------------------------------------------------------ *
  * Layout picker chrome (Figma 9:23119)

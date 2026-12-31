@@ -1451,6 +1451,24 @@ legend.sp-shaped-album-field__lbl {
 	padding-top: 8px;
 	font-size: 13px;
 	font-weight: 600;
+	/* One click renames (EditAlbumModal), so it reads as text, not as the card. */
+	cursor: text;
+}
+
+/* While renamed in place the title keeps its room, hidden under the field laid over
+ * it (top measured off the title), so the card does not move. */
+.sp-shaped-album-ecard.is-renaming .sp-shaped-album-ecard__t {
+	visibility: hidden;
+}
+
+/* Doubled class: the shared field's `font: inherit` comes later in this file. */
+.sp-shaped-album-tile__title.sp-shaped-album-ecard__field {
+	position: absolute;
+	z-index: 4;
+	left: 4px;
+	width: calc(100% - 8px);
+	font-size: 13px;
+	font-weight: 600;
 }
 
 .sp-shaped-album-ecard__m {
@@ -1681,8 +1699,8 @@ legend.sp-shaped-album-field__lbl {
 			outline: 2px solid var(--wp-admin-theme-color, #{$sp-album-theme});
 		}
 
-		/* The title answers a double-click (rename in place); the rest of the
-		 * caption stays inert, as on every tile. */
+		/* The title answers a click (rename in place); the rest of the caption
+		 * stays inert, as on every tile. */
 		.sp-shaped-gallery__title {
 			pointer-events: auto;
 			cursor: text;
@@ -2135,115 +2153,10 @@ button.sp-shaped-album-lpick__o.is-pro-lock {
 	}
 }
 
-/* Album Settings: Stacked covers, locked — drawn as one more row of the switches
- * above it, not as a box: label on the left with the PRO pill straight after it, the
- * switch, off, at the right edge. No outline and no fill, so the panel reads as three
- * switches of which one is Pro, rather than two switches and a callout. Label and
- * switch alike are the kit's disabled grey, and stay grey under the pointer — a
- * switch that turned blue would look as if it had come on; the pill rolling to
- * "Upgrade" and the card are the hover's answer. */
-.sp-shaped-album-settings-lock {
-	margin: 0 0 16px;
-}
-
-.sp-shaped-album-settings-lock__row.sp-shaped-gallery-pro-lock {
-	width: 100%;
-	min-height: 25px;
-	padding: 0;
-	border: 0;
-	background: none;
-	line-height: 20px;
-
-	&:hover,
-	&[aria-expanded="true"] {
-		border: 0;
-		background: none;
-	}
-
-	&:focus-visible {
-		outline-offset: 3px;
-	}
-}
-
-.sp-shaped-album-settings-lock__label {
-	color: $sp-shaped-gallery-pro-disabled;
-}
-
-/* Core's FormToggle, off, measured — a 32 × 16 track and a 12px knob 2px in, so it
- * lines up with the two real switches above it — drawn in the disabled grey. */
-.sp-shaped-album-settings-lock__switch {
-	position: relative;
-	flex: none;
-	order: 3;
-	box-sizing: border-box;
-	width: 32px;
-	height: 16px;
-	margin-left: auto;
-	border: 1px solid $sp-shaped-gallery-pro-disabled;
-	border-radius: 8px;
-	background: #fff;
-
-	&::after {
-		content: "";
-		position: absolute;
-		top: 1px;
-		left: 1px;
-		width: 12px;
-		height: 12px;
-		border-radius: 50%;
-		background: $sp-shaped-gallery-pro-disabled;
-	}
-}
-
 /* Advanced Settings → Visibility: why a Pro album stored as Password shows nothing
  * (the field itself is the kit's `ProSelect`). */
 .sp-shaped-album-visibility-lock__notice {
 	margin: -8px 0 16px;
-}
-
-/* Change Layout, on an album: Metro as a locked card, and the line under the cards.
- * Its name in the disabled grey and its artwork dimmed, at rest and under the
- * pointer; hover only firms the frame, as the card appears. The name is centred in
- * the footer band as Grid's is; the PRO pill sits inside the card's top-right
- * corner, at New Gallery's preset size, over the artwork but not dimmed with it. */
-.sp-shaped-gallery-card.sp-shaped-gallery-pro-lock-card {
-	position: relative;
-	cursor: pointer;
-
-	.sp-shaped-gallery-card__preview {
-		border-style: dashed;
-		opacity: 0.5;
-	}
-
-	.sp-shaped-gallery-card__label {
-		color: $sp-shaped-gallery-pro-disabled;
-	}
-
-	> .sp-shaped-gallery-pro-lock__pill {
-		position: absolute;
-		top: 5px;
-		right: 5px;
-		z-index: 1;
-
-		.sp-shaped-gallery-pro-badge__pill {
-			padding: 1px 4px;
-			font-size: 9px;
-			line-height: 11px;
-		}
-	}
-
-	&:hover .sp-shaped-gallery-card__preview,
-	&[aria-expanded="true"] .sp-shaped-gallery-card__preview {
-		border-style: solid;
-		border-color: $sp-shaped-gallery-brand-strong;
-	}
-}
-
-.sp-shaped-gallery-layout-popover__footer {
-	max-width: 280px;
-	margin: 10px 0 0;
-	color: $sp-album-lock-text;
-	font-size: 12px;
 }
 
 /*
@@ -2324,5 +2237,429 @@ button.sp-shaped-album-lpick__o.is-pro-lock {
 		gap: 8px;
 		justify-content: flex-end;
 		margin-top: 24px;
+	}
+}
+
+/* ---- Stacked Covers preview (`StackPreview`) ----
+ * The Stacked Covers lock's card opens on one cover with three sheets behind it
+ * and makes its point inside the first second: the sheets spread into Pro's Tonal
+ * Fan as the card appears, then move straight on through Tabbed Index (its two
+ * strips), Soft Float and Page Edge — Pro's four decks, in Pro's order — each held
+ * about a second, and gather to spread again: one 5s loop. The moves are wide
+ * enough to read at a glance and quick (about 0.3s, eased out), so the drawing
+ * looks like a choice of decks, not like a spinner. Under it the deck in view is
+ * named, and four dots mark which of the four it is.
+ *
+ * The sheets wear Pro's sheet tones, deepest darkest, with a firmer hairline and a
+ * soft shadow than Pro's deck has, so they read against the light picture ground.
+ * Reduced motion shows the Fan, still, with its name. */
+$sp-album-stack-preview-accent: #3858e9;
+$sp-album-stack-preview-dot: #c3c8cf;
+$sp-album-stack-preview-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+
+.sp-shaped-album-stack-preview {
+	display: grid;
+	grid-template-rows: 1fr auto;
+	height: 172px;
+	background:
+		radial-gradient(120% 90% at 50% 0%, #fff 0%, rgba(255, 255, 255, 0) 70%),
+		#eef1f5;
+}
+
+.sp-shaped-album-stack-preview__stage {
+	display: grid;
+	place-items: center;
+	min-height: 0;
+}
+
+.sp-shaped-album-stack-preview__deck {
+	position: relative;
+	width: 112px;
+	height: 72px;
+	/* The decks reach up 24px (Tabbed Index, Soft Float) and down-right 18px (Page
+	 * Edge). The 6px top margin centres that whole reach in the stage, so Page
+	 * Edge keeps the same clear gap above the caption as the tall decks keep
+	 * under the top edge. The right margin does the same for its sideways step. */
+	margin: 6px 18px 0 0;
+}
+
+.sp-shaped-album-stack-preview__sheet,
+.sp-shaped-album-stack-preview__cover {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	border-radius: 5px;
+}
+
+/* z-index follows the markup (deepest first) except in Soft Float, where Pro lays
+ * the narrower, higher sheets over the wider ones (Pro's style.scss); the cover
+ * stays on top throughout. */
+.sp-shaped-album-stack-preview__sheet {
+	border: 1px solid #aeb5bf;
+	box-shadow: $sp-album-stack-preview-shadow;
+	animation: 5s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+
+	&:nth-child(1) {
+		z-index: 1;
+		background: #dce0e5;
+		animation-name: sp-shaped-album-stack-preview-1;
+	}
+
+	&:nth-child(2) {
+		z-index: 2;
+		background: #e4e7eb;
+		animation-name: sp-shaped-album-stack-preview-2;
+	}
+
+	&:nth-child(3) {
+		z-index: 3;
+		background: #eceef1;
+		animation-name: sp-shaped-album-stack-preview-3;
+	}
+}
+
+/* A photo, drawn: sky, a sun and a hill, so the cover reads as a picture. */
+.sp-shaped-album-stack-preview__cover {
+	z-index: 4;
+	overflow: hidden;
+	background: linear-gradient(180deg, #8fb4ef 0%, #c8dafc 100%);
+	box-shadow: 0 3px 8px rgba(15, 23, 42, 0.22);
+}
+
+.sp-shaped-album-stack-preview__sun {
+	position: absolute;
+	top: 13px;
+	right: 19px;
+	width: 15px;
+	height: 15px;
+	border-radius: 50%;
+	background: #fff6d8;
+}
+
+.sp-shaped-album-stack-preview__hill {
+	position: absolute;
+	right: -20%;
+	bottom: -48%;
+	left: -20%;
+	height: 90%;
+	border-radius: 50%;
+	background: linear-gradient(180deg, #4f7fd6 0%, $sp-album-stack-preview-accent 100%);
+}
+
+/* The deck in view, named, then four dots, the current one filled. */
+.sp-shaped-album-stack-preview__caption {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: center;
+	padding: 0 12px 10px;
+}
+
+.sp-shaped-album-stack-preview__names {
+	display: grid;
+	min-width: 0;
+
+	/* The four names share one cell, so the caption never changes width. */
+	> * {
+		grid-area: 1 / 1;
+	}
+}
+
+.sp-shaped-album-stack-preview__name {
+	color: #1e1e1e;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 18px;
+	text-align: center;
+	white-space: nowrap;
+	opacity: 0;
+	animation: 5s ease-out infinite both;
+
+	&:nth-child(1) {
+		animation-name: sp-shaped-album-stack-preview-name-1;
+	}
+
+	&:nth-child(2) {
+		animation-name: sp-shaped-album-stack-preview-name-2;
+	}
+
+	&:nth-child(3) {
+		animation-name: sp-shaped-album-stack-preview-name-3;
+	}
+
+	&:nth-child(4) {
+		animation-name: sp-shaped-album-stack-preview-name-4;
+	}
+}
+
+.sp-shaped-album-stack-preview__dots {
+	display: flex;
+	gap: 4px;
+}
+
+.sp-shaped-album-stack-preview__dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: $sp-album-stack-preview-dot;
+	animation: 5s step-end infinite both;
+
+	&:nth-child(1) {
+		animation-name: sp-shaped-album-stack-preview-dot-1;
+	}
+
+	&:nth-child(2) {
+		animation-name: sp-shaped-album-stack-preview-dot-2;
+	}
+
+	&:nth-child(3) {
+		animation-name: sp-shaped-album-stack-preview-dot-3;
+	}
+
+	&:nth-child(4) {
+		animation-name: sp-shaped-album-stack-preview-dot-4;
+	}
+}
+
+/* Each sheet's path, one 5s loop: gathered (0%), Tonal Fan (5–21%), Tabbed Index
+ * (27–46%), Soft Float (52–71%), Page Edge (77–95%), gathered (100%). Every move
+ * is about 0.3s; the first plays as the card opens.
+ *
+ * - Tabbed Index shows two strips, as Pro draws it: the deepest sheet stays
+ *   gathered behind the cover there.
+ * - Soft Float is Pro's: each sheet one 8px step higher than the one in front of
+ *   it and narrower (Pro's 6% a side: 88 / 76 / 64% wide), laid over the wider
+ *   ones, each casting a soft shadow down across their shoulders. */
+@keyframes sp-shaped-album-stack-preview-1 {
+	0%,
+	27%,
+	46%,
+	100% {
+		z-index: 1;
+		transform: none;
+		box-shadow: $sp-album-stack-preview-shadow;
+	}
+
+	5%,
+	21% {
+		transform: translateX(-4px) rotate(-14deg);
+	}
+
+	52%,
+	71% {
+		z-index: 3;
+		transform: translateY(-24px) scaleX(0.64);
+		box-shadow: 0 4px 9px rgba(30, 40, 60, 0.1);
+	}
+
+	77%,
+	95% {
+		z-index: 1;
+		transform: translate(18px, 18px);
+		box-shadow: $sp-album-stack-preview-shadow;
+	}
+}
+
+@keyframes sp-shaped-album-stack-preview-2 {
+	0%,
+	100% {
+		transform: none;
+		box-shadow: $sp-album-stack-preview-shadow;
+	}
+
+	5%,
+	21% {
+		transform: translateX(4px) rotate(10deg);
+	}
+
+	27%,
+	46% {
+		transform: translateY(-24px) scaleX(0.8);
+		box-shadow: $sp-album-stack-preview-shadow;
+	}
+
+	52%,
+	71% {
+		transform: translateY(-16px) scaleX(0.76);
+		box-shadow: 0 4px 9px rgba(30, 40, 60, 0.13);
+	}
+
+	77%,
+	95% {
+		transform: translate(12px, 12px);
+		box-shadow: $sp-album-stack-preview-shadow;
+	}
+}
+
+@keyframes sp-shaped-album-stack-preview-3 {
+	0%,
+	100% {
+		z-index: 3;
+		transform: none;
+		box-shadow: $sp-album-stack-preview-shadow;
+	}
+
+	5%,
+	21% {
+		transform: rotate(-4deg);
+	}
+
+	27%,
+	46% {
+		z-index: 3;
+		transform: translateY(-12px) scaleX(0.9);
+		box-shadow: $sp-album-stack-preview-shadow;
+	}
+
+	52%,
+	71% {
+		z-index: 1;
+		transform: translateY(-8px) scaleX(0.88);
+		box-shadow: 0 4px 9px rgba(30, 40, 60, 0.16);
+	}
+
+	77%,
+	95% {
+		z-index: 3;
+		transform: translate(6px, 6px);
+		box-shadow: $sp-album-stack-preview-shadow;
+	}
+}
+
+/* Each name rises into view as its deck settles and leaves as the next one
+ * starts, so a name is always on screen while a deck is. */
+@keyframes sp-shaped-album-stack-preview-name-1 {
+	0%,
+	24%,
+	100% {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	4%,
+	21% {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes sp-shaped-album-stack-preview-name-2 {
+	0%,
+	23%,
+	49%,
+	100% {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	27%,
+	46% {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes sp-shaped-album-stack-preview-name-3 {
+	0%,
+	48%,
+	74%,
+	100% {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	52%,
+	71% {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes sp-shaped-album-stack-preview-name-4 {
+	0%,
+	73%,
+	98%,
+	100% {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	77%,
+	95% {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes sp-shaped-album-stack-preview-dot-1 {
+	0% {
+		background: $sp-album-stack-preview-accent;
+	}
+
+	24% {
+		background: $sp-album-stack-preview-dot;
+	}
+}
+
+@keyframes sp-shaped-album-stack-preview-dot-2 {
+	0%,
+	49% {
+		background: $sp-album-stack-preview-dot;
+	}
+
+	24% {
+		background: $sp-album-stack-preview-accent;
+	}
+}
+
+@keyframes sp-shaped-album-stack-preview-dot-3 {
+	0%,
+	74% {
+		background: $sp-album-stack-preview-dot;
+	}
+
+	49% {
+		background: $sp-album-stack-preview-accent;
+	}
+}
+
+@keyframes sp-shaped-album-stack-preview-dot-4 {
+	0%,
+	98% {
+		background: $sp-album-stack-preview-dot;
+	}
+
+	74% {
+		background: $sp-album-stack-preview-accent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sp-shaped-album-stack-preview__sheet,
+	.sp-shaped-album-stack-preview__name,
+	.sp-shaped-album-stack-preview__dot {
+		animation: none;
+	}
+
+	.sp-shaped-album-stack-preview__sheet {
+		&:nth-child(1) {
+			transform: translateX(-4px) rotate(-14deg);
+		}
+
+		&:nth-child(2) {
+			transform: translateX(4px) rotate(10deg);
+		}
+
+		&:nth-child(3) {
+			transform: rotate(-4deg);
+		}
+	}
+
+	.sp-shaped-album-stack-preview__name:nth-child(1) {
+		opacity: 1;
+	}
+
+	.sp-shaped-album-stack-preview__dot:nth-child(1) {
+		background: $sp-album-stack-preview-accent;
 	}
 }

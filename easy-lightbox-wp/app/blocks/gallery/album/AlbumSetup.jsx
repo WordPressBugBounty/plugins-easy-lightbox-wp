@@ -18,8 +18,24 @@
  * way to make the album the user came to make. The heading says "gallery or album":
  * a post that is gone can no longer tell which it was, and a placement of a deleted
  * gallery was told its album had been deleted.
+ *
+ * A new Album opens on the layout picker first, as a new Gallery does (`edit.jsx`):
+ * the same `LayoutPicker`, offering what the album's Change Layout offers
+ * (`albumLayoutPicker()`: Grid and Masonry, and Pro's album layouts as
+ * upgrade cards, drawn as the gallery picker's Pro presets are, which apply
+ * nothing). Apply writes the layout the way Change Layout does and goes straight on
+ * to Add Galleries; closing that leaves this placeholder, where a saved album can be
+ * chosen instead. An Album Demo's "Use style" already carries its layout and skips
+ * the picker; a deleted placement never shows it (`setupLayout.js`).
+ *
+ * The new album is named in Add Galleries' Album Details. Left empty, the field
+ * shows the name the album gets from the page ("Summer album", else "Untitled
+ * Album"), and the album keeps up with the page's title as before. A name typed
+ * there is the album's own: it is sent as `ownName`, and the page never renames it
+ * (`Core\AlbumNaming::settle_new()`). The typed name lives here, not in the
+ * window, so closing Add Galleries and coming back keeps it.
  */
-import { store as blockEditorStore, useBlockProps } from '@wordpress/block-editor';
+import { BlockControls, store as blockEditorStore, useBlockProps } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import { Placeholder } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
@@ -30,8 +46,11 @@ import { AlbumMark } from '@shaped-gallery/icons';
 import AddGalleriesModal from './AddGalleriesModal';
 import AlbumPicker from './AlbumPicker';
 import { createAlbum } from './api';
+import LayoutPicker from '@shaped-gallery/picker';
 import { albumDefaults, isAlbum } from './kinds';
-import { nameAfterTitle } from './naming';
+import { albumLayoutPicker } from './layoutPicker';
+import { nameAfterTitle, newAlbumName } from './naming';
+import { opensOnPicker, settleLayout } from './setupLayout';
 
 const BLOCK = 'shaped-gallery/gallery';
 
@@ -43,7 +62,9 @@ const BLOCK = 'shaped-gallery/gallery';
  */
 export default function AlbumSetup( { clientId, missing = false } ) {
 	const [ adding, setAdding ] = useState( false );
-	const { replaceBlocks, removeBlock } = useDispatch( blockEditorStore );
+	const [ choosing, setChoosing ] = useState( () => opensOnPicker( clientId, missing ) );
+	const [ typedName, setTypedName ] = useState( '' );
+	const { replaceBlocks, removeBlock, updateBlockAttributes } = useDispatch( blockEditorStore );
 	// As it reads: the editor holds "Nature & Wildlife" as "Nature &amp; Wildlife",
 	// and the album's name is shown as plain text (the server's AlbumNaming::plain()).
 	const pageTitle = useSelect(
@@ -74,9 +95,46 @@ export default function AlbumSetup( { clientId, missing = false } ) {
 			/* translators: %s: the page title. */
 			__( '%s album', 'easy-lightbox-wp' )
 		) || __( 'Untitled Album', 'easy-lightbox-wp' );
+	const { title, own } = newAlbumName( typedName, albumTitle );
+
+	if ( choosing ) {
+		// What the album's Change Layout offers and writes; then on to the galleries,
+		// as a Gallery goes on to its media.
+		const picker = albumLayoutPicker( layout, ( patch ) => updateBlockAttributes( clientId, patch ) );
+		const applyLayout = ( next ) => {
+			picker.onApply( next );
+			settleLayout( clientId );
+			setChoosing( false );
+			setAdding( true );
+		};
+
+		return (
+			<div { ...blockProps }>
+				{ /* Align, off while the picker owns the canvas: see edit.jsx. */ }
+				<BlockControls group="block">
+					<span className="sp-shaped-gallery-align-suppressor" />
+				</BlockControls>
+				<LayoutPicker
+					value={ picker.value }
+					layouts={ picker.layouts }
+					locks={ picker.locks }
+					title={ __( 'Album', 'easy-lightbox-wp' ) }
+					mark={ <AlbumMark size={ 40 } /> }
+					subtitle={ __( 'Choose a layout to start building your album', 'easy-lightbox-wp' ) }
+					onApply={ applyLayout }
+				/>
+			</div>
+		);
+	}
 
 	const add = ( ids ) =>
-		createAlbum( { title: albumTitle, galleries: ids, style, namedFor: 'number' === typeof pageId ? pageId : 0 } ).then( ( response ) => {
+		createAlbum( {
+			title,
+			galleries: ids,
+			style,
+			namedFor: 'number' === typeof pageId ? pageId : 0,
+			ownName: own,
+		} ).then( ( response ) => {
 			if ( ! Number( response?.id ) ) {
 				// No "Nothing was changed": Add Galleries may already have saved galleries
 				// for it, and says which along with this.
@@ -114,7 +172,8 @@ export default function AlbumSetup( { clientId, missing = false } ) {
 
 			{ adding && (
 				<AddGalleriesModal
-					albumTitle={ albumTitle }
+					albumTitle={ title }
+					nameField={ { value: typedName, placeholder: albumTitle, onChange: setTypedName } }
 					albumLayout={ layout }
 					albumColumns={ columns }
 					onAdd={ add }

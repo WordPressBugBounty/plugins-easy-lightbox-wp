@@ -18,7 +18,7 @@ import { editorClassNames, hiddenFlags, isHiddenOnDevice } from '@shaped-gallery
 import LayoutPicker from '@shaped-gallery/picker';
 import MediaModal from '@shaped-gallery/media-manager';
 import EditGalleryModal from '@shaped-gallery/media-manager/edit-gallery';
-import { useUniqueId } from '@shaped-gallery/hooks';
+import { editorDeviceType, useUniqueId } from '@shaped-gallery/hooks';
 import Inspector from './Inspector';
 import GalleryPreview from './GalleryPreview';
 import EditableGalleryPreview from './EditableGalleryPreview';
@@ -70,16 +70,8 @@ function GalleryEdit( { attributes, setAttributes, clientId } ) {
 	const hiddenOn = hiddenFlags( visibility );
 
 	// Which device the canvas is previewing, so "hidden here" can be stronger than
-	// "hidden somewhere". `core/editor` owns this from WP 6.5; the `core/edit-post`
-	// experimental selector is the fallback for the versions before it, and both are
-	// optional-chained because a page builder can mount this block with neither.
-	const deviceType = useSelect( ( select ) => {
-		const editor = select( 'core/editor' );
-		if ( editor?.getDeviceType ) {
-			return editor.getDeviceType();
-		}
-		return select( 'core/edit-post' )?.__experimentalGetPreviewDeviceType?.() ?? 'Desktop';
-	}, [] );
+	// "hidden somewhere". Read through the one reader every control shares.
+	const deviceType = useSelect( editorDeviceType, [] );
 
 	const blockProps = useBlockProps( {
 		className: [

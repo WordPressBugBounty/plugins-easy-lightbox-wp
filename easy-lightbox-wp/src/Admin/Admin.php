@@ -152,11 +152,11 @@ class Admin {
 	 * Add a "Getting Started" quick link on the plugins screen, and a "Go Pro" link
 	 * after Deactivate that names the current Pro offer while it runs.
 	 *
-	 * Getting Started is deliberately in place of an activation redirect: it is
-	 * discoverable at the same moment, with none of the bulk-activation, WP-CLI and
-	 * network-activation guard code a redirect would need. There is no "Galleries"
-	 * link beside it: the plugin's own admin menu already leads there, and a row of
-	 * links reads as clutter next to core's own.
+	 * Getting Started stays for the activations the redirect deliberately skips
+	 * (bulk, network, WP-CLI — {@see Dashboard::maybe_redirect_after_activation()})
+	 * and for every later visit to the plugins screen. There is no "Galleries" link
+	 * beside it: the plugin's own admin menu already leads there, and a row of links
+	 * reads as clutter next to core's own.
 	 *
 	 * @param array $links Existing links.
 	 * @return array

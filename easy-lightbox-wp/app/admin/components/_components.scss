@@ -723,8 +723,10 @@
 /* --- support bubble ---------------------------------------------------------- */
 
 /*
- * Fallback launcher, shown only when Crisp is not configured (Crisp draws its own).
- * Fixed above the admin bar's stacking context but below the modal's z-index.
+ * The plugin's own launcher: a <button> that loads Crisp on click (Crisp then draws
+ * its own launcher and this one unmounts), or an <a> to the support page when no
+ * Crisp id is configured. Fixed above the admin bar's stacking context but below the
+ * modal's z-index. The border, padding, font and cursor resets are for the <button>.
  */
 .sp-shaped-gallery-dash-support {
 	position: fixed;
@@ -735,8 +737,12 @@
 	place-items: center;
 	width: 56px;
 	height: 56px;
+	padding: 0;
+	font: inherit;
 	color: #fff;
+	cursor: pointer;
 	background: var(--sp-shaped-gallery-dash-chat);
+	border: 0;
 	border-radius: 50%;
 	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
 	transition: background 0.2s ease;
@@ -744,6 +750,37 @@
 	&:hover {
 		color: #fff;
 		background: var(--sp-shaped-gallery-dash-link-hover);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--sp-shaped-gallery-dash-chat);
+		outline-offset: 3px;
+	}
+
+	/* Crisp's script is on its way (SupportBubble.jsx): the button holds the corner
+	   and shows it is working until Crisp's own launcher replaces it. */
+	&.is-loading {
+		cursor: progress;
+	}
+}
+
+.sp-shaped-gallery-dash-support__spinner {
+	width: 22px;
+	height: 22px;
+	border: 2px solid rgba(255, 255, 255, 0.35);
+	border-top-color: currentcolor;
+	border-radius: 50%;
+	animation: sp-shaped-gallery-dash-spin 0.8s linear infinite;
+
+	/* Still turning, slowly: a spinner that stops reads as a page that froze. */
+	@media (prefers-reduced-motion: reduce) {
+		animation-duration: 2.4s;
+	}
+}
+
+@keyframes sp-shaped-gallery-dash-spin {
+	to {
+		transform: rotate(360deg);
 	}
 }
 

@@ -9,7 +9,8 @@
  * Change Layout and Edit Album need covers to act on, so an empty album offers Add
  * Galleries only, as its placeholder does.
  *
- * Change Layout offers Grid, and Metro as a lock (§26, `albumMetroLayout`) — the
+ * Change Layout offers Grid and Masonry, and Pro's album layouts (Carousel, Metro,
+ * Justified, Staggered) as locks (§26, `albumProLayouts`) — the
  * same picker the Layout Settings panel's "Change Layout" link opens
  * (`albumLayoutPicker()`).
  */

@@ -69,7 +69,6 @@ class Assets {
 			// shared payload rather than the dashboard-only one.
 			'postType'              => PostType::POST_TYPE,
 			'shortcodeTag'          => Frontend::TAG,
-			'manageUrl'             => esc_url_raw( Dashboard::page_url( Dashboard::MANAGE_ROUTE ) ),
 			// Deep link to Settings → Modules. The block's Lightbox panel points at
 			// it, because the options it does NOT expose are configured there and a
 			// note that names a screen without reaching it is a dead end.

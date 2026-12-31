@@ -25,6 +25,7 @@ namespace ShapedPlugin\ShapedGallery\Render\Css\Contributors;
 
 use ShapedPlugin\ShapedGallery\Render\Css\StyleContributor;
 use ShapedPlugin\ShapedGallery\Render\Css\CssHelpers;
+use ShapedPlugin\ShapedGallery\Blocks\Utils\Attributes\GalleryOptions;
 
 if ( ! defined( 'WPINC' ) ) {
 	die;
@@ -68,6 +69,13 @@ final class ImageVideoStyle implements StyleContributor {
 		// Video play-icon size (always present — normalized + clamped).
 		if ( isset( $iv['playIconSize'] ) ) {
 			$vars['--sp-shaped-gallery-iv-play'] = (int) $iv['playIconSize'] . 'px';
+		}
+
+		// Hover-animation transition duration, as a UNITLESS number the stylesheet
+		// multiplies (`calc(var(…) * 1ms)`) — so this never has to format a unit.
+		// Only meaningful while an animation is chosen.
+		if ( GalleryOptions::hover_animation_active( $attrs ) ) {
+			$vars['--sp-shaped-gallery-iv-dur'] = (int) ( $iv['animationDuration'] ?? 500 );
 		}
 
 		return $vars;

@@ -30,14 +30,12 @@ import {
 	ButtonGroup,
 	SPRangeControl,
 	Divider,
-	Typography,
-	ColorPicker,
 	Background,
 	Border,
 	Spacing,
 } from '@shaped-gallery/components';
 import { AlignLeftIcon, AlignCenterIcon, AlignRightIcon } from '@shaped-gallery/icons';
-import { TITLE_TYPE_DEFAULTS, DESC_TYPE_DEFAULTS } from '../type-defaults';
+import ContentTextStyleFields from './ContentTextStyleFields';
 
 /** Heading-tag options for the Image Title (Figma: H1–H6 + Span, default H4). */
 const TITLE_TAG_ITEMS = [
@@ -224,65 +222,19 @@ function SettingsTab( { attributes, setAttributes } ) {
 function StyleTab( { attributes, setAttributes } ) {
 	const { content = {} } = attributes;
 
-	const update = ( key, value ) =>
-		setAttributes( { content: { ...content, [ key ]: value } } );
-
-	// setAttributes-shaped shim so the composite controls (Typography, Background,
-	// Border, Spacing) patch the content object instead of a top-level attribute.
+	// setAttributes-shaped shim so the composite controls (Background, Border,
+	// Spacing) patch the content object instead of a top-level attribute.
 	const setContentAttr = ( patch ) =>
 		setAttributes( { content: { ...content, ...patch } } );
 
-	// The Settings tab's two toggles decide whether either text is rendered at all.
+	// The Settings tab's two toggles decide whether either text is rendered at all
+	// (`ContentTextStyleFields` hides each half on the same two).
 	const hasTitle = !! content.imageTitle;
 	const hasDescription = !! content.imageDescription;
 
 	return (
 		<>
-			{ hasTitle && (
-				<>
-					<Typography
-						label={ __( 'Title Typography', 'easy-lightbox-wp' ) }
-						attributes={ content }
-						setAttributes={ setContentAttr }
-						typographyKey="titleTypography"
-						fontSizeKey="titleFontSize"
-						lineHeightKey="titleLineHeight"
-						letterSpacingKey="titleLetterSpacing"
-						wordSpacingKey="titleWordSpacing"
-						defaults={ TITLE_TYPE_DEFAULTS }
-					/>
-
-					<ColorPicker
-						label={ __( 'Title Color', 'easy-lightbox-wp' ) }
-						value={ content.titleColor ?? '' }
-						onChange={ ( color ) => update( 'titleColor', color ) }
-						defaultColor=""
-					/>
-				</>
-			) }
-
-			{ hasDescription && (
-				<>
-					<Typography
-						label={ __( 'Description Typography', 'easy-lightbox-wp' ) }
-						attributes={ content }
-						setAttributes={ setContentAttr }
-						typographyKey="descTypography"
-						fontSizeKey="descFontSize"
-						lineHeightKey="descLineHeight"
-						letterSpacingKey="descLetterSpacing"
-						wordSpacingKey="descWordSpacing"
-						defaults={ DESC_TYPE_DEFAULTS }
-					/>
-
-					<ColorPicker
-						label={ __( 'Description Color', 'easy-lightbox-wp' ) }
-						value={ content.descColor ?? '' }
-						onChange={ ( color ) => update( 'descColor', color ) }
-						defaultColor=""
-					/>
-				</>
-			) }
+			<ContentTextStyleFields attributes={ attributes } setAttributes={ setAttributes } />
 
 			{ /* The box below styles the content REGION, which the Settings tab's
 			   Display Style / Position / Alignment controls own — it is not title or

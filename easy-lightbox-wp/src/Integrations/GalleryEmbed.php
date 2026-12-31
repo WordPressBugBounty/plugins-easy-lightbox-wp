@@ -79,7 +79,9 @@ final class GalleryEmbed {
 	 * The gate is re-read on every call rather than baked into the memo; see below.
 	 *
 	 * Draft galleries are included: a builder is where a page is being BUILT, and the
-	 * shortcode already shows a draft only to someone who could edit it.
+	 * shortcode already shows a draft only to someone who could edit it. Only the
+	 * drafts the current user may edit, though: a draft's title is unpublished work,
+	 * and a Contributor's dropdown listed every colleague's.
 	 *
 	 * @param string $placeholder Label for the empty first entry. Omit for no entry.
 	 * @return array<int|string,string> Gallery id => title, newest first.
@@ -148,7 +150,10 @@ final class GalleryEmbed {
 		$choices = array();
 		foreach ( $query->posts as $gallery_id ) {
 			$gallery_id = (int) $gallery_id;
-			// `fields => 'ids'` still primes the post cache, so this reads from it.
+			// `fields => 'ids'` still primes the post cache, so both reads come from it.
+			if ( 'draft' === get_post_status( $gallery_id ) && ! current_user_can( 'edit_post', $gallery_id ) ) {
+				continue;
+			}
 			$title = trim( (string) get_the_title( $gallery_id ) );
 
 			$choices[ $gallery_id ] = '' !== $title

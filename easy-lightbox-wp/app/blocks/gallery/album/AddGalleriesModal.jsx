@@ -97,6 +97,10 @@ const coverOf = ( item ) =>
  * @param {Function}      [props.onEditAlbum]  Switch to Edit Album.
  * @param {boolean}       [props.carried]      Whether it holds unsaved changes made in Edit Album, which closing loses.
  * @param {string}        [props.albumTitle]   Album name.
+ * @param {?Object}       [props.nameField]    A new album's name, editable in Album Details:
+ *                                             `{ value, placeholder, onChange }`. Omitted:
+ *                                             the name is shown, not edited (an album
+ *                                             that exists is renamed in Album Settings).
  * @param {string}        [props.albumLayout]  Album layout id, for Album Details.
  * @param {number}        [props.albumColumns] Album columns, for Album Details.
  * @param {Array<string>} [props.albumCovers]  Album cover URLs, for Album Details.
@@ -116,6 +120,7 @@ export default function AddGalleriesModal( {
 	onEditAlbum,
 	carried = false,
 	albumTitle = '',
+	nameField = null,
 	albumLayout = 'grid',
 	albumColumns = 3,
 	albumCovers = [],
@@ -512,6 +517,7 @@ export default function AddGalleriesModal( {
 		details = (
 			<AlbumDetails
 				name={ name }
+				nameField={ nameField }
 				count={ inAlbum.length }
 				layout={ albumLayout }
 				columns={ albumColumns }

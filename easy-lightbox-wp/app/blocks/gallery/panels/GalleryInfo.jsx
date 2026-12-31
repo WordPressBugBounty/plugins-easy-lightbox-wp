@@ -10,9 +10,12 @@
  * the only context in which one exists: a gallery block dropped straight into a page
  * is rendered inline and has nothing to reference. The id is the post id and never
  * changes, so the string here is the same one the Manage Galleries table shows.
+ *
+ * The field stands alone, as a placement's does (`ReferenceInfo`): no "You can use
+ * this shortcode anywhere…" line above it. The field's own copy button says what it
+ * is for, and the line pushed the settings panels down on every gallery.
  */
 import { useSelect } from '@wordpress/data';
-import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { ShortcodeField } from '@shaped-gallery/components';
 
@@ -77,7 +80,7 @@ export function isGalleryPostType( postType ) {
  */
 export default function GalleryInfo() {
 	const { postId, postType } = useCurrentPost();
-	const { docsUrl, manageUrl } = payload();
+	const { docsUrl } = payload();
 	const shortcode = isGalleryPostType( postType ) ? shortcodeFor( postId ) : '';
 
 	return (
@@ -94,32 +97,16 @@ export default function GalleryInfo() {
 			) }
 
 			{ shortcode && (
-				<>
-					<p className="sp-shaped-gallery-info__hint">
-						{ manageUrl
-							? createInterpolateElement(
-									__(
-										'You can use this shortcode anywhere and manage it from <a>Galleries & Albums</a>.',
-										'easy-lightbox-wp'
-									),
-									{
-										// eslint-disable-next-line jsx-a11y/anchor-has-content
-										a: <a href={ manageUrl } />,
-									}
-							  )
-							: __( 'You can use this shortcode anywhere.', 'easy-lightbox-wp' ) }
-					</p>
-					<ShortcodeField
-						value={ shortcode }
-						label={ sprintf(
-							/* translators: %d: gallery id. */
-							__( 'Shortcode for gallery %d', 'easy-lightbox-wp' ),
-							postId
-						) }
-						copyLabel={ __( 'Copy shortcode', 'easy-lightbox-wp' ) }
-						copiedLabel={ __( 'Copied', 'easy-lightbox-wp' ) }
-					/>
-				</>
+				<ShortcodeField
+					value={ shortcode }
+					label={ sprintf(
+						/* translators: %d: gallery id. */
+						__( 'Shortcode for gallery %d', 'easy-lightbox-wp' ),
+						postId
+					) }
+					copyLabel={ __( 'Copy shortcode', 'easy-lightbox-wp' ) }
+					copiedLabel={ __( 'Copied', 'easy-lightbox-wp' ) }
+				/>
 			) }
 		</div>
 	);

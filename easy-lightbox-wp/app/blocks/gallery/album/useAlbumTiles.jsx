@@ -26,74 +26,19 @@ import { __, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import { entryProblem, galleryIdOf, ownTitle, patchEntry, problemLabel, shownTitle } from './entries';
 import { takeReturn } from './navigate';
+import TitleField from './TitleField';
 
 /** One snackbar for every rename, so a second replaces the first. */
 const NOTICE_ID = 'sp-shaped-album-tile-title';
 
 /**
- * The cover's title, typed in place. Enter or leaving the field keeps what was typed;
- * Escape keeps the title as it was.
+ * Where Enter and Escape in a cover's title field hand the keyboard back: the cover,
+ * focusable again once the field is gone.
  *
- * @param {Object}   props
- * @param {string}   props.initial     Title shown now.
- * @param {string}   props.placeholder The gallery's own title.
- * @param {Function} props.onCommit    `( value ) => void`.
- * @param {Function} props.onCancel    `() => void`.
- * @return {JSX.Element} Field.
+ * @param {HTMLElement} field The title field.
+ * @return {?HTMLElement} The cover.
  */
-function TileTitleInput( { initial, placeholder, onCommit, onCancel } ) {
-	const [ value, setValue ] = useState( initial );
-	const ref = useRef( null );
-	// Enter commits, then the field unmounts and blurs; the blur must not commit again.
-	const done = useRef( false );
-
-	useEffect( () => {
-		ref.current?.focus();
-		ref.current?.select();
-	}, [] );
-
-	const finish = ( keep, refocus ) => {
-		if ( done.current ) {
-			return;
-		}
-		done.current = true;
-		// Enter and Escape hand the keyboard back to the cover, focusable again once
-		// the field is gone; a blur has already sent focus where the user wanted it.
-		const tile = refocus ? ref.current?.closest( '.sp-shaped-gallery__item' ) : null;
-		if ( keep ) {
-			onCommit( value );
-		} else {
-			onCancel();
-		}
-		if ( tile ) {
-			tile.ownerDocument.defaultView.requestAnimationFrame( () => tile.focus() );
-		}
-	};
-
-	return (
-		<input
-			ref={ ref }
-			className="sp-shaped-album-tile__title"
-			value={ value }
-			placeholder={ placeholder }
-			aria-label={ __( 'Title in this album', 'easy-lightbox-wp' ) }
-			autoComplete="off"
-			onChange={ ( event ) => setValue( event.target.value ) }
-			onBlur={ () => finish( true, false ) }
-			onKeyDown={ ( event ) => {
-				if ( 'Enter' === event.key ) {
-					event.preventDefault();
-					finish( true, true );
-				} else if ( 'Escape' === event.key ) {
-					// Escape belongs to the field here, not to the editor's own Escape.
-					event.preventDefault();
-					event.stopPropagation();
-					finish( false, true );
-				}
-			} }
-		/>
-	);
-}
+const coverOf = ( field ) => field.closest( '.sp-shaped-gallery__item' );
 
 /**
  * @param {Object}   args
@@ -256,17 +201,20 @@ export default function useAlbumTiles( { entries, rows, save, isSelected } ) {
 					onPointerDown: () => {
 						pickable.current = selectedNow.current;
 					},
-					onClick: () => {
+					onClick: ( event ) => {
 						const ok = pickable.current;
 						pickable.current = true;
-						if ( ok && ! on ) {
-							select( id );
-						}
-					},
-					onDoubleClick: ( event ) => {
+						// The title is text, and one click goes into text, as it does
+						// into a nested block's paragraph: renamed in place from any
+						// level (Pro's rule). It used to take a double-click, which read
+						// as a click that did nothing on a title drawn with a text
+						// cursor. The one-level-at-a-time rule stays for the rest of the
+						// cover, which is what leaves the album itself a target.
 						if ( event.target.closest( '.sp-shaped-gallery__title' ) ) {
 							select( id );
 							setRenaming( true );
+						} else if ( ok && ! on ) {
+							select( id );
 						}
 					},
 					onKeyDown: ( event ) => {
@@ -283,11 +231,12 @@ export default function useAlbumTiles( { entries, rows, save, isSelected } ) {
 					},
 				},
 			title: editing ? (
-				<TileTitleInput
+				<TitleField
 					initial={ shownTitle( entry, row ) }
 					placeholder={ shownTitle( {}, row ) }
 					onCommit={ rename }
 					onCancel={ () => setRenaming( false ) }
+					returnTo={ coverOf }
 				/>
 			) : null,
 			// No "Custom cover" badge in this build: covers are always the gallery's

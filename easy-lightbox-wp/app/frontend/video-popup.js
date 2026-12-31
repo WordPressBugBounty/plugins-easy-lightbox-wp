@@ -56,10 +56,13 @@ let session = null;
 /**
  * A label, translated when the payload carries it.
  *
+ * Exported for `media.js`, whose Inline player names its iframe with this same
+ * `dialog` label: one string, one fallback, whichever mode plays the video.
+ *
  * @param {string} key Label key.
  * @return {string} Label.
  */
-function label( key ) {
+export function label( key ) {
 	return window.shaped_gallery_frontend?.i18n?.videoPopup?.[ key ] || LABELS[ key ];
 }
 

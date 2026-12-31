@@ -13,6 +13,11 @@
  * A switch is drawn as one window changing screens, not one closing and another
  * opening ({@see AlbumSwitchContext}).
  *
+ * On the page an album was made on the caller passes `rename`, and Edit Album shows
+ * the name as a field. A rename is held with the other edits — carried to Add
+ * Galleries and back (`pendingName`, which Add Galleries' heading follows) — and
+ * written only when either window commits, after the galleries.
+ *
  * Closing hands focus back to what opened the window (core's Modal does that). When
  * that control is gone — the empty album's Add Galleries button, replaced by covers
  * once galleries are added — focus goes to the album block instead of the page body.
@@ -63,15 +68,18 @@ function announceReplaced( count ) {
  * @param {Object}   args.rows         Gallery id => REST row.
  * @param {Function} args.save         `( entries ) => Promise|void`.
  * @param {string}   [args.albumTitle] Album name, for headings.
+ * @param {Function} [args.rename]     `( name )` — rename the album; omitted where it is not renamed here.
  * @param {Object}   [args.attributes] The album block's attributes, for Album Details.
  * @param {Object}   [args.blockRef]   Ref to the album block's element: focus lands there on close
  *                                     when what opened the window is gone.
  * @return {{openAdd: Function, openEdit: Function, openReplace: Function, modals: JSX.Element}} Openers and the open window.
  */
-export default function useAlbumModals( { entries, rows, save, albumTitle = '', attributes = {}, blockRef } ) {
+export default function useAlbumModals( { entries, rows, save, albumTitle = '', rename = null, attributes = {}, blockRef } ) {
 	const [ open, setOpen ] = useState( null );
 	// Edits made in Edit Album before switching to Add Galleries, so adding keeps them.
 	const [ pending, setPending ] = useState( null );
+	// A rename made there, likewise (null: the name is unchanged).
+	const [ pendingName, setPendingName ] = useState( null );
 	// The sample gallery ids the open Replace window replaces.
 	const [ samples, setSamples ] = useState( [] );
 	// Whether the open window came from the other one rather than from the block.
@@ -92,6 +100,7 @@ export default function useAlbumModals( { entries, rows, save, albumTitle = '', 
 	const close = () => {
 		setOpen( null );
 		setPending( null );
+		setPendingName( null );
 		setSamples( [] );
 		setSwitched( false );
 		// After core's Modal has returned focus on unmount, which it does synchronously.
@@ -109,6 +118,14 @@ export default function useAlbumModals( { entries, rows, save, albumTitle = '', 
 	// the capability map draws (a Pro album's Metro is Grid here).
 	// What Replace leaves of the album: Album Details shows it as it will be.
 	const kept = base.filter( ( entry ) => ! samples.includes( entry.id ) );
+	// Galleries first, then the name: each commit is one save plus, when renamed, one
+	// title edit, both landing before the window closes.
+	const commit = ( list, name ) =>
+		Promise.resolve( save( list ) ).then( () => {
+			if ( rename && null !== name ) {
+				rename( name );
+			}
+		} );
 	const album = {
 		albumTitle,
 		albumLayout: clampAttributes( attributes ).layout || 'grid',
@@ -120,12 +137,13 @@ export default function useAlbumModals( { entries, rows, save, albumTitle = '', 
 			{ 'add' === open && (
 				<AddGalleriesModal
 					{ ...album }
+					albumTitle={ pendingName ?? albumTitle }
 					inAlbum={ base.map( ( entry ) => entry.id ) }
 					albumCovers={ base.map( ( entry ) => coverUrl( entry, rows?.[ entry.id ], 'url' ) ) }
 					onClose={ close }
 					onEditAlbum={ () => show( 'edit', true ) }
-					carried={ null !== pending && ! sameEntries( pending, entries ) }
-					onAdd={ ( ids ) => Promise.resolve( save( appendGalleries( base, ids ) ) ).then( close ) }
+					carried={ ( null !== pending && ! sameEntries( pending, entries ) ) || null !== pendingName }
+					onAdd={ ( ids ) => commit( appendGalleries( base, ids ), pendingName ).then( close ) }
 				/>
 			) }
 			{ 'replace' === open && (
@@ -150,14 +168,17 @@ export default function useAlbumModals( { entries, rows, save, albumTitle = '', 
 					entries={ base }
 					saved={ entries }
 					rows={ rows }
+					renamable={ !! rename }
+					carriedName={ pendingName }
 					onClose={ close }
-					onSave={ ( list ) => Promise.resolve( save( list ) ).then( close ) }
-					onAddGalleries={ ( list ) => {
+					onSave={ ( list, name ) => commit( list, name ).then( close ) }
+					onAddGalleries={ ( list, name ) => {
 						setPending( list );
+						setPendingName( name );
 						show( 'add', true );
 					} }
-					onEditGallery={ ( id, editUrl, list ) =>
-						Promise.resolve( save( list ) ).then( () => {
+					onEditGallery={ ( id, editUrl, list, name ) =>
+						commit( list, name ).then( () => {
 							close();
 							openSaved( id, editUrl );
 						} )

@@ -401,6 +401,40 @@ $sp-shaped-gallery-pro-crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 		}
 	}
 
+	/* A bullet with a picture (`{ label, preview }`): still a bullet, its label
+	 * only gaining a dotted underline — the quiet cue that pointing at it shows
+	 * something. The underline turns solid brand while its picture is out. */
+	.sp-shaped-gallery-pro-notice__peek {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		text-decoration: underline dotted rgba($sp-shaped-gallery-brand-strong, 0.6);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+		cursor: pointer;
+
+		&:hover,
+		&[data-open] {
+			color: $sp-shaped-gallery-brand-strong;
+			text-decoration-style: solid;
+			text-decoration-color: $sp-shaped-gallery-brand-strong;
+		}
+
+		&:focus {
+			box-shadow: none;
+		}
+
+		&:focus-visible {
+			border-radius: 2px;
+			outline: 2px solid $sp-shaped-gallery-brand-strong;
+			outline-offset: 2px;
+		}
+	}
+
 	/* Text only: no fill, border or icon, so a note at the foot of a working panel
 	 * reads as information rather than as a second call to action. The offer pill
 	 * (`__offer`) is the one exception, and it carries a price, not chrome. A flex
@@ -488,6 +522,17 @@ $sp-shaped-gallery-pro-crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 	.sp-shaped-gallery-pro-notice__subtitle {
 		margin: 0;
 		color: $sp-shaped-gallery-pro-muted;
+	}
+
+	/* A lock's picture (`preview`): full-bleed across the card's top, so the card
+	 * reads picture, then words, then the one action. The negative margins undo the
+	 * card's padding; the gap below it is the grid's, doubled. */
+	.sp-shaped-gallery-pro-notice__preview {
+		margin: -14px -16px 6px;
+		overflow: hidden;
+		border-radius: inherit;
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
 	}
 
 	.sp-shaped-gallery-pro-notice__actions {
@@ -595,6 +640,21 @@ $sp-shaped-gallery-pro-crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
  * it. The card inside draws no ring of its own, so the edge is never doubled. */
 .sp-shaped-gallery-pro-lock__popover .components-popover__content {
 	width: 280px;
+	max-width: calc(100vw - 32px);
+	padding: 0;
+	overflow: hidden;
+	border-radius: 8px;
+	box-shadow:
+		0 0 0 1px $sp-shaped-gallery-brand-22,
+		0 4px 10px -4px rgba(15, 23, 42, 0.1),
+		0 14px 32px -10px rgba(15, 23, 42, 0.2);
+}
+
+/* A bullet's picture (`ProNotice` `{ label, preview }`): the picture alone, in
+ * the lock cards' frame — the same hairline, corners and lift — so the two read
+ * as one family. */
+.sp-shaped-gallery-pro-peek__popover .components-popover__content {
+	width: 256px;
 	max-width: calc(100vw - 32px);
 	padding: 0;
 	overflow: hidden;
@@ -730,4 +790,65 @@ $sp-shaped-gallery-pro-crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 	vertical-align: middle;
 	background-color: $sp-shaped-gallery-pro;
 	mask: $sp-shaped-gallery-pro-crown center / 12px no-repeat;
+}
+
+/* A Pro switch, locked (`ProToggle`) — drawn as one more row of the switches around
+ * it, not as a box: label on the left with the PRO pill straight after it, the
+ * switch, off, at the right edge. No outline and no fill, so a panel reads as
+ * switches of which one is Pro, rather than switches and a callout. Label and
+ * switch alike are the kit's disabled grey, and stay grey under the pointer — a
+ * switch that turned blue would look as if it had come on; the card is the
+ * hover's answer. */
+.sp-shaped-gallery-pro-toggle {
+	margin: 0 0 16px;
+}
+
+.sp-shaped-gallery-pro-toggle__row.sp-shaped-gallery-pro-lock {
+	width: 100%;
+	min-height: 25px;
+	padding: 0;
+	border: 0;
+	background: none;
+	line-height: 20px;
+
+	&:hover,
+	&[aria-expanded="true"] {
+		border: 0;
+		background: none;
+	}
+
+	&:focus-visible {
+		outline-offset: 3px;
+	}
+}
+
+.sp-shaped-gallery-pro-toggle__label {
+	color: $sp-shaped-gallery-pro-disabled;
+	white-space: nowrap;
+}
+
+/* Core's FormToggle, off, measured — a 32 × 16 track and a 12px knob 2px in, so it
+ * lines up with the real switches beside it — drawn in the disabled grey. */
+.sp-shaped-gallery-pro-toggle__switch {
+	position: relative;
+	flex: none;
+	order: 3;
+	box-sizing: border-box;
+	width: 32px;
+	height: 16px;
+	margin-left: auto;
+	border: 1px solid $sp-shaped-gallery-pro-disabled;
+	border-radius: 8px;
+	background: #fff;
+
+	&::after {
+		content: "";
+		position: absolute;
+		top: 1px;
+		left: 1px;
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		background: $sp-shaped-gallery-pro-disabled;
+	}
 }

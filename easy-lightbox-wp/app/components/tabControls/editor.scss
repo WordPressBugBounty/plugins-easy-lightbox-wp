@@ -24,8 +24,15 @@ $sp-shaped-gallery-accent: $sp-shaped-gallery-brand;
 			box-shadow: none;
 		}
 
-		&:hover {
-			color: $sp-shaped-gallery-accent;
+		/*
+		 * Core fills a tab's ::before grey while it is hovered, pressed or keyboard-focused.
+		 * The bar marks the picked tab by its accent alone, so the fill is cleared; the
+		 * ::before keeps core's focus outline, which is what shows keyboard focus. Core's
+		 * hover rule weighs (0,5,0); the two extra classes here outrank it without
+		 * !important. (ShapedGallery Pro's rule.)
+		 */
+		&.components-tab-panel__tabs-item.components-button:is(:hover, :active, :focus-visible)::before {
+			background-color: transparent;
 		}
 
 		&.is-active {

@@ -10,6 +10,10 @@
  *
  * Inspector-only by construction, so its card always names the current offer
  * (`showOffer`), like the closing notes in the working panels.
+ *
+ * A panel may draw some of Pro's controls above the card (`children`), each a lock
+ * from the kit — Image Filter & Search shows its two switches this way, each
+ * opening on a picture of the feature at work — and list the rest in the card.
  */
 import { __ } from '@wordpress/i18n';
 import ChildPanelBody from '../childPanelBody';
@@ -21,11 +25,13 @@ import './editor.scss';
  * @param {string}        props.title      Panel title (the Pro panel's own name).
  * @param {string}        [props.subtitle] Card lead-in.
  * @param {Array<string>} props.features   What the panel does in Pro.
+ * @param {Node}          [props.children] Locked controls drawn above the card.
  * @return {JSX.Element} Panel.
  */
-export default function ProPanel( { title, subtitle = '', features } ) {
+export default function ProPanel( { title, subtitle = '', features, children = null } ) {
 	return (
 		<ChildPanelBody title={ title } className="sp-shaped-gallery-panel-pro">
+			{ children }
 			<ProNotice
 				title={ __( 'Unlock Pro Features!', 'easy-lightbox-wp' ) }
 				subtitle={ subtitle }

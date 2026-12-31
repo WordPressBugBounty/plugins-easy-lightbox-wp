@@ -901,6 +901,10 @@ final class GalleryPassword {
 	 *   edit every other post holding the id. A gallery already on a page, public
 	 *   or locked, therefore can't be claimed by a block that copies its id; an id
 	 *   no other post holds is free.
+	 * - **A block widget holding the id**: a user who can edit widgets. Such a gallery
+	 *   is no post's, so it never gets an owner and the post scan cannot see it; its
+	 *   password stays inline, which a verifier row overrides ({@see credentials()}),
+	 *   so a draft copying its id — printed in the form — took the password over.
 	 *
 	 * A new post (no id yet) is never recorded as an owner; its next save is. It is
 	 * still checked against every holder: with no owner on record its id (0) equals
@@ -926,6 +930,10 @@ final class GalleryPassword {
 				if ( $holder !== $post_id && ! current_user_can( 'edit_post', $holder ) ) {
 					return false;
 				}
+			}
+
+			if ( self::in_block_widget( $unique ) && ! current_user_can( 'edit_theme_options' ) ) {
+				return false;
 			}
 		}
 
@@ -961,6 +969,36 @@ final class GalleryPassword {
 		}
 
 		return $holders;
+	}
+
+	/**
+	 * Whether a block widget holds a gallery block with this id, at any depth.
+	 *
+	 * Block widgets live in the `widget_block` option, one instance per widget with
+	 * its markup under `content`, which is where the post scan of {@see holders()}
+	 * cannot look. Parsed like a post, so a widget merely mentioning the id holds
+	 * nothing.
+	 *
+	 * @since 1.2.7
+	 *
+	 * @param string $unique Gallery `uniqueId`, already class-sanitized.
+	 * @return bool
+	 */
+	private static function in_block_widget( string $unique ): bool {
+		$widgets = get_option( 'widget_block' );
+
+		if ( ! is_array( $widgets ) ) {
+			return false;
+		}
+
+		foreach ( $widgets as $widget ) {
+			$content = is_array( $widget ) ? ( $widget['content'] ?? '' ) : '';
+			if ( is_string( $content ) && str_contains( $content, '"' . $unique . '"' ) && in_array( $unique, GalleryMeta::unique_ids( $content ), true ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

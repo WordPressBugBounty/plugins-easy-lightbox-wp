@@ -17,7 +17,7 @@
  */
 
 import { isEmbedProvider, embedUrl } from './embeds';
-import { openVideoPopup } from './video-popup';
+import { label as videoLabel, openVideoPopup } from './video-popup';
 
 /**
  * Media elements inside a figure that the preloader waits on.
@@ -107,7 +107,9 @@ function buildPlayer( doc, src, provider, poster, autoplay = true ) {
 		const frame = doc.createElement( 'iframe' );
 		frame.className = 'sp-shaped-gallery__img';
 		frame.src = url;
-		frame.title = 'Video player';
+		// The popup's own translated "Video player" (nothing under app/frontend/
+		// imports @wordpress/i18n; strings ride the localized payload).
+		frame.title = videoLabel( 'dialog' );
 		frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
 		frame.allowFullscreen = true;
 		frame.setAttribute( 'frameborder', '0' );

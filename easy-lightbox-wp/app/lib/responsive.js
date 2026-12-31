@@ -19,10 +19,27 @@ export const BREAKPOINTS = { tablet: 1024, mobile: 600 };
 /**
  * Active responsive breakpoint for a viewport width.
  *
- * @param {number} width Viewport width in px; defaults to the current window.
+ * Without a width it asks the window the stylesheet's own media queries (Pro's
+ * fix). It used to read `innerWidth`, which on a phone is the LAYOUT viewport:
+ * anything wider than the screen stretches it — a 390px phone reported 663px —
+ * while `max-width` media queries still match the device width. The runtime then
+ * measured a phone board with the tablet's column count that the stylesheet was
+ * not drawing.
+ *
+ * @param {number} [width] Viewport width in px; defaults to the current window.
  * @return {('desktop'|'tablet'|'mobile')} Device key.
  */
-export function deviceKey( width = typeof window !== 'undefined' ? window.innerWidth : 0 ) {
+export function deviceKey( width ) {
+	if ( undefined === width ) {
+		const view = typeof window !== 'undefined' ? window : null;
+		if ( view?.matchMedia ) {
+			if ( view.matchMedia( `(max-width: ${ BREAKPOINTS.mobile }px)` ).matches ) {
+				return 'mobile';
+			}
+			return view.matchMedia( `(max-width: ${ BREAKPOINTS.tablet }px)` ).matches ? 'tablet' : 'desktop';
+		}
+		width = view ? view.innerWidth : 0;
+	}
 	if ( width <= BREAKPOINTS.mobile ) {
 		return 'mobile';
 	}

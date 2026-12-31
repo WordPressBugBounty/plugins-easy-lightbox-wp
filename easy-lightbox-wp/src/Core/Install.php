@@ -399,6 +399,15 @@ final class Install {
 	 * migrated site misread as new loses the lightbox its visitors can see, while a
 	 * new site misread as migrated gets a compatibility layer it will never trigger.
 	 *
+	 * **The one case neither test sees, accepted:** Easy Lightbox 1.1.3 or older,
+	 * DEACTIVATED when the update arrived, then switched back on. It left no record
+	 * (test 1), and its activation runs the hook (test 2 needs the plugin already
+	 * active), so it reads as new and the compatibility layer stays off. Nothing on
+	 * the site can tell it apart from a first install — guessing "migrated" for every
+	 * activation would put the viewer on every page of every new site (§25). Such a
+	 * site turns the layer on with its documented filter,
+	 * `shaped_gallery_easy_lightbox_compat`.
+	 *
 	 * @param bool $from_activation Whether the activation hook is what called us.
 	 * @return string One of the `ORIGIN_*` constants.
 	 */

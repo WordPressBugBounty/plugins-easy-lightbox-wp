@@ -180,11 +180,20 @@ export default function ReferenceEdit( { attributes, setAttributes, clientId, is
 
 	const save = useCallback( ( next ) => writeSaved( { items: cleanEntries( next ) } ), [ writeSaved ] );
 	const blockRef = useRef( null );
-	const { openAdd, openEdit, openReplace, modals } = useAlbumModals( { entries, rows, save, albumTitle: title, attributes: savedAttributes, blockRef } );
+	// The album's name is its post title, edited like everything else here — from
+	// Edit Album's Album Details, and only where this page edits the album.
+	const rename = useCallback( ( next ) => ( viaPage ? editAlbum( { title: next } ) : edit( { title: next } ) ), [ viaPage, editAlbum, edit ] );
+	const { openAdd, openEdit, openReplace, modals } = useAlbumModals( {
+		entries,
+		rows,
+		save,
+		albumTitle: title,
+		rename: editable ? rename : null,
+		attributes: savedAttributes,
+		blockRef,
+	} );
 	const samples = useMemo( () => demoSamples( albumRow, entries, rows ), [ albumRow, entries, rows ] );
 	const tiles = useAlbumTiles( { entries, rows, save, isSelected } );
-	// The album's name is its post title, edited like everything else here.
-	const rename = useCallback( ( next ) => ( viaPage ? editAlbum( { title: next } ) : edit( { title: next } ) ), [ viaPage, editAlbum, edit ] );
 	// The Change Layout panel the toolbar and the sidebar's link both open; with a
 	// cover selected, the link gives the toolbar back to the album first.
 	const layoutPopover = useLayoutPopover( { reveal: tiles.entry ? tiles.clear : null } );
@@ -399,7 +408,6 @@ export default function ReferenceEdit( { attributes, setAttributes, clientId, is
 					setAttributes={ writeSaved }
 					info={ info }
 					layoutPopover={ layoutPopover }
-					albumName={ { value: title, onChange: rename } }
 				/>
 			) : (
 				<InspectorControls>{ info }</InspectorControls>

@@ -34,7 +34,7 @@ export default function MasonryControls( { attributes, setAttributes } ) {
 			min={ 1 }
 			max={ 8 }
 			defaultValue={ { desktop: 4, tablet: 3, mobile: 2 } }
-			helpText={ __( 'Set per device using the device switcher.', 'easy-lightbox-wp' ) }
+			infoText={ __( 'Set per device using the device switcher.', 'easy-lightbox-wp' ) }
 		/>
 	);
 }

@@ -118,6 +118,12 @@ function requestUrl( ctx, galleryId, offset, device, seed = 0 ) {
 /**
  * Fetch one window, aborting whatever was in flight.
  *
+ * The nonce (printed for signed-in visitors only, see BlocksInit) keeps core's
+ * cookie auth on the request; but core rejects a stale one with a 403 even though
+ * the route is a public read — a tab left open past the nonce's life. That 403 is
+ * retried once without the header, so the visitor gets the public window rather
+ * than an error. Any other failure, or a 403 that carried no nonce, is final.
+ *
  * @param {Object} state Runtime state holding the live AbortController.
  * @param {string} url   Request URL.
  * @return {Promise<Object>} Parsed response payload.
@@ -127,11 +133,15 @@ async function fetchWindow( state, url ) {
 		state.controller.abort();
 	}
 	state.controller = 'AbortController' in window ? new AbortController() : null;
+	const signal = state.controller ? state.controller.signal : undefined;
 
-	const res = await fetch( url, {
+	let res = await fetch( url, {
 		headers: CFG.nonce ? { 'X-WP-Nonce': CFG.nonce } : {},
-		signal: state.controller ? state.controller.signal : undefined,
+		signal,
 	} );
+	if ( 403 === res.status && CFG.nonce ) {
+		res = await fetch( url, { headers: {}, signal } );
+	}
 	if ( ! res.ok ) {
 		throw new Error( `HTTP ${ res.status }` );
 	}

@@ -1,0 +1,693 @@
+/**
+ * Image Filter & Search previews — `FilterPreview` and `SearchPreview`, drawn at
+ * the top of the Category Filter and Live Image Search locks' upgrade cards.
+ *
+ * Both make their point inside the first second, like the Stacked Covers deck: the
+ * card is often open for a second or two. Six small photos of three kinds (nature,
+ * city, sunset) sit in a 3 × 2 grid on the cards' light picture ground. A pick, or
+ * a typed word, drops the photos that do not match (they shrink and fade where they
+ * stand) and slides the matches up to the front, in order — a reflow, so the
+ * drawing reads as a gallery narrowing, not as photos dimming. The moves are quick
+ * (about 0.3s, eased out) and each state holds for over a second: one 4.8s loop.
+ *
+ * Every photo is placed by `transform` alone — slot n at ((n mod 3) × 54px,
+ * ⌊n / 3⌋ × 40px), a dropped photo shrunk to 0.4 where it stood — so a reflow is
+ * one interpolated property and the grid never changes size. Reduced motion freezes
+ * each drawing at its telling moment: a category picked, a word typed and its
+ * results.
+ */
+
+$sp-fs-accent: #3858e9;
+$sp-fs-ink: #1e1e1e;
+$sp-fs-muted: #757575;
+$sp-fs-line: #c3c8cf;
+$sp-fs-tile-w: 48px;
+$sp-fs-tile-h: 34px;
+$sp-fs-gap: 6px;
+$sp-fs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$sp-fs-loop: 4.8s;
+
+.sp-shaped-gallery-fs-preview {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	align-items: center;
+	justify-content: center;
+	height: 156px;
+	background:
+		radial-gradient(120% 90% at 50% 0%, #fff 0%, rgba(255, 255, 255, 0) 70%),
+		#eef1f5;
+}
+
+.sp-shaped-gallery-fs-preview__grid {
+	position: relative;
+	flex: none;
+	width: 3 * $sp-fs-tile-w + 2 * $sp-fs-gap;
+	height: 2 * $sp-fs-tile-h + $sp-fs-gap;
+}
+
+/* ---- The photos: three kinds, each drawn in two shapes over a gradient sky. ---- */
+.sp-shaped-gallery-fs-preview__tile {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: $sp-fs-tile-w;
+	height: $sp-fs-tile-h;
+	overflow: hidden;
+	border-radius: 4px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+	animation: $sp-fs-loop $sp-fs-ease infinite both;
+
+	&::before,
+	&::after {
+		content: "";
+		position: absolute;
+	}
+
+	/* A sun over a green hill. */
+	&.is-nature {
+		background: linear-gradient(180deg, #e3f4e8 0%, #b6e0c2 100%);
+
+		&::before {
+			top: 6px;
+			right: 8px;
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: #fff6cf;
+		}
+
+		&::after {
+			right: 20%;
+			bottom: -55%;
+			left: -20%;
+			height: 90%;
+			border-radius: 50%;
+			background: #5aa873;
+		}
+	}
+
+	/* A tower over a row of low blocks. */
+	&.is-city {
+		background: linear-gradient(180deg, #e4ebf6 0%, #bfcde4 100%);
+
+		&::before {
+			bottom: 0;
+			left: 14px;
+			width: 9px;
+			height: 24px;
+			border-radius: 1px 1px 0 0;
+			background: #5b739c;
+		}
+
+		&::after {
+			right: 6px;
+			bottom: 0;
+			left: 6px;
+			height: 13px;
+			background: repeating-linear-gradient(90deg, #7d93b8 0 6px, transparent 6px 9px);
+		}
+	}
+
+	/* A low sun over the sea. */
+	&.is-sunset {
+		background: linear-gradient(180deg, #ffd9b0 0%, #f7a08f 100%);
+
+		&::before {
+			bottom: 9px;
+			left: 50%;
+			width: 14px;
+			height: 14px;
+			margin-left: -7px;
+			border-radius: 50%;
+			background: #fff1c9;
+		}
+
+		&::after {
+			right: 0;
+			bottom: 0;
+			left: 0;
+			height: 11px;
+			background: linear-gradient(180deg, #e4777f 0%, #c95f74 100%);
+		}
+	}
+}
+
+/* ---- Category Filter: All, Nature, City over the photos. ----
+ * 0–8% All; Nature tapped, 14–42% its three photos; City tapped, 48–76% its
+ * three; All tapped, 82–100% everything. A tapped pill dips (scale 0.92) as it
+ * fills, so the change reads as a click. */
+.sp-shaped-gallery-fs-preview__pills {
+	display: flex;
+	gap: 6px;
+}
+
+.sp-shaped-gallery-fs-preview__pill {
+	padding: 0 10px;
+	border: 1px solid $sp-fs-line;
+	border-radius: 11px;
+	background: #fff;
+	color: #50575e;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 20px;
+	white-space: nowrap;
+	animation: $sp-fs-loop $sp-fs-ease infinite both;
+
+	&:nth-child(1) {
+		animation-name: sp-shaped-gallery-filter-preview-pill-1;
+	}
+
+	&:nth-child(2) {
+		animation-name: sp-shaped-gallery-filter-preview-pill-2;
+	}
+
+	&:nth-child(3) {
+		animation-name: sp-shaped-gallery-filter-preview-pill-3;
+	}
+}
+
+@keyframes sp-shaped-gallery-filter-preview-pill-1 {
+
+	0%,
+	8%,
+	82%,
+	100% {
+		transform: scale(1);
+		border-color: $sp-fs-accent;
+		background: $sp-fs-accent;
+		color: #fff;
+	}
+
+	14%,
+	76% {
+		transform: scale(1);
+		border-color: $sp-fs-line;
+		background: #fff;
+		color: #50575e;
+	}
+
+	79% {
+		transform: scale(0.92);
+	}
+}
+
+@keyframes sp-shaped-gallery-filter-preview-pill-2 {
+
+	0%,
+	8%,
+	48%,
+	100% {
+		transform: scale(1);
+		border-color: $sp-fs-line;
+		background: #fff;
+		color: #50575e;
+	}
+
+	11% {
+		transform: scale(0.92);
+	}
+
+	14%,
+	42% {
+		transform: scale(1);
+		border-color: $sp-fs-accent;
+		background: $sp-fs-accent;
+		color: #fff;
+	}
+}
+
+@keyframes sp-shaped-gallery-filter-preview-pill-3 {
+
+	0%,
+	42%,
+	82%,
+	100% {
+		transform: scale(1);
+		border-color: $sp-fs-line;
+		background: #fff;
+		color: #50575e;
+	}
+
+	45% {
+		transform: scale(0.92);
+	}
+
+	48%,
+	76% {
+		transform: scale(1);
+		border-color: $sp-fs-accent;
+		background: $sp-fs-accent;
+		color: #fff;
+	}
+}
+
+/* Each photo: its slot unfiltered, then under Nature, then under City (false:
+ * filtered out). Natures and cities alternate, so every pick reflows. */
+.sp-shaped-gallery-fs-preview.is-filter .sp-shaped-gallery-fs-preview__tile:nth-child(1) {
+	animation-name: sp-shaped-gallery-filter-preview-tile-1;
+}
+
+@keyframes sp-shaped-gallery-filter-preview-tile-1 {
+
+	0%,
+	8%,
+	82%,
+	100% {
+		opacity: 1;
+		transform: translate(0, 0);
+	}
+
+	14%,
+	42% {
+		opacity: 1;
+		transform: translate(0, 0);
+	}
+
+	48%,
+	76% {
+		opacity: 0;
+		transform: translate(0, 0) scale(0.4);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-filter .sp-shaped-gallery-fs-preview__tile:nth-child(2) {
+	animation-name: sp-shaped-gallery-filter-preview-tile-2;
+}
+
+@keyframes sp-shaped-gallery-filter-preview-tile-2 {
+
+	0%,
+	8%,
+	82%,
+	100% {
+		opacity: 1;
+		transform: translate(54px, 0);
+	}
+
+	14%,
+	42% {
+		opacity: 0;
+		transform: translate(54px, 0) scale(0.4);
+	}
+
+	48%,
+	76% {
+		opacity: 1;
+		transform: translate(0, 0);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-filter .sp-shaped-gallery-fs-preview__tile:nth-child(3) {
+	animation-name: sp-shaped-gallery-filter-preview-tile-3;
+}
+
+@keyframes sp-shaped-gallery-filter-preview-tile-3 {
+
+	0%,
+	8%,
+	82%,
+	100% {
+		opacity: 1;
+		transform: translate(108px, 0);
+	}
+
+	14%,
+	42% {
+		opacity: 1;
+		transform: translate(54px, 0);
+	}
+
+	48%,
+	76% {
+		opacity: 0;
+		transform: translate(108px, 0) scale(0.4);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-filter .sp-shaped-gallery-fs-preview__tile:nth-child(4) {
+	animation-name: sp-shaped-gallery-filter-preview-tile-4;
+}
+
+@keyframes sp-shaped-gallery-filter-preview-tile-4 {
+
+	0%,
+	8%,
+	82%,
+	100% {
+		opacity: 1;
+		transform: translate(0, 40px);
+	}
+
+	14%,
+	42% {
+		opacity: 0;
+		transform: translate(0, 40px) scale(0.4);
+	}
+
+	48%,
+	76% {
+		opacity: 1;
+		transform: translate(54px, 0);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-filter .sp-shaped-gallery-fs-preview__tile:nth-child(5) {
+	animation-name: sp-shaped-gallery-filter-preview-tile-5;
+}
+
+@keyframes sp-shaped-gallery-filter-preview-tile-5 {
+
+	0%,
+	8%,
+	82%,
+	100% {
+		opacity: 1;
+		transform: translate(54px, 40px);
+	}
+
+	14%,
+	42% {
+		opacity: 1;
+		transform: translate(108px, 0);
+	}
+
+	48%,
+	76% {
+		opacity: 0;
+		transform: translate(54px, 40px) scale(0.4);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-filter .sp-shaped-gallery-fs-preview__tile:nth-child(6) {
+	animation-name: sp-shaped-gallery-filter-preview-tile-6;
+}
+
+@keyframes sp-shaped-gallery-filter-preview-tile-6 {
+
+	0%,
+	8%,
+	82%,
+	100% {
+		opacity: 1;
+		transform: translate(108px, 40px);
+	}
+
+	14%,
+	42% {
+		opacity: 0;
+		transform: translate(108px, 40px) scale(0.4);
+	}
+
+	48%,
+	76% {
+		opacity: 1;
+		transform: translate(108px, 0);
+	}
+}
+
+/* ---- Live Image Search: a field over the photos. ----
+ * 0–8% the placeholder; 8–30% the word typed, a letter a step; from 20%, while it
+ * is still being typed, the photos that do not match drop away and by 32% the two
+ * sunsets lead; held to 84%, the word is cleared by 88% and every photo is back by
+ * 92%. */
+.sp-shaped-gallery-fs-preview__field {
+	display: flex;
+	flex: none;
+	gap: 6px;
+	align-items: center;
+	box-sizing: border-box;
+	width: 3 * $sp-fs-tile-w + 2 * $sp-fs-gap;
+	height: 26px;
+	padding: 0 8px;
+	border: 1px solid $sp-fs-line;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+/* A magnifier: a ring and its handle, in the placeholder's grey. */
+.sp-shaped-gallery-fs-preview__glass {
+	position: relative;
+	flex: none;
+	box-sizing: border-box;
+	width: 9px;
+	height: 9px;
+	border: 1.5px solid $sp-fs-muted;
+	border-radius: 50%;
+
+	&::after {
+		content: "";
+		position: absolute;
+		right: -4px;
+		bottom: -2px;
+		width: 4px;
+		height: 1.5px;
+		background: $sp-fs-muted;
+		transform: rotate(45deg);
+	}
+}
+
+/* The placeholder and the typed word share one cell, as in a real field. */
+.sp-shaped-gallery-fs-preview__entry {
+	display: grid;
+	min-width: 0;
+	font-size: 11px;
+	line-height: 16px;
+
+	> * {
+		grid-area: 1 / 1;
+	}
+}
+
+.sp-shaped-gallery-fs-preview__placeholder {
+	color: $sp-fs-muted;
+	white-space: nowrap;
+	animation: sp-shaped-gallery-search-preview-placeholder $sp-fs-loop step-end infinite both;
+}
+
+/* Sized by the word, so the caret's 0–100% runs from its first letter to past its
+ * last; both step once a letter (`--sp-fs-letters`, set from the word). */
+.sp-shaped-gallery-fs-preview__text {
+	--sp-fs-letters: 6;
+	position: relative;
+	justify-self: start;
+	color: $sp-fs-ink;
+}
+
+.sp-shaped-gallery-fs-preview__query {
+	display: block;
+	white-space: nowrap;
+	clip-path: inset(0 100% 0 0);
+	animation: sp-shaped-gallery-search-preview-type $sp-fs-loop steps(var(--sp-fs-letters), end) infinite both;
+}
+
+.sp-shaped-gallery-fs-preview__caret {
+	position: absolute;
+	top: 2px;
+	bottom: 2px;
+	left: 0;
+	width: 1px;
+	background: $sp-fs-accent;
+	animation:
+		sp-shaped-gallery-search-preview-caret $sp-fs-loop steps(var(--sp-fs-letters), end) infinite both,
+		sp-shaped-gallery-search-preview-blink 0.8s step-end infinite;
+}
+
+@keyframes sp-shaped-gallery-search-preview-placeholder {
+
+	0%,
+	88% {
+		opacity: 1;
+	}
+
+	8% {
+		opacity: 0;
+	}
+}
+
+@keyframes sp-shaped-gallery-search-preview-type {
+
+	0%,
+	8%,
+	88%,
+	100% {
+		clip-path: inset(0 100% 0 0);
+	}
+
+	30%,
+	84% {
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+@keyframes sp-shaped-gallery-search-preview-caret {
+
+	0%,
+	8%,
+	88%,
+	100% {
+		left: 0;
+	}
+
+	30%,
+	84% {
+		left: 100%;
+	}
+}
+
+@keyframes sp-shaped-gallery-search-preview-blink {
+
+	0% {
+		opacity: 1;
+	}
+
+	50% {
+		opacity: 0;
+	}
+}
+
+/* Each photo: its slot unfiltered, then its slot in the results (false: not a
+ * match). The two sunsets start apart, so finding them reads as a reflow. */
+.sp-shaped-gallery-fs-preview.is-search .sp-shaped-gallery-fs-preview__tile:nth-child(1) {
+	animation-name: sp-shaped-gallery-search-preview-tile-1;
+}
+
+@keyframes sp-shaped-gallery-search-preview-tile-1 {
+
+	0%,
+	20%,
+	92%,
+	100% {
+		opacity: 1;
+		transform: translate(0, 0);
+	}
+
+	32%,
+	84% {
+		opacity: 0;
+		transform: translate(0, 0) scale(0.4);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-search .sp-shaped-gallery-fs-preview__tile:nth-child(2) {
+	animation-name: sp-shaped-gallery-search-preview-tile-2;
+}
+
+@keyframes sp-shaped-gallery-search-preview-tile-2 {
+
+	0%,
+	20%,
+	92%,
+	100% {
+		opacity: 1;
+		transform: translate(54px, 0);
+	}
+
+	32%,
+	84% {
+		opacity: 1;
+		transform: translate(0, 0);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-search .sp-shaped-gallery-fs-preview__tile:nth-child(3) {
+	animation-name: sp-shaped-gallery-search-preview-tile-3;
+}
+
+@keyframes sp-shaped-gallery-search-preview-tile-3 {
+
+	0%,
+	20%,
+	92%,
+	100% {
+		opacity: 1;
+		transform: translate(108px, 0);
+	}
+
+	32%,
+	84% {
+		opacity: 0;
+		transform: translate(108px, 0) scale(0.4);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-search .sp-shaped-gallery-fs-preview__tile:nth-child(4) {
+	animation-name: sp-shaped-gallery-search-preview-tile-4;
+}
+
+@keyframes sp-shaped-gallery-search-preview-tile-4 {
+
+	0%,
+	20%,
+	92%,
+	100% {
+		opacity: 1;
+		transform: translate(0, 40px);
+	}
+
+	32%,
+	84% {
+		opacity: 0;
+		transform: translate(0, 40px) scale(0.4);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-search .sp-shaped-gallery-fs-preview__tile:nth-child(5) {
+	animation-name: sp-shaped-gallery-search-preview-tile-5;
+}
+
+@keyframes sp-shaped-gallery-search-preview-tile-5 {
+
+	0%,
+	20%,
+	92%,
+	100% {
+		opacity: 1;
+		transform: translate(54px, 40px);
+	}
+
+	32%,
+	84% {
+		opacity: 0;
+		transform: translate(54px, 40px) scale(0.4);
+	}
+}
+
+.sp-shaped-gallery-fs-preview.is-search .sp-shaped-gallery-fs-preview__tile:nth-child(6) {
+	animation-name: sp-shaped-gallery-search-preview-tile-6;
+}
+
+@keyframes sp-shaped-gallery-search-preview-tile-6 {
+
+	0%,
+	20%,
+	92%,
+	100% {
+		opacity: 1;
+		transform: translate(108px, 40px);
+	}
+
+	32%,
+	84% {
+		opacity: 1;
+		transform: translate(54px, 0);
+	}
+}
+
+/* Reduced motion: each drawing held at its telling moment — Nature picked (1.3s
+ * in), the word typed and its two results (2.4s in). */
+@media (prefers-reduced-motion: reduce) {
+
+	.sp-shaped-gallery-fs-preview * {
+		animation-play-state: paused;
+	}
+
+	.sp-shaped-gallery-fs-preview.is-filter * {
+		animation-delay: -1.3s;
+	}
+
+	.sp-shaped-gallery-fs-preview.is-search * {
+		animation-delay: -2.4s;
+	}
+}

@@ -26,12 +26,15 @@
  * (`PatternLibrary::album_style()`), and the block lands as a new Album. On a page
  * that is the album setup — Add Galleries then saves a new album in this style
  * (`AlbumSetup` sends it); in a saved album's own editor it is the album itself.
+ * Its layout is the demo's, so the setup opens on Add Galleries, not on the
+ * layout picker a new Album opens on (`setupLayout.js`).
  */
 import apiFetch from '@wordpress/api-fetch';
 import { createBlock, parse } from '@wordpress/blocks';
 import { dispatch, select } from '@wordpress/data';
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { settleLayout } from '../blocks/gallery/album/setupLayout';
 import { ENDPOINTS } from './constants';
 import { placeBlocks } from './place';
 import { insertedBlocks } from './section';
@@ -155,7 +158,10 @@ export default function useShowcases( active ) {
 					throw new Error( __( 'That album style could not be loaded.', 'easy-lightbox-wp' ) );
 				}
 
-				placeBlocks( [ createBlock( BLOCK, { ...style, provider: ALBUM_PROVIDER, items: [] } ) ] );
+				// The demo's design is the layout chosen: the setup skips its picker.
+				const block = createBlock( BLOCK, { ...style, provider: ALBUM_PROVIDER, items: [] } );
+				settleLayout( block.clientId );
+				placeBlocks( [ block ] );
 
 				patch( { insertingId: 0 } );
 				if ( onSuccess ) {

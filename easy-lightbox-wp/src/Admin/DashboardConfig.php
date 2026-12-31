@@ -68,11 +68,12 @@ class DashboardConfig {
 	 * Crisp website id used when `SHAPED_GALLERY_CRISP_WEBSITE_ID` is not defined.
 	 *
 	 * The ShapedPlugin support workspace — the same id WP Carousel ships in
-	 * `WPCAROUSEL_CRISP_WEBSITE_ID` — so the dashboard opens a real chat out of the
-	 * box instead of linking to the support page. A site that does not want a
-	 * third-party script on this admin screen defines `SHAPED_GALLERY_CRISP_WEBSITE_ID`
-	 * as an empty string in `wp-config.php`: nothing is requested and the support
-	 * bubble goes back to a plain link. See self::live_chat(); self::sanitize_chat_id()
+	 * `WPCAROUSEL_CRISP_WEBSITE_ID` — so the dashboard's support button opens a real
+	 * chat out of the box instead of linking to the support page. Crisp's script is
+	 * requested only when an admin clicks that button (app/admin/live-chat.js), never
+	 * on page load. A site that wants no chat at all defines
+	 * `SHAPED_GALLERY_CRISP_WEBSITE_ID` as an empty string in `wp-config.php`, and the
+	 * button goes back to a plain link. See self::live_chat(); self::sanitize_chat_id()
 	 * re-validates the id either way.
 	 *
 	 * @var string
@@ -406,7 +407,7 @@ class DashboardConfig {
 					array(
 						'key'         => 'liveChatSupport',
 						'title'       => __( 'Live Chat Support', 'easy-lightbox-wp' ),
-						'description' => __( 'Show the live chat support widget on the plugin dashboard. When off, no chat script is loaded.', 'easy-lightbox-wp' ),
+						'description' => __( 'Show a support chat button on the plugin dashboard. The chat is provided by Crisp (crisp.chat) and loads only when you click the button.', 'easy-lightbox-wp' ),
 					),
 				),
 				'resetLabel' => __( 'Reset to Default', 'easy-lightbox-wp' ),
@@ -588,7 +589,8 @@ class DashboardConfig {
 	 * one note — rather than locked rows among the working ones: a drawer of
 	 * switches the user cannot flip is noise around the two they can. Each feature
 	 * is one of Pro's real `Modules\Lightbox` options, so the note promises nothing
-	 * the upgrade does not deliver.
+	 * the upgrade does not deliver, and names the picture of itself at work that
+	 * the note opens beside it ({@see self::pro_feature()}).
 	 *
 	 * Help strings are this file's, not the design's: the design marks WHICH rows
 	 * carry an info affordance without spelling out its text, and an affordance with
@@ -621,16 +623,35 @@ class DashboardConfig {
 					'title'    => __( 'Unlock Pro Features!', 'easy-lightbox-wp' ),
 					'subtitle' => __( 'Get 20+ lightbox options with ShapedGallery Pro, including:', 'easy-lightbox-wp' ),
 					'features' => array(
-						__( 'Light & Dark Themes', 'easy-lightbox-wp' ),
-						__( 'Slider AutoPlay & Loop', 'easy-lightbox-wp' ),
-						__( 'Transition Effects', 'easy-lightbox-wp' ),
-						__( 'Image Title & Caption', 'easy-lightbox-wp' ),
-						__( 'Lightbox Toolbar (zoom, share, download)', 'easy-lightbox-wp' ),
-						__( 'Thumbnail Navigation', 'easy-lightbox-wp' ),
-						__( 'Right Click Protection', 'easy-lightbox-wp' ),
+						self::pro_feature( __( 'Light & Dark Themes', 'easy-lightbox-wp' ), 'theme' ),
+						self::pro_feature( __( 'Slider AutoPlay & Loop', 'easy-lightbox-wp' ), 'autoplay' ),
+						self::pro_feature( __( 'Transition Effects', 'easy-lightbox-wp' ), 'transition' ),
+						self::pro_feature( __( 'Image Title & Caption', 'easy-lightbox-wp' ), 'caption' ),
+						self::pro_feature( __( 'Lightbox Toolbar (zoom, share, download)', 'easy-lightbox-wp' ), 'toolbar' ),
+						self::pro_feature( __( 'Thumbnail Navigation', 'easy-lightbox-wp' ), 'thumbnails' ),
+						self::pro_feature( __( 'Right Click Protection', 'easy-lightbox-wp' ), 'right-click' ),
 					),
 				),
 			),
+		);
+	}
+
+	/**
+	 * One bullet of a Pro note: its copy, and which picture of the option at work
+	 * the note opens beside it.
+	 *
+	 * The picture is drawn in the browser (`LightboxOptions.jsx` maps the key to a
+	 * scene), so the payload carries a key, not markup; a key the script does not
+	 * know leaves the bullet as plain text.
+	 *
+	 * @param string $label   Option name, translated.
+	 * @param string $preview Scene key.
+	 * @return array{label:string,preview:string}
+	 */
+	private static function pro_feature( string $label, string $preview ): array {
+		return array(
+			'label'   => $label,
+			'preview' => $preview,
 		);
 	}
 
@@ -1216,15 +1237,18 @@ class DashboardConfig {
 	/**
 	 * The sibling products the About Us grid cross-sells.
 	 *
-	 * `logo` is the 48px brand mark, a URL on the company's own sites rather than a
-	 * shipped file — the same source the sibling plugins use — so it follows the site
-	 * when a mark is redrawn. Reno Product Category has none: its mark is bundled in
-	 * the About Us screen, because the site publishes it only inside a lockup.
+	 * `logo` is the 48px brand mark, shipped in `assets/img/plugins/` (the PNGs at
+	 * 96px, for 2x screens). It used to be a URL on shapedplugin.com and styble.com,
+	 * so it followed a redrawn mark — and opening About Us sent the admin's IP
+	 * address and admin URL to both sites, which WordPress.org's guidelines rule out
+	 * for images unrelated to a service. A redrawn mark now ships with a release.
+	 * Reno Product Category has none: its mark is bundled in the About Us screen,
+	 * because the site publishes it only inside a lockup.
 	 *
 	 * @return array<int,array<string,string>>
 	 */
 	private static function other_plugins(): array {
-		$logo_base = 'https://shapedplugin.com/wp-content/uploads/';
+		$logo_base = SHAPED_GALLERY_URL . 'assets/img/plugins/';
 
 		return array(
 			array(
@@ -1232,63 +1256,63 @@ class DashboardConfig {
 				'name'        => __( 'WP Carousel', 'easy-lightbox-wp' ),
 				'description' => __( 'The most powerful and user-friendly multi-purpose carousel, slider, & gallery plugin for WordPress.', 'easy-lightbox-wp' ),
 				'url'         => 'https://wpcarousel.io/',
-				'logo'        => $logo_base . '2026/08/wp-carousel.svg',
+				'logo'        => $logo_base . 'wp-carousel.svg',
 			),
 			array(
 				'id'          => 'easy-accordion',
 				'name'        => __( 'Easy Accordion', 'easy-lightbox-wp' ),
 				'description' => __( 'Minimize customer support by offering comprehensive FAQs and increasing conversions.', 'easy-lightbox-wp' ),
 				'url'         => 'https://easyaccordion.io/',
-				'logo'        => $logo_base . 'edd/2026/07/easy-accordion.png',
+				'logo'        => $logo_base . 'easy-accordion.png',
 			),
 			array(
 				'id'          => 'real-testimonials',
 				'name'        => __( 'Real Testimonials', 'easy-lightbox-wp' ),
 				'description' => __( 'Simply collect, manage, and display testimonials on your website and boost conversions.', 'easy-lightbox-wp' ),
 				'url'         => 'https://realtestimonials.io/',
-				'logo'        => $logo_base . 'edd/2026/07/real-testimonials.png',
+				'logo'        => $logo_base . 'real-testimonials.png',
 			),
 			array(
 				'id'          => 'smart-post',
 				'name'        => __( 'Smart Post', 'easy-lightbox-wp' ),
 				'description' => __( 'Filter and display posts (any post types), pages, taxonomy, custom taxonomy, and custom field, in beautiful layouts.', 'easy-lightbox-wp' ),
 				'url'         => 'https://wpsmartpost.com/',
-				'logo'        => $logo_base . 'edd/2026/07/smart-post.png',
+				'logo'        => $logo_base . 'smart-post.png',
 			),
 			array(
 				'id'          => 'smart-team',
 				'name'        => __( 'Smart Team', 'easy-lightbox-wp' ),
 				'description' => __( 'Simply collect, manage, and display your team members on your website.', 'easy-lightbox-wp' ),
 				'url'         => 'https://getwpteam.com/',
-				'logo'        => $logo_base . 'edd/2026/07/wp-team.png',
+				'logo'        => $logo_base . 'smart-team.png',
 			),
 			array(
 				'id'          => 'location-weather',
 				'name'        => __( 'Location Weather', 'easy-lightbox-wp' ),
 				'description' => __( 'Add customizable, real-time weather forecasts with multi-day views and current conditions to your WordPress site.', 'easy-lightbox-wp' ),
 				'url'         => 'https://locationweather.io/',
-				'logo'        => $logo_base . 'edd/2026/07/Location-Weather.png',
+				'logo'        => $logo_base . 'location-weather.png',
 			),
 			array(
 				'id'          => 'smart-tabs',
 				'name'        => __( 'Smart Tabs', 'easy-lightbox-wp' ),
 				'description' => __( 'Best WooCommerce custom product tabs & WordPress tabs builder plugin to create responsive tabs.', 'easy-lightbox-wp' ),
 				'url'         => 'https://wptabs.com/',
-				'logo'        => $logo_base . 'edd/2022/08/wp-tabs.png',
+				'logo'        => $logo_base . 'smart-tabs.png',
 			),
 			array(
 				'id'          => 'woogallery',
 				'name'        => __( 'Reno Product Gallery', 'easy-lightbox-wp' ),
 				'description' => __( 'Product gallery slider and additional variation images gallery for WooCommerce and boost your sales.', 'easy-lightbox-wp' ),
 				'url'         => 'https://renoproductgallery.com/',
-				'logo'        => $logo_base . 'edd/2026/07/gallery-slider-for-woocommerce.png',
+				'logo'        => $logo_base . 'woogallery.png',
 			),
 			array(
 				'id'          => 'woo-product-slider',
 				'name'        => __( 'Reno Product Slider', 'easy-lightbox-wp' ),
 				'description' => __( 'Boost sales by interactive product Slider, Grid, and Table in your WooCommerce website or store.', 'easy-lightbox-wp' ),
 				'url'         => 'https://renoproductslider.com/',
-				'logo'        => $logo_base . 'edd/2022/08/woo-product-slider.png',
+				'logo'        => $logo_base . 'woo-product-slider.png',
 			),
 			array(
 				'id'          => 'woocategory',
@@ -1301,14 +1325,14 @@ class DashboardConfig {
 				'name'        => __( 'Smart Swatch', 'easy-lightbox-wp' ),
 				'description' => __( 'Smart Swatches is a best product variation swatches for WooCommerce to boost your store sales.', 'easy-lightbox-wp' ),
 				'url'         => 'https://shapedplugin.com/smart-swatches-for-woocommerce/',
-				'logo'        => $logo_base . 'edd/2024/07/Smart-Swatch-Icon.png',
+				'logo'        => $logo_base . 'smart-swatches.png',
 			),
 			array(
 				'id'          => 'styble',
 				'name'        => __( 'Styble', 'easy-lightbox-wp' ),
 				'description' => __( 'Enhance web design with fast, modern Gutenberg blocks like accordions, buttons, info boxes, and tabs—no coding needed.', 'easy-lightbox-wp' ),
 				'url'         => 'https://styble.com/',
-				'logo'        => 'https://styble.com/wp-content/uploads/2024/03/styble-favicon.png',
+				'logo'        => $logo_base . 'styble.png',
 			),
 		);
 	}
@@ -1316,10 +1340,13 @@ class DashboardConfig {
 	/**
 	 * Live-chat support.
 	 *
-	 * On by default (self::CRISP_WEBSITE_ID). `SHAPED_GALLERY_CRISP_WEBSITE_ID` in
-	 * `wp-config.php` overrides it, and defining it as an empty string turns chat off:
-	 * no third-party script is requested and the dashboard shows a support bubble that
-	 * links to the support page instead of opening a chat.
+	 * On by default (self::CRISP_WEBSITE_ID), which offers a support button and
+	 * nothing more: Crisp is a third-party service, so its script is requested only
+	 * when an admin clicks that button (app/admin/live-chat.js) — the consent
+	 * WordPress.org's external-services guideline asks for, and what the readme's
+	 * External Services entry discloses. `SHAPED_GALLERY_CRISP_WEBSITE_ID` in
+	 * `wp-config.php` overrides the id, and defining it as an empty string turns chat
+	 * off: the support button links to the support page instead of opening a chat.
 	 *
 	 * Whichever value wins, the id is validated as a UUID before it reaches the
 	 * browser, because Crisp reads it from a `window` global and builds a script URL
@@ -1329,8 +1356,9 @@ class DashboardConfig {
 	 * separate flag rather than a blanked `websiteId` for two reasons. Off means
 	 * NOTHING in the corner — not the fallback link an empty constant gives — so the
 	 * bubble has to tell "the admin hid it" apart from "no id configured". And the id
-	 * stays in the payload so switching the toggle back on can load the chat without a
-	 * page reload; handing the browser a public workspace id requests nothing by itself.
+	 * stays in the payload so switching the toggle back on offers the button again
+	 * without a page reload; handing the browser a public workspace id requests nothing
+	 * by itself.
 	 *
 	 * @return array<string,mixed>
 	 */

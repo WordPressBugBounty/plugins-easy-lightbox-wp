@@ -40,7 +40,9 @@
  * @param {boolean}            [props.allowReset=true]      Allow reset when value differs from default.
  * @param {boolean}            [props.resetIcon=true]       Render the reset icon.
  * @param {boolean}            [props.setCustomReset=false] Reset only the local value (parent commits).
- * @param {string}             [props.helpText]             Help text.
+ * @param {string}             [props.helpText]             Help text, printed under the slider.
+ * @param {string}             [props.infoText]             Help text carried by an info icon
+ *                                                          beside the label instead.
  * @param {string}             [props.className='']         Extra class names.
  * @param {(boolean|string[])} [props.units=false]          Show a unit switcher (true or an explicit unit list).
  * @param {string}             [props.unitLabel]            Static (non-switchable) unit badge for the
@@ -60,6 +62,7 @@ import { RangeControl as WpRangeControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { useDeviceType } from '@shaped-gallery/hooks';
 import { StepsIcon, GapHorizontalIcon, GapVerticalIcon } from '@shaped-gallery/icons';
+import InfoTip from '../infoTip';
 import Responsive from '../responsive';
 import ResetButton from '../resetButton';
 import Units from '../units';
@@ -93,6 +96,7 @@ function SPRangeControl( {
 	resetIcon = true,
 	setCustomReset = false,
 	helpText,
+	infoText,
 	className = '',
 	units = false,
 	unitLabel = '',
@@ -209,7 +213,7 @@ function SPRangeControl( {
 
 	const showReset = resetIcon && changed;
 	const showDevice = responsive && deviceSwitcher;
-	const hasHeader = !! label || showDevice || showReset || hasUnits || showUnitLabel;
+	const hasHeader = !! label || !! infoText || showDevice || showReset || hasUnits || showUnitLabel;
 
 	const isPresetMode = globalSteps && presets;
 	const currentStep = isPresetMode ? stepModeStep : step;
@@ -251,6 +255,7 @@ function SPRangeControl( {
 								{ label }
 							</span>
 						) }
+						<InfoTip text={ infoText } />
 						{ showDevice && <Responsive /> }
 					</div>
 					<div className="sp-shaped-gallery-control-head__right">

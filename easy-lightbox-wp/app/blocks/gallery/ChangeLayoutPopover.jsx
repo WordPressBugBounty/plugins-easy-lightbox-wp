@@ -21,18 +21,19 @@
  * all (an empty block, the toolbar hidden while typing) does the link open an
  * instance of its own (`LayoutSource`).
  *
- * An album (§26) offers its own layouts (`layouts`, Pro's prop): Grid, and Metro
- * as a lock (`lockFeature`) — the Pro layouts in that list are drawn as `ProLock`
- * cards whose upgrade card floats beside them (on hover or focus, pinned by a
- * click) and apply nothing. A gallery keeps the cards it always had, Pro layouts
- * opening the upgrade page.
+ * An album (§26) offers its own layouts (`layouts`, Pro's prop): Grid and Masonry,
+ * and the locked layouts in that list (`layoutCards()`'s `locked`, `locks` naming
+ * the ones this build renders but the album's capability map locks) drawn as
+ * a gallery draws its Pro layouts — upgrade cards whose PRO pill rises on hover and
+ * which open the upgrade page instead of applying — so both blocks' panels lock a
+ * layout the same way.
  *
  * @param {Object}   props
  * @param {string}   props.value          Active layout id.
  * @param {Function} props.onApply        Called with the chosen layout id.
  * @param {Function} props.children       Render prop, `( { isOpen, toggleRef, toggleClassName, onToggle } ) => Node`.
- * @param {?Array}   [props.layouts]      Layout ids to offer (an album's are Grid and Metro); null offers every layout.
- * @param {string}   [props.lockFeature]  Capability-map feature whose card a locked layout in `layouts` shows.
+ * @param {?Array}   [props.layouts]      Layout ids to offer (an album's six, `ALBUM_LAYOUTS`); null offers every layout.
+ * @param {Function} [props.locks]        `( id ) => boolean`: a rendered layout drawn as an upgrade card.
  * @param {Node}     [props.footer]       A line under the cards.
  * @param {Object}   [props.popoverProps] Where it opens (`anchor`, `placement`, `offset`);
  *                                        under the trigger by default.
@@ -43,10 +44,8 @@
 import { Popover } from '@wordpress/components';
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { getRandomId } from '@shaped-gallery/controls';
-import { LAYOUTS, PRO_LAYOUTS } from '@shaped-gallery/picker';
-import LayoutCard, { LayoutPreview } from '@shaped-gallery/picker/LayoutCard';
-import { ProPill, useProLock } from '@shaped-gallery/components/pro';
-import { FEATURE } from '@shaped-gallery/components/pro/features';
+import { GALLERY_PRO_LAYOUTS, layoutCards } from '@shaped-gallery/picker';
+import LayoutCard from '@shaped-gallery/picker/LayoutCard';
 
 /**
  * A Change Layout panel's state, for an editor whose toolbar and sidebar both open
@@ -104,7 +103,7 @@ export default function ChangeLayoutPopover( {
 	onApply,
 	children,
 	layouts = null,
-	lockFeature = FEATURE.GALLERY_PRO_LAYOUTS,
+	locks = null,
 	footer = null,
 	popoverProps = {},
 	shared = null,
@@ -142,9 +141,7 @@ export default function ChangeLayoutPopover( {
 		return () => window.removeEventListener( 'click', clickOutside );
 	}, [ open, uniqueId ] );
 
-	const { lockProps, note } = useProLock( lockFeature );
-	const offered = layouts ? LAYOUTS.filter( ( layout ) => layouts.includes( layout.id ) ) : LAYOUTS;
-	const locked = layouts ? PRO_LAYOUTS.filter( ( layout ) => layouts.includes( layout.id ) ) : [];
+	const { offered, locked } = layoutCards( layouts, locks );
 
 	const select = ( layoutId ) => {
 		onApply( layoutId );
@@ -178,25 +175,13 @@ export default function ChangeLayoutPopover( {
 								/>
 							) ) }
 							{ ! layouts &&
-								PRO_LAYOUTS.map( ( layout ) => (
+								GALLERY_PRO_LAYOUTS.map( ( layout ) => (
 									<LayoutCard key={ layout.id } layout={ layout } compact />
 								) ) }
 							{ locked.map( ( layout ) => (
-								<button
-									key={ layout.id }
-									{ ...lockProps( layout.id, layout.label ) }
-									className="sp-shaped-gallery-card is-compact sp-shaped-gallery-pro-lock-card"
-									data-layout={ layout.id }
-								>
-									<span className="sp-shaped-gallery-card__preview">
-										<LayoutPreview layout={ layout } />
-									</span>
-									<span className="sp-shaped-gallery-card__label">{ layout.label }</span>
-									<ProPill />
-								</button>
+								<LayoutCard key={ layout.id } layout={ layout } compact />
 							) ) }
 						</div>
-						{ locked.length > 0 && note }
 						{ footer && <p className="sp-shaped-gallery-layout-popover__footer">{ footer }</p> }
 					</div>
 				</Popover>

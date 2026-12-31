@@ -113,6 +113,24 @@ class GalleryAttributesFactory {
 					'autoplay'           => true,
 					'playIconSize'       => 48,
 					'displayIconOnHover' => false,
+
+					/*
+					 * Pro's Aspect Ratio (Image & Video Settings, and Album Settings for
+					 * an album's covers). This build sizes nothing by it and offers it
+					 * only as a lock (`albumAspectRatio`); the key is declared so the
+					 * capability map names a key the schema has, and so a ratio Pro
+					 * stored is a known value that renders here as Default.
+					 */
+					'aspectRatio'        => 'default',
+
+					/*
+					 * Album Settings → Style. This build offers None and Frame
+					 * (`albumHoverAnimation` locks Pro's others) and starts on None:
+					 * Pro's default, Zoom, is one it does not draw. A gallery has no
+					 * control for it here.
+					 */
+					'hoverAnimation'     => 'none',
+					'animationDuration'  => 500,
 					'style'              => array(
 						'normal' => Attributes::image_style_state( true ),
 						'hover'  => Attributes::image_style_state(),
@@ -283,8 +301,8 @@ class GalleryAttributesFactory {
 
 	/**
 	 * ShapedGallery Pro's own gallery settings, which this build has no controls or
-	 * renderer for: the Perspective, Thumbnails, Metro and Staggered layouts' keys,
-	 * and the Lightbox, Image Filter & Search and Motion Effects groups.
+	 * renderer for: the Perspective, Thumbnails, Metro, Staggered, Polaroid and Bento
+	 * layouts' keys, and the Lightbox, Image Filter & Search and Motion Effects groups.
 	 *
 	 * Declared for the reason `categories` and `ref` are: the block editor keeps only
 	 * the attributes a block type declares, so a Pro gallery opened and saved here
@@ -337,6 +355,15 @@ class GalleryAttributesFactory {
 			'staggeredImageHeight'     => 'string',
 			'staggeredImageHeightSize' => 'number',
 			'preserveLayoutGaps'       => 'object',
+			// Polaroid (Pro 1.2.0).
+			'polaroidTilt'             => 'boolean',
+			'polaroidTiltAngle'        => 'number',
+			'polaroidScatter'          => 'number',
+			'polaroidFrame'            => 'object',
+			// Bento (Pro 1.2.0).
+			'bentoPattern'             => 'string',
+			'bentoRowHeightMode'       => 'string',
+			'bentoRowHeight'           => 'object',
 			// Feature groups.
 			'lightbox'                 => 'object',
 			'filterSearch'             => 'object',

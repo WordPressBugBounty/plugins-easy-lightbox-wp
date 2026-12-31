@@ -154,9 +154,19 @@ class Dashboard {
 	 * `register_activation_hook()` closure — never from here — so it has to be a
 	 * plain static call with no dependency on this class having booted yet.
 	 *
+	 * Not raised where nobody can be redirected: WP-CLI (`wp plugin activate`), an
+	 * Ajax or cron activation, and the network admin, which
+	 * {@see self::maybe_redirect_after_activation()} skips. The flag lives a minute,
+	 * so one raised there outlived its activation and hijacked whichever plain
+	 * plugins.php view came next.
+	 *
 	 * @return void
 	 */
 	public static function flag_activation_redirect(): void {
+		if ( ( defined( 'WP_CLI' ) && WP_CLI ) || wp_doing_ajax() || wp_doing_cron() || is_network_admin() ) {
+			return;
+		}
+
 		set_transient( self::ACTIVATION_REDIRECT_TRANSIENT, 1, MINUTE_IN_SECONDS );
 	}
 
@@ -349,7 +359,8 @@ class Dashboard {
 	 *
 	 * - `plugins.php` only, and only on the plain single-activation path — a bulk
 	 *   activation (`activate-multi`) leaves every other just-activated plugin's own
-	 *   notice unread if this one hijacks the response, so it is skipped entirely.
+	 *   notice unread if this one hijacks the response, so it redirects nothing. It
+	 *   does spend the flag: left standing, it would redirect the next plain view.
 	 * - Network admin is skipped: network-activating has no single site to land a
 	 *   Dashboard on.
 	 * - `wp_doing_ajax()` / `wp_doing_cron()` are excluded because `admin_init` also
@@ -361,10 +372,14 @@ class Dashboard {
 	public function maybe_redirect_after_activation(): void {
 		if ( 'plugins.php' !== ( $GLOBALS['pagenow'] ?? '' )
 			|| is_network_admin()
-			|| isset( $_GET['activate-multi'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- idempotent GET, presence-only check.
 			|| wp_doing_ajax()
 			|| wp_doing_cron()
 		) {
+			return;
+		}
+
+		if ( isset( $_GET['activate-multi'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- idempotent GET, presence-only check.
+			delete_transient( self::ACTIVATION_REDIRECT_TRANSIENT );
 			return;
 		}
 

@@ -101,16 +101,32 @@ $sp-shaped-gallery-field-border: #ddd;
 		justify-content: center;
 		width: 24px;
 		height: 20px;
+		padding: 0;
 		border: 1px solid $sp-shaped-gallery-muted;
 		border-radius: 2px;
+		background: none;
+		color: inherit;
 		cursor: pointer;
+
+		/* A button now (useMenuToggle), so a keyboard can open the menu. */
+		&:focus-visible {
+			outline: 2px solid $sp-shaped-gallery-accent-strong;
+			outline-offset: 0;
+		}
 	}
 
+	/*
+	 * A column under the device icon, Desktop to Mobile: a row ran sideways over
+	 * the control below it. The buttons share the icon's 24px width, so with
+	 * `right: 0` the column lines up with the icon on both edges.
+	 */
 	&__menu {
 		position: absolute;
 		z-index: 999;
+		top: 100%;
 		right: 0;
 		display: flex;
+		flex-direction: column;
 		margin-top: 2px;
 		background: #fff;
 		box-shadow: 2px 2px 8px 0 rgba(0, 0, 0, 0.15);
@@ -118,11 +134,25 @@ $sp-shaped-gallery-field-border: #ddd;
 		visibility: hidden;
 		transition: 0.2s;
 
+		/*
+		 * Bridges the 2px gap above the menu. It belongs to the menu, so the
+		 * pointer crossing it is still over the switcher and `:hover` holds
+		 * instead of leaning on the fade-out to keep the menu up.
+		 */
+		&::before {
+			content: "";
+			position: absolute;
+			bottom: 100%;
+			left: 0;
+			right: 0;
+			height: 2px;
+		}
+
 		.components-button {
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			width: 28px;
+			width: 24px;
 			height: 24px;
 			padding: 0;
 			border-radius: 0;
@@ -141,14 +171,33 @@ $sp-shaped-gallery-field-border: #ddd;
 		}
 	}
 
-	&:hover &__current {
+	&:hover &__current,
+	&.is-open &__current {
 		border-color: $sp-shaped-gallery-accent;
 		color: $sp-shaped-gallery-accent;
 	}
 
-	&:hover &__menu {
+	/* Hover for the pointer; `.is-open` for the button's click, Enter or Space. */
+	&:hover &__menu,
+	&.is-open &__menu {
 		opacity: 1;
 		visibility: visible;
+	}
+
+	/*
+	 * Too near the bottom of the sidebar for the column to fit below: open it
+	 * above the icon instead, with the bridge on the side facing the icon.
+	 */
+	&.is-up &__menu {
+		top: auto;
+		bottom: 100%;
+		margin-top: 0;
+		margin-bottom: 2px;
+
+		&::before {
+			top: 100%;
+			bottom: auto;
+		}
 	}
 }
 
@@ -165,12 +214,21 @@ $sp-shaped-gallery-field-border: #ddd;
 		width: auto;
 		height: 22px;
 		padding: 0 6px;
+		font: inherit;
 		font-size: 11px;
 		text-transform: lowercase;
 		border: 1px solid $sp-shaped-gallery-muted;
 		border-radius: 3px;
+		background: none;
+		color: inherit;
 		cursor: pointer;
 		white-space: nowrap;
+
+		/* A button now (useMenuToggle), so a keyboard can open the menu. */
+		&:focus-visible {
+			outline: 2px solid $sp-shaped-gallery-accent-strong;
+			outline-offset: 0;
+		}
 	}
 
 	&__menu {
@@ -221,12 +279,15 @@ $sp-shaped-gallery-field-border: #ddd;
 		}
 	}
 
-	&:hover &__current {
+	&:hover &__current,
+	&.is-open &__current {
 		border-color: $sp-shaped-gallery-accent;
 		color: $sp-shaped-gallery-accent;
 	}
 
-	&:hover &__menu {
+	/* Hover for the pointer; `.is-open` for the button's click, Enter or Space. */
+	&:hover &__menu,
+	&.is-open &__menu {
 		opacity: 1;
 		visibility: visible;
 	}
@@ -239,6 +300,16 @@ $sp-shaped-gallery-field-border: #ddd;
  * thumb, a 2px field radius, 13px #1e1e1e value type — so only the deltas are
  * restated below rather than the whole control. */
 .sp-shaped-gallery-range-control {
+	/*
+	 * Core's root is 40px tall, its own 40px number field's height, but ours is
+	 * 32px: the rail sat centred in 8px of empty row, 26px under the label.
+	 * Fitting the row to the field puts the rail 22px under it and the field
+	 * flush under the header.
+	 */
+	.components-range-control__root {
+		min-height: 32px;
+	}
+
 	.components-range-control__track {
 		background: $sp-shaped-gallery-accent;
 	}
@@ -653,7 +724,8 @@ $sp-shaped-gallery-field-border: #ddd;
 		box-shadow: none;
 		color: #2f2f2f;
 		font-size: 12px;
-		line-height: 1.1;
+		font-weight: 500;
+		line-height: 1.6;
 		cursor: pointer;
 
 		&:focus {

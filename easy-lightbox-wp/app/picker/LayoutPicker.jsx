@@ -2,7 +2,11 @@
  * LayoutPicker — the single shared layout-selection component.
  *
  * Used unchanged in BOTH the Gutenberg block (edit.jsx) and the standalone
- * "Add New Gallery" admin page (headless editor hosts the same block). Extracted
+ * "Add New Gallery" admin page (headless editor hosts the same block), and as a
+ * new Album's first paint (`album/AlbumSetup.jsx`) with the album's own cards
+ * (`layouts`) — so the two blocks start the same way. An album's Pro layouts are
+ * drawn here as the gallery's are, as upgrade cards (`LayoutCard`): one look for
+ * every locked preset on this screen, as in its compact Change Layout. Extracted
  * from the prototype `Component` (data model, first-card-auto-select, Apply
  * handler).
  *
@@ -15,7 +19,7 @@
 import { useState, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { PickerLogoMark } from '@shaped-gallery/icons';
-import { LAYOUTS, PRO_LAYOUTS } from './layouts.data';
+import { GALLERY_PRO_LAYOUTS, layoutCards } from './layouts.data';
 import LayoutCard from './LayoutCard';
 
 /**
@@ -23,15 +27,35 @@ import LayoutCard from './LayoutCard';
  * @param {string}   [props.value]      Currently selected layout id.
  * @param {Function} props.onApply      Called with the chosen layout id on Apply.
  * @param {string}   [props.applyLabel] Apply button label.
+ * @param {?Array}   [props.layouts]    Layout ids to offer (an album's, `ALBUM_LAYOUTS`);
+ *                                      null offers every gallery layout. Pro ones are
+ *                                      upgrade cards either way.
+ * @param {Function} [props.locks]      `( id ) => boolean`: a rendered layout the list's
+ *                                      owner locks, drawn as an upgrade card too
+ *                                      (`layoutCards()`).
+ * @param {string}   [props.title]      The lockup's name, the brand by default; an Album
+ *                                      names itself, so it is not read as a Gallery.
+ * @param {Element}  [props.mark]       The lockup's 40px mark, the brand's by default.
+ * @param {string}   [props.subtitle]   The line under the title: what is being built.
  * @return {JSX.Element} Picker.
  */
-export default function LayoutPicker( { value, onApply, applyLabel } ) {
+export default function LayoutPicker( {
+	value,
+	onApply,
+	applyLabel,
+	layouts = null,
+	locks = null,
+	title,
+	mark,
+	subtitle,
+} ) {
+	const { offered, locked } = layoutCards( layouts, locks );
 	const [ selected, setSelected ] = useState( value || '' );
 
 	// First card auto-selected on mount (replicates prototype componentDidMount).
 	useEffect( () => {
 		if ( ! selected ) {
-			const first = LAYOUTS[ 0 ];
+			const first = offered[ 0 ];
 			if ( first ) {
 				setSelected( first.id );
 			}
@@ -44,11 +68,11 @@ export default function LayoutPicker( { value, onApply, applyLabel } ) {
 			<div className="sp-shaped-gallery-picker__head">
 				<div className="sp-shaped-gallery-picker__title">
 					<span className="sp-shaped-gallery-picker__logo" aria-hidden="true">
-						<PickerLogoMark />
+						{ mark || <PickerLogoMark /> }
 					</span>
 					<div className="sp-shaped-gallery-picker__titles">
-						<h2>{ __( 'ShapedGallery', 'easy-lightbox-wp' ) }</h2>
-						<p>{ __( 'Choose a layout to start building your gallery', 'easy-lightbox-wp' ) }</p>
+						<h2>{ title || __( 'ShapedGallery', 'easy-lightbox-wp' ) }</h2>
+						<p>{ subtitle || __( 'Choose a layout to start building your gallery', 'easy-lightbox-wp' ) }</p>
 					</div>
 				</div>
 				<button
@@ -62,7 +86,7 @@ export default function LayoutPicker( { value, onApply, applyLabel } ) {
 			</div>
 
 			<div className="sp-shaped-gallery-picker__grid">
-				{ LAYOUTS.map( ( layout ) => (
+				{ offered.map( ( layout ) => (
 					<LayoutCard
 						key={ layout.id }
 						layout={ layout }
@@ -72,7 +96,11 @@ export default function LayoutPicker( { value, onApply, applyLabel } ) {
 				) ) }
 				{ /* After the real cards, never among them: locked, they upgrade
 				   rather than select (see LayoutCard). */ }
-				{ PRO_LAYOUTS.map( ( layout ) => (
+				{ ! layouts &&
+					GALLERY_PRO_LAYOUTS.map( ( layout ) => (
+						<LayoutCard key={ layout.id } layout={ layout } />
+					) ) }
+				{ locked.map( ( layout ) => (
 					<LayoutCard key={ layout.id } layout={ layout } />
 				) ) }
 			</div>

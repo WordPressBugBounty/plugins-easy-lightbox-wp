@@ -18,6 +18,8 @@
  *                                               the shape `{ label, options: [] }`
  *                                               renders as a native `<optgroup>`
  *                                               (flat and grouped items may mix).
+ *                                               An item with `disabled: true`
+ *                                               is listed but cannot be picked.
  * @param {boolean}        [props.flexStyle]     Render label inline with the control.
  * @param {boolean}        [props.defaultOption] Prepend a blank "Default" option.
  * @param {string}         [props.help]          Help text.
@@ -81,13 +83,13 @@ function SelectField( {
 						Array.isArray( item.options ) ? (
 							<optgroup key={ item.label ?? index } label={ item.label }>
 								{ item.options.map( ( option ) => (
-									<option key={ option.value } value={ option.value }>
+									<option key={ option.value } value={ option.value } disabled={ !! option.disabled }>
 										{ option.label }
 									</option>
 								) ) }
 							</optgroup>
 						) : (
-							<option key={ item.value } value={ item.value }>
+							<option key={ item.value } value={ item.value } disabled={ !! item.disabled }>
 								{ item.label }
 							</option>
 						)

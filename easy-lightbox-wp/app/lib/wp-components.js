@@ -12,9 +12,6 @@
  * moment the stable name exists, and a very old one keeps working for as long as
  * the experimental one still does — one place decides, instead of one `import`
  * per consumer silently picking a side.
- *
- * `app/components/responsive/index.jsx`'s `dispatch(store)?.__experimentalSetPreviewDeviceType?.(...)`
- * is the same idea applied to a store selector rather than a component import.
  */
 import * as components from '@wordpress/components';
 

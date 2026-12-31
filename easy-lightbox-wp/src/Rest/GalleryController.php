@@ -67,6 +67,15 @@ class GalleryController {
 	const TRASH_BATCH = 50;
 
 	/**
+	 * Most refused ids one Empty Trash run carries between rounds. Past it the run
+	 * ends and the screen reports what stayed; a Trash with that many posts the user
+	 * may not delete is not one this button can empty.
+	 *
+	 * @var int
+	 */
+	const TRASH_SKIP_MAX = 1000;
+
+	/**
 	 * Hook registration.
 	 *
 	 * @return void
@@ -380,6 +389,12 @@ class GalleryController {
 						'type'    => 'integer',
 						'default' => 0,
 					),
+					// Whether the user typed the title into Add Galleries' Album
+					// Details: the album then keeps it, never renamed after the page.
+					'own_name'  => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 				),
 			)
 		);
@@ -433,6 +448,15 @@ class GalleryController {
 				'methods'             => \WP_REST_Server::DELETABLE,
 				'callback'            => array( $this, 'empty_trash' ),
 				'permission_callback' => array( $this, 'can_manage' ),
+				'args'                => array(
+					// What earlier rounds of this Empty Trash could not delete.
+					'skip' => array(
+						'type'     => 'array',
+						'items'    => array( 'type' => 'integer' ),
+						'default'  => array(),
+						'maxItems' => self::TRASH_SKIP_MAX,
+					),
+				),
 			)
 		);
 
@@ -1159,13 +1183,19 @@ class GalleryController {
 	 * for good, in batches. The screen calls again while `remaining` is true, so a
 	 * large Trash never has to fit in one request.
 	 *
+	 * Each call names what earlier ones could not delete (`skip`), so a batch is
+	 * always posts not yet tried: a run gets past a wall of refusals instead of
+	 * stopping at it, and the screen can say how many stayed.
+	 *
+	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response
 	 */
-	public function empty_trash(): \WP_REST_Response {
+	public function empty_trash( \WP_REST_Request $request ): \WP_REST_Response {
+		$skip    = array_map( 'absint', (array) $request->get_param( 'skip' ) );
 		$deleted = array();
 		$failed  = array();
 
-		foreach ( GalleryTrash::ids( self::TRASH_BATCH ) as $id ) {
+		foreach ( GalleryTrash::ids( self::TRASH_BATCH, $skip ) as $id ) {
 			$post = $this->deletable_post( $id );
 			if ( is_wp_error( $post ) || is_wp_error( GalleryTrash::delete( $post ) ) ) {
 				$failed[] = $id;
@@ -1178,9 +1208,9 @@ class GalleryController {
 			array(
 				'deleted'   => $deleted,
 				'failed'    => $failed,
-				// Only what could still go: a post that failed stays in the Trash and
-				// would otherwise be retried for ever.
-				'remaining' => GalleryTrash::count() > count( $failed ),
+				// Only what could still go: a post that failed, now or in an earlier
+				// round, stays in the Trash and is not tried again.
+				'remaining' => GalleryTrash::count() > count( array_unique( array_merge( $skip, $failed ) ) ),
 			)
 		);
 	}
@@ -1544,7 +1574,8 @@ class GalleryController {
 	 * An optional `named_for` is the page the editor named the album after; the
 	 * album remembers it, and follows that page's title from then on
 	 * ({@see AlbumNaming}) — so one made before the page had a title stops being
-	 * "Untitled Album" once it gets one.
+	 * "Untitled Album" once it gets one. With `own_name` the title is one the user
+	 * typed, which the page never renames: it is only the album's home.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response|\WP_Error
@@ -1581,7 +1612,7 @@ class GalleryController {
 		// The title as stored, not as sent: a later save compares the two.
 		$page = AlbumNaming::page_for( (int) $request->get_param( 'named_for' ) );
 		if ( $page > 0 && $saved instanceof \WP_Post ) {
-			AlbumNaming::remember( (int) $result, $page, (string) $saved->post_title );
+			AlbumNaming::settle_new( (int) $result, $page, (string) $saved->post_title, (bool) $request->get_param( 'own_name' ) );
 		}
 
 		return rest_ensure_response(

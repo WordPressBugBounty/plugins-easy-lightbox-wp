@@ -44,7 +44,8 @@ if ( ! defined( 'WPINC' ) ) {
  * ShapedGallery Pro's provider, less what this build does not have: no watermark
  * service (Pro marks each cover with its gallery's watermark), no filter or motion
  * options to lock, and album layouts read from the capability map (§26) instead of
- * spelled here — Grid in this build, Grid and Metro in Pro.
+ * spelled here — Grid and Masonry in this build; Pro adds the Carousel, Metro,
+ * Justified and Staggered.
  *
  * @since 1.2.4
  */
@@ -104,14 +105,15 @@ final class GalleriesProvider extends Abstract_Media_Provider {
 	}
 
 	/**
-	 * Album layouts: the capability map's (`albumMetroLayout`) — a grid of covers
-	 * here, plus Metro's featured first cover when Pro is the build running. The
-	 * first is where `GalleryOptions::normalize()` moves any other stored layout.
+	 * Album layouts: the capability map's (`albumProLayouts`) — a grid of covers, and
+	 * Masonry, which shows each cover at its photo's own shape; plus the Carousel,
+	 * Metro, Justified and Staggered when Pro is the build running. The first is
+	 * where `GalleryOptions::normalize()` moves any other stored layout.
 	 *
 	 * @return string[]
 	 */
 	public function layouts(): array {
-		return ProFeatures::available( 'albumMetroLayout' );
+		return ProFeatures::available( 'albumProLayouts' );
 	}
 
 	/**

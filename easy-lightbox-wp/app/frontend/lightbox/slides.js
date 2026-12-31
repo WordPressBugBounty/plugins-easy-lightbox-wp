@@ -66,7 +66,10 @@ export const TRIGGER = '.sp-shaped-gallery__link:not(.sp-shaped-gallery__link--u
 export function itemFromLink( link ) {
 	return {
 		full: link.dataset.full || link.getAttribute( 'href' ) || '',
-		type: link.dataset.type || 'image',
+		// Image or video only: `frame` and `inline` are the Easy Lightbox layer's
+		// kinds (§25), which builds its own descriptors, and `data-type` comes from
+		// a block attribute any post author writes. The server draws only these two.
+		type: 'video' === link.dataset.type ? 'video' : 'image',
 		provider: link.dataset.provider || '',
 		title: link.dataset.title || '',
 		caption: link.dataset.caption || '',
@@ -116,24 +119,27 @@ export function isImage( item ) {
 /**
  * Whether a URL may be put in an iframe's `src`.
  *
- * A scheme-less or protocol-relative href is the page's own origin and is
- * allowed; anything with an explicit scheme must be `http` or `https`. That is
- * what stops a `javascript:` href — which the Easy Lightbox viewer would happily
- * have assigned — from being anything but the error state (§25).
+ * The scheme is the one the browser will act on: the URL is resolved against the
+ * page by the same parser the iframe uses, so a scheme-less or protocol-relative
+ * href is the page's own origin, and only `http:` or `https:` passes. That is what
+ * stops a `javascript:` href — which the Easy Lightbox viewer would happily have
+ * assigned — from being anything but the error state (§25). A pattern match on the
+ * raw string was not enough: the parser drops tabs and newlines anywhere and
+ * control characters at the ends before reading the scheme, so `java\tscript:`
+ * read as scheme-less here and ran as `javascript:` there.
  *
  * @param {string} url Candidate URL.
  * @return {boolean} True when framing it is safe.
  */
 export function isFramableUrl( url ) {
-	const scheme = /^([a-z][a-z0-9+.\-]*):/i.exec( String( url ).trim() );
-
-	if ( ! scheme ) {
-		return true;
+	let protocol;
+	try {
+		( { protocol } = new URL( String( url ), window.location.href ) );
+	} catch ( error ) {
+		return false;
 	}
 
-	const name = scheme[ 1 ].toLowerCase();
-
-	return 'http' === name || 'https' === name;
+	return 'http:' === protocol || 'https:' === protocol;
 }
 
 /**

@@ -43,7 +43,7 @@ import {
  *
  * @type {number}
  */
-const COMPLETE_DELAY = 600;
+export const COMPLETE_DELAY = 600;
 
 /**
  * Describe a queued plupload file for its progress row: its media kind and,
@@ -158,9 +158,17 @@ export default function useWpUploader( { onUploaded, onComplete } ) {
 				);
 			},
 			progress( attachment ) {
-				// The model carries plupload's running byte count; `percent` is
-				// derived from it per file and byte-weighted for the batch.
-				commit( setEntryProgress( batchRef.current, attachment.cid, attachment.get( 'loaded' ) ) );
+				// Plupload's model carries a running byte count; WordPress 7.1+'s
+				// client-side media pipeline sets only `percent` on it. The batch
+				// takes whichever says more, byte-weighted across files.
+				commit(
+					setEntryProgress(
+						batchRef.current,
+						attachment.cid,
+						attachment.get( 'loaded' ),
+						attachment.get( 'percent' )
+					)
+				);
 			},
 			success( attachment ) {
 				const item = normalizeAttachment( attachment.toJSON() );
@@ -177,12 +185,19 @@ export default function useWpUploader( { onUploaded, onComplete } ) {
 				// Filter rejections (e.g. file too large) fire before an
 				// attachment model exists, so key on plupload's own file id —
 				// still recorded so the batch knows it is not a clean success.
+				// WordPress 7.1+'s client-side media pipeline reports the file
+				// name alone, after destroying the placeholder model; the batch
+				// matches it by name to the row whose model left the queue.
 				commit(
-					markEntryFailed( batchRef.current, {
-						id: file?.id || file?.attachment?.cid || `error-${ batchRef.current.length }`,
-						name: file?.name || '',
-						message,
-					} )
+					markEntryFailed(
+						batchRef.current,
+						{
+							id: file?.id || file?.attachment?.cid || '',
+							name: file?.name || '',
+							message,
+						},
+						( cid ) => ! WpUploader.queue?.get?.( cid )
+					)
 				);
 				settle();
 			},

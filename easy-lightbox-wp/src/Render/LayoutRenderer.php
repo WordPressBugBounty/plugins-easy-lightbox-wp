@@ -190,6 +190,9 @@ class LayoutRenderer {
 		if ( ! empty( $attrs['imageVideo']['displayIconOnHover'] ) ) {
 			$classes .= ' sp-shaped-gallery--play-hover';
 		}
+		if ( GalleryOptions::hover_animation_active( $attrs ) ) {
+			$classes .= ' sp-shaped-gallery--hv-' . sanitize_html_class( $attrs['imageVideo']['hoverAnimation'] );
+		}
 
 		// Justified is placed by the frontend runtime, and what the stylesheet draws
 		// before it runs is a different arrangement altogether (another number of tiles
@@ -526,7 +529,7 @@ class LayoutRenderer {
 			$figure_attrs['data-video-src'] = $full;
 			// The provider tells the runtime WHICH player to build (iframe vs video);
 			// it recognizes the embed ids itself, so no flag is duplicated here.
-			$figure_attrs['data-video-provider'] = (string) ( $item['provider'] ?? '' );
+			$figure_attrs['data-video-provider'] = sanitize_key( (string) ( $item['provider'] ?? '' ) );
 			$img                                 = sprintf(
 				'<button type="button" class="sp-shaped-gallery__play"%s aria-label="%s">%s</button>',
 				$pops_up ? ' aria-haspopup="dialog"' : '',
@@ -559,12 +562,17 @@ class LayoutRenderer {
 			// The anchor wraps the image, so the whole tile is the trigger. It stays a
 			// real link to the full-size file, which is what the viewer's click handler
 			// intercepts — and what a no-JS visitor follows instead.
+			//
+			// `data-type` picks the viewer's slide kind, so it is image or video and
+			// nothing else: the viewer also knows `frame` (iframe a page) and `inline`
+			// (clone a page element), which belong to the Easy Lightbox layer alone
+			// (§25), and the stored `type` is whatever a post author wrote.
 			$inner = sprintf(
 				'<a class="sp-shaped-gallery__link" href="%s" data-full="%s" data-type="%s" data-provider="%s"%s>%s</a>',
 				esc_url( $full ),
 				esc_url( $full ),
-				esc_attr( $item['type'] ?? 'image' ),
-				esc_attr( $item['provider'] ?? '' ),
+				$is_video ? 'video' : 'image',
+				esc_attr( sanitize_key( (string) ( $item['provider'] ?? '' ) ) ),
 				$this->lightbox_data( $item, $caption ),
 				$img
 			);

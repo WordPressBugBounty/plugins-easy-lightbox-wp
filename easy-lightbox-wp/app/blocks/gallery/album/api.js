@@ -79,9 +79,11 @@ export function listSaved( { kind, search = '', page = 1, samples = '' } ) {
  * @param {number}        [args.namedFor] The post the title was taken from: the
  *                                        album then keeps up with that post's title
  *                                        (`Core\AlbumNaming`). Omitted: none.
+ * @param {boolean}       [args.ownName]  Whether the user typed the title: the album
+ *                                        keeps it, and the post is only its home.
  * @return {Promise<Object>} `{ id, shortcode, item }`.
  */
-export function createAlbum( { title, galleries, style = null, namedFor = 0 } ) {
+export function createAlbum( { title, galleries, style = null, namedFor = 0, ownName = false } ) {
 	const page = Number( namedFor );
 	return apiFetch( {
 		path: `${ BASE }/albums`,
@@ -91,6 +93,7 @@ export function createAlbum( { title, galleries, style = null, namedFor = 0 } ) 
 			galleries,
 			...( style ? { style } : {} ),
 			...( Number.isInteger( page ) && page > 0 ? { named_for: page } : {} ),
+			...( ownName ? { own_name: true } : {} ),
 		},
 	} );
 }

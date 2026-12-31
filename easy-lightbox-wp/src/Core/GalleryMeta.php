@@ -220,6 +220,24 @@ class GalleryMeta {
 	}
 
 	/**
+	 * A block's provider id, read the way the renderer reads it.
+	 *
+	 * `GalleryOptions::normalize()` passes the stored value through `sanitize_key()`
+	 * before choosing a provider, so `"Galleries"` draws an album. Every check of
+	 * what a block IS reads the provider here, the same way: an exact comparison on
+	 * the raw value let such a block render as an album while skipping the album
+	 * gate, the password-album refusal and the album clamps.
+	 *
+	 * @param array<string,mixed> $attributes Raw block attributes.
+	 * @return string Provider id, '' when absent or not a string.
+	 */
+	public static function provider_of( array $attributes ): string {
+		$provider = $attributes['provider'] ?? '';
+
+		return is_string( $provider ) ? sanitize_key( $provider ) : '';
+	}
+
+	/**
 	 * Kind from block attributes: an album when its items are saved galleries.
 	 *
 	 * @since 1.2.4
@@ -228,7 +246,7 @@ class GalleryMeta {
 	 * @return string self::KIND_ALBUM or self::KIND_GALLERY.
 	 */
 	public static function kind_of( array $attributes ): string {
-		return self::ALBUM_PROVIDER === ( $attributes['provider'] ?? '' ) ? self::KIND_ALBUM : self::KIND_GALLERY;
+		return self::ALBUM_PROVIDER === self::provider_of( $attributes ) ? self::KIND_ALBUM : self::KIND_GALLERY;
 	}
 
 	/**

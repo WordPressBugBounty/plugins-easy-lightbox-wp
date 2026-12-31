@@ -22,7 +22,7 @@
  * @param {Object}                   props.attributes         Value bundle ({ border, borderWidth }).
  * @param {Object}                   props.attributesKey      Keys ({ border, borderWidth }).
  * @param {Function}                 props.setAttributes      setAttributes.
- * @param {string}                   [props.label]            Popover / control label.
+ * @param {string}                   [props.label]            The control's title, over the style toggle.
  * @param {boolean}                  [props.popover=true]     Wrap the body in an `SpPopover`.
  * @param {(false|'normal'|'hover')} [props.colorState=false] Parent-driven colour state.
  * @param {Object}                   [props.defaultWidth]     Default width sides for the Spacing reset.
@@ -57,6 +57,7 @@ function Border( {
 	attributes = {},
 	attributesKey,
 	setAttributes,
+	label = '',
 	colorState = false,
 	defaultWidth = { top: '0', right: '0', bottom: '0', left: '0' },
 	defaultColor = '',
@@ -79,7 +80,9 @@ function Border( {
 	const body = (
 		<div className="sp-shaped-gallery-border">
 			{ ! isHover && (
-				<ButtonGroup value={ borderStyle } items={ BORDER_STYLE_ITEMS } onChange={ setStyle } />
+				// The caller's label titles the toggle, so a panel says which border it
+				// styles (Album Settings' Border Style beside the content's Border).
+				<ButtonGroup label={ label } value={ borderStyle } items={ BORDER_STYLE_ITEMS } onChange={ setStyle } />
 			) }
 			{ 'none' !== borderStyle && (
 				<>
